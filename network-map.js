@@ -6,7 +6,7 @@ const enemyColors = [0xffbd62, 0xc997ff, 0xffbd62, 0xc997ff, 0xffe388];
 const allyColor = 0x6bffac;
 const memberColor = 0xa6eaff;
 const origin = new T.Vector3(0, 0, 0);
-const bounds = 166;
+const bounds = cityStreets.half - 2;
 const standard = (color, metalness = .35) => new T.MeshStandardMaterial({ color, metalness, roughness: .64 });
 const luminous = color => new T.MeshBasicMaterial({ color });
 
@@ -20,12 +20,12 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.35 : 1.75));
   const scene = new T.Scene();
   scene.background = new T.Color(0x060d16);
-  scene.fog = new T.FogExp2(0x060d16, .014);
+  scene.fog = new T.FogExp2(0x060d16, .0038);
   const sky = new T.HemisphereLight(0xb5efff, 0x274037, 2.5);
   const key = new T.DirectionalLight(0xb1ffec, 2.1);
   key.position.set(-18, 30, 15);
   scene.add(sky, key);
-  const camera = new T.PerspectiveCamera(39, 1, .2, 170);
+  const camera = new T.PerspectiveCamera(39, 1, .3, 2200);
 
   const box = new T.BoxGeometry(1, 1, 1);
   const crystal = new T.OctahedronGeometry(.65);
@@ -38,7 +38,6 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const deck = standard(0x233c49, .53);
   const fort = standard(0x63536b, .32);
   const glass = standard(0x357a91, .36);
-  const water = luminous(0x0d2436);
   const copper = luminous(0x386675);
   const turquoise = luminous(0x348f91);
   const enemyLights = [...new Set(enemyColors)].map(color => [color, luminous(color)]);
@@ -68,31 +67,62 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   }
   let seed = 90210;
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-
-  part(terrain, 0, -.76, 0, 340, 1.4, 340);
-  for (let index = -168; index <= 168; index += 4) {
-    track(index, -168, index, 168, copper, -.034, .017);
-    track(-168, index, 168, index, copper, -.034, .017);
+  const edge = cityStreets.half;
+  const asphalt = standard(0x0f2230, .2);
+  const avenue = standard(0x17324a, .32);
+  const plaza = standard(0x143641, .21);
+  const cityLights = luminous(0x488fa9);
+  const serviceLanes = nodes.map(node => [cityStreets.entrance(node).driveway, node]);
+  function clearParcel(x, z, radius) {
+    return Math.hypot(x, z) > 4.8 && !nodes.some(n => Math.hypot(n.x - x, n.z - z) < 1.6 + radius) &&
+      !serviceLanes.some(([a, b]) => {
+        const nearX = Math.max(Math.min(a.x, b.x), Math.min(x, Math.max(a.x, b.x)));
+        const nearZ = Math.max(Math.min(a.z, b.z), Math.min(z, Math.max(a.z, b.z)));
+        return Math.hypot(x - nearX, z - nearZ) < .84 + radius;
+      });
   }
-  for (let index = 0; index < 14; index++) {
-    const z = -29 + index * 4.4, x = -8 + Math.sin(index * .69) * 8;
-    part(water, x, -.039, z, 1.9, .012, 6.3, Math.cos(index * .69) * .55);
-    part(turquoise, x - 1.15, -.028, z, .035, .012, 3.7, Math.cos(index * .69) * .55);
+  part(terrain, 0, -.76, 0, cityStreets.size, 1.4, cityStreets.size);
+  cityStreets.blocks((x, z, w, d, col, row) => {
+    const park = (col * 3 + row * 5) % 11 === 0;
+    part(park ? plaza : ridge, x, -.026, z, w - 3.7, .075, d - 3.7);
+    const downtown = Math.hypot(x, z) < 90 ? 1 : .64;
+    for (let i = 0; i < (park ? 3 : 9); i++) {
+      const px = x + (i % 3 - 1) * (w - 8) / 2 + (random() - .5) * .64;
+      const pz = z + (Math.floor(i / 3) - 1) * (d - 8) / 2 + (random() - .5) * .64;
+      const height = (1.4 + random() * (park ? 1.3 : 8.2)) * downtown;
+      const width = 1.24 + random() * 2.53;
+      if (!clearParcel(px, pz, width / 2)) continue;
+      const depth = width * (.62 + random() * .38);
+      part(i % 2 ? deck : glass, px, height / 2 + .02, pz, width, height, depth);
+      part(steel, px, height + .075, pz, width * .86, .13, depth * .86);
+      if (i % 3 === 0) {
+        part(cityLights, px, height * .66, pz + depth / 2 + .025, width * .7, .075, .05);
+        part(turquoise, px, height + .17, pz, width * .57, .052, .075);
+      }
+    }
+  });
+  initial.territories?.forEach(({ x, z, color }) => {
+    const border = luminous(color);
+    for (const offset of [-4.2, 4.2]) {
+      track(x - 4.2, z + offset, x + 4.2, z + offset, border, .057, .075);
+      track(x + offset, z - 4.2, x + offset, z + 4.2, border, .057, .075);
+    }
+  });
+  cityStreets.streets.forEach((pos, i) => {
+    const main = cityStreets.arterial(i);
+    const width = main ? 3.65 : 2.35;
+    track(-edge, pos, edge, pos, main ? avenue : asphalt, .015, width);
+    track(pos, -edge, pos, edge, main ? avenue : asphalt, .016, width);
+    for (const side of [-1, 1]) {
+      const offset = width * side * .49;
+      track(-edge, pos + offset, edge, pos + offset, main ? cityLights : copper, .033, main ? .055 : .032);
+      track(pos + offset, -edge, pos + offset, edge, main ? cityLights : copper, .034, main ? .055 : .032);
+    }
+  });
+  for (const [a, b] of serviceLanes) {
+    if (Math.hypot(a.x - b.x, a.z - b.z) < .05) continue;
+    track(a.x, a.z, b.x, b.z, avenue, .02, 1.25);
   }
-  for (let index = 0; index < 900; index++) {
-    const x = (random() - .5) * 330, z = (random() - .5) * 330;
-    const gap = index < 115 ? 2.1 : 3.4;
-    if (Math.hypot(x, z) < 3.3 || nodes.some(n => Math.hypot(n.x - x, n.z - z) < gap)) continue;
-    const h = index < 115 ? .14 + random() * .45 : .42 + random() * 2.4;
-    const size = index < 115 ? .35 + random() * .68 : .9 + random() * 1.65;
-    part(index % 3 ? deck : ridge, x, h / 2 - .05, z, size, h, size * .75, index % 4 * Math.PI / 2);
-    if (index % 3 === 0) part(turquoise, x, h - .04, z, size * .7, .024, .035);
-  }
-  for (const offset of [-169, 169]) {
-    track(offset, -169, offset, 169, turquoise);
-    track(-169, offset, 169, offset, turquoise);
-  }
-
   const anchors = new Map();
   const hits = [];
   const invisible = new T.MeshBasicMaterial({ visible: false });
@@ -257,15 +287,21 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const cursor = new T.Mesh(ring, selectedMaterial);
   cursor.scale.setScalar(1.18);
   scene.add(cursor);
-  const routeGeometry = new T.BufferGeometry();
-  const routeVertices = new T.BufferAttribute(new Float32Array(18), 3);
-  const routeColors = new T.BufferAttribute(new Float32Array(18), 3);
-  routeGeometry.setAttribute('position', routeVertices);
-  routeGeometry.setAttribute('color', routeColors);
-  const routeMaterial = new T.LineBasicMaterial({ vertexColors: true });
-  const route = new T.LineSegments(routeGeometry, routeMaterial);
+  const routeMaterial = luminous(0xffffff);
+  const route = new T.InstancedMesh(box, routeMaterial, 3 * (cityStreets.streets.length * 2 + 2));
+  route.instanceMatrix.setUsage(T.DynamicDrawUsage);
   route.frustumCulled = false;
   scene.add(route);
+  const paths = new Map();
+  const nextPoint = { x: 0, z: 0 }, previousPoint = { x: 0, z: 0 };
+  function activePath(march, destination) {
+    const key = march.id + ':' + march.kind;
+    const cached = paths.get(key);
+    if (cached?.x === destination.x && cached.z === destination.z) return cached.path;
+    const path = cityStreets.route(destination, march.kind === 'return');
+    paths.set(key, { x: destination.x, z: destination.z, path });
+    return path;
+  }
   const cosmeticModels = createCosmeticModels();
   const vehicles = Array.from({ length: 3 }, () => {
     const vehicle = new T.Group();
@@ -283,7 +319,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const projection = new T.Vector3();
   const contacts = new Map();
   let state = initial, width = 0, height = 0, base = 24, frame = 0, last = -Infinity;
-  let pinch = 0, start, moved = false, dirty = true;
+  let pinch = 0, angle = 0, midpoint = 0, start, moved = false, dirty = true;
   let lost = false, ready = false, failed = false;
   const events = new AbortController();
   const { signal } = events;
@@ -291,12 +327,12 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   function updateOverview() {
     if (!overviewContext) return;
     const context = overviewContext, size = overview.width;
-    const dot = n => (n / 340 + .5) * size;
+    const dot = n => (n / cityStreets.size + .5) * size;
     context.fillStyle = '#091720';
     context.fillRect(0, 0, size, size);
     context.strokeStyle = '#254552';
     context.strokeRect(4, 4, size - 8, size - 8);
-    const footprint = Math.min(size - 8, base / view.zoom / 340 * size * .73);
+    const footprint = Math.min(size - 8, base / view.zoom / cityStreets.size * size * .73);
     context.strokeStyle = '#7ee6c3';
     context.strokeRect(dot(view.x) - footprint / 2, dot(view.z) - footprint / 2, footprint, footprint);
     context.fillStyle = '#8effcb';
@@ -310,7 +346,11 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   }
   function placeCamera() {
     const distance = base / view.zoom;
-    camera.position.set(view.x + distance * .21, distance * .77, view.z + distance * .6);
+    const heading = view.heading ?? .34, elevation = view.elevation ?? .92;
+    const horizontal = Math.cos(elevation) * distance;
+    camera.position.set(view.x + Math.sin(heading) * horizontal, Math.sin(elevation) * distance,
+      view.z + Math.cos(heading) * horizontal);
+    scene.fog.density = .0038 * Math.sqrt(Math.min(1, view.zoom));
     camera.lookAt(view.x, 0, view.z);
     camera.updateMatrixWorld();
     for (const label of labels) {
@@ -360,30 +400,35 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     });
     beacons.instanceMatrix.needsUpdate = true;
     halo.rotation.set(Math.sin(t * 1.1) * .21, t * .66, Math.cos(t * 1.1) * .24);
-    let count = 0;
-    let wakeCount = 0;
+    let count = 0, wakeCount = 0, routeCount = 0;
     for (const march of state.marches) {
-      const destination = coordinates.get(march.id);
+      const destination = march.destination || coordinates.get(march.id);
       if (!destination || count === vehicles.length) continue;
-      const from = march.kind === 'return' ? destination : origin;
-      const to = march.kind === 'return' ? origin : destination;
+      const path = activePath(march, destination);
       const vehicle = vehicles[count];
       const skin = marchColors[march.skin] != null ? march.skin : 0;
       vehicle.children.forEach((craft, index) => { craft.visible = index === skin; });
       vehicle.children[skin].userData.animate(reduced ? 0 : time / 1000);
       routeColor.setHex(marchColors[skin]);
       const progress = T.MathUtils.clamp((now - march.start) / Math.max(1, march.end - march.start), 0, 1);
-      vehicle.position.lerpVectors(from, to, progress);
+      const length = path.length, travelled = length * progress;
+      cityStreets.sample(path, travelled, vehicle.position);
+      cityStreets.sample(path, travelled + .8, nextPoint);
+      cityStreets.sample(path, travelled - .8, previousPoint);
       vehicle.position.y = .82 + Math.sin(t * 7 + count) * .17;
-      vehicle.rotation.y = Math.atan2(from.z - to.z, to.x - from.x);
-      vehicle.rotation.z = Math.sin(t * 5 + count) * .12;
+      vehicle.rotation.y = Math.atan2(previousPoint.z - nextPoint.z, nextPoint.x - previousPoint.x);
+      vehicle.rotation.z = Math.sin(t * 5 + count) * .15;
       vehicle.visible = true;
-      const length = from.distanceTo(to);
+      if (view.follow && count === 0) {
+        view.x = vehicle.position.x;
+        view.z = vehicle.position.z;
+        dirty = true;
+      }
       if (!reduced) for (let j = 0; j < 8 && length > 0; j++) {
         const wave = (t * 2 + j / 8) % 1;
         const behind = Math.max(0, progress - (.48 + wave * 3.4) / length);
         if (behind === 0) continue;
-        dummy.position.lerpVectors(from, to, behind);
+        cityStreets.sample(path, behind * length, dummy.position);
         const spread = Math.sin(wave * Math.PI * 4 + j) * wave * .42;
         dummy.position.x += Math.sin(vehicle.rotation.y) * spread;
         dummy.position.z += Math.cos(vehicle.rotation.y) * spread;
@@ -395,20 +440,25 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
         wake.setColorAt(wakeCount, routeColor);
         wakeCount++;
       }
-      routeVertices.setXYZ(count * 2, from.x, .42, from.z);
-      routeVertices.setXYZ(count * 2 + 1, to.x, .42, to.z);
-      const { r, g, b } = routeColor;
-      routeColors.setXYZ(count * 2, r, g, b);
-      routeColors.setXYZ(count * 2 + 1, r, g, b);
+      for (const { from, to, distance, start } of path.legs) {
+        const progressOnLeg = (travelled - start) / distance;
+        routeColor.setHex(marchColors[skin]).multiplyScalar(progressOnLeg > 1 ? .45 : .96);
+        dummy.position.set((from.x + to.x) / 2, .072 + count * .012, (from.z + to.z) / 2);
+        dummy.rotation.set(0, -Math.atan2(to.z - from.z, to.x - from.x), 0);
+        dummy.scale.set(distance + .20, .025, .22);
+        dummy.updateMatrix();
+        route.setMatrixAt(routeCount, dummy.matrix);
+        route.setColorAt(routeCount++, routeColor);
+      }
       count++;
     }
     for (let index = count; index < vehicles.length; index++) vehicles[index].visible = false;
     wake.count = wakeCount;
     wake.instanceMatrix.needsUpdate = true;
     if (wake.instanceColor) wake.instanceColor.needsUpdate = true;
-    routeGeometry.setDrawRange(0, count * 2);
-    routeVertices.needsUpdate = true;
-    routeColors.needsUpdate = true;
+    route.count = routeCount;
+    route.instanceMatrix.needsUpdate = true;
+    if (route.instanceColor) route.instanceColor.needsUpdate = true;
     try {
       renderer.render(scene, camera);
       if (!ready) {
@@ -431,18 +481,30 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     dirty = true;
   }
   function zoom(ratio) {
-    view.zoom = T.MathUtils.clamp(view.zoom * ratio, .53, 3.1);
+    view.zoom = T.MathUtils.clamp(view.zoom * ratio, .068, 4.4);
     dirty = true;
   }
   const point = event => ({ x: event.clientX, y: event.clientY });
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const bearing = (a, b) => Math.atan2(b.y - a.y, b.x - a.x);
+  const centerY = (a, b) => (a.y + b.y) / 2;
+  function rotate(delta, tilt = 0) {
+    view.heading = (view.heading ?? .34) + delta;
+    view.elevation = T.MathUtils.clamp((view.elevation ?? .92) + tilt, .48, 1.45);
+    dirty = true;
+  }
   viewport.addEventListener('pointerdown', event => {
     if (!ready || event.button !== 0 || contacts.size === 2 || event.target.closest('.worldOverviewButton')) return;
     const p = point(event);
-    if (!contacts.size) { moved = false; start = p; }
+    if (!contacts.size) { moved = false; start = p; view.follow = false; }
     contacts.set(event.pointerId, p);
     event.target.setPointerCapture(event.pointerId);
-    if (contacts.size === 2) { pinch = distance(...contacts.values()); moved = true; }
+    if (contacts.size === 2) {
+      pinch = distance(...contacts.values());
+      angle = bearing(...contacts.values());
+      midpoint = centerY(...contacts.values());
+      moved = true;
+    }
   }, { signal });
   viewport.addEventListener('pointermove', event => {
     const previous = contacts.get(event.pointerId);
@@ -455,10 +517,17 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     if (contacts.size === 2) {
       const next = distance(...contacts.values());
       if (next > 0 && pinch > 0) zoom(next / pinch);
+      const nextAngle = bearing(...contacts.values()), nextMiddle = centerY(...contacts.values());
+      const change = nextAngle - angle;
+      rotate(-Math.atan2(Math.sin(change), Math.cos(change)), (nextMiddle - midpoint) * .0028);
+      angle = nextAngle;
+      midpoint = nextMiddle;
       pinch = next;
-    } else {
+    } else if (event.shiftKey) rotate(-dx * .009, dy * .005);
+    else {
       const scale = .82 * base / (view.zoom * height);
-      shift((-dx * .94 - dy * .33) * scale, (dx * .33 - dy * .94) * scale);
+      const heading = view.heading ?? .34, cos = Math.cos(heading), sin = Math.sin(heading);
+      shift((-dx * cos - dy * sin) * scale, (dx * sin - dy * cos) * scale);
     }
   }, { signal });
   viewport.addEventListener('pointerup', event => {
@@ -492,6 +561,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       case 'ArrowRight': shift(2.5, 0); break;
       case '+': case '=': zoom(1.23); break;
       case '-': zoom(1 / 1.23); break;
+      case '[': rotate(-Math.PI / 8); break;
+      case ']': rotate(Math.PI / 8); break;
       default: return;
     }
     event.preventDefault();
@@ -499,8 +570,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   overview.parentElement.addEventListener('click', event => {
     const rect = overview.getBoundingClientRect();
     if (!event.detail) { view.zoom = .64; dirty = true; return; }
-    shift(((event.clientX - rect.left) / rect.width - .5) * 340 - view.x,
-      ((event.clientY - rect.top) / rect.height - .5) * 340 - view.z);
+    shift(((event.clientX - rect.left) / rect.width - .5) * cityStreets.size - view.x,
+      ((event.clientY - rect.top) / rect.height - .5) * cityStreets.size - view.z);
   }, { signal });
 
   function showPlan(message) {
@@ -528,6 +599,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   return {
     update(next) {
       if (state.selected !== next.selected) dirty = true;
+      const active = new Set(next.marches.map(march => march.id + ':' + march.kind));
+      for (const key of paths.keys()) if (!active.has(key)) paths.delete(key);
       state = next;
     },
     focus(id) {
@@ -536,6 +609,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       dirty = true;
     },
     zoom,
+    rotate,
     dispose() {
       events.abort();
       showPlan();
@@ -543,7 +617,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       observer.disconnect();
       cancelAnimationFrame(frame);
       scene.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
-      for (const geometry of [box, crystal, tower, disc, ring, routeGeometry]) geometry.dispose();
+      for (const geometry of [box, crystal, tower, disc, ring]) geometry.dispose();
       for (const material of [...materials, selectedMaterial, routeMaterial, orbitMaterial]) material.dispose();
       cosmeticModels.dispose();
       renderer.dispose();

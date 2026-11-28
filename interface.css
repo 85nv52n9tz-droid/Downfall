@@ -1395,3 +1395,48 @@ body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-ar
 }
 .allianceSiteDialog form { display: inline; margin-left: 5px; }
 .allianceSiteDialog::backdrop { background: #030a13ba; }
+
+/* Network city atlas and faction key */
+#app #worldGrid { --plan-size: 3950px; }
+.cityPlanCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.networkReady .cityPlanCanvas { display: none; }
+.cityParcel {
+  position: absolute;
+  pointer-events: none;
+  width: 1.68%;
+  height: 1.68%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--parcel-color);
+  background: color-mix(in srgb, var(--parcel-color) 20%, transparent);
+}
+.networkReady .cityParcel { display: none; }
+#app .networkMap:not(:has(.networkReady)) .worldZoomControls { display: flex; }
+#app .networkMap:not(:has(.networkReady)) .worldRotate { display: none; }
+#app .worldFollow[aria-pressed="true"] { color: #a6fff0; border-color: #77f5d0; }
+#app .cityMapLegend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 4px 9px;
+  padding: 5px 5px max(5px, env(safe-area-inset-bottom));
+  background: #0e1d29;
+  border-top: 1px solid #325368;
+  font-size: 9px;
+  color: #dbeef4;
+}
+.cityMapLegend span { display: inline-flex; align-items: center; gap: 3px; }
+.cityMapLegend span::before {
+  content: '';
+  background: linear-gradient(135deg, var(--key) 50%, var(--key-alt, var(--key)) 50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+}
+#app[data-screen="Network"] .worldTools button.worldMode { font-size: 11px !important; }
