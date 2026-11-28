@@ -179,7 +179,7 @@ function mapHTML() {
     '<button type="button" class="worldOverviewButton" aria-label="Network overview"><canvas class="worldOverview" width="102" height="102" aria-hidden="true"></canvas></button>' +
     '</div></section>'+ (n.respawnAt?'<section class="networkTarget">Node depleted · new signal in '+Math.max(0,Math.ceil((n.respawnAt-Date.now())/1000))+'s</section>':'<section class="networkTarget" data-node="' + n.id + '"><h3>Node ' + (n.id + 1) + ' · Level ' + n.level + '</h3><p>' +
     (n.kind === 'enemy' ? 'Hostile HQ · Estimated win chance '+nodeChance(n)+'% (all ready bots)' : names[n.resource] + ' cache') + '</p>' +
-    (s.scouts[n.id] ? '<details open><summary>Reconnaissance report</summary>'+scoutDetails(s.scouts[n.id])+'</details>' : '') +
+    
     btn('Scout · 25 Intel', 'dispatch(' + n.id + ',\'scout\')', s.marches.length >= 3) + ' ' +
     (n.kind === 'cache' ? btn('Gather', 'dispatch(' + n.id + ',\'gather\')', s.marches.length >= 3) : deploymentHTML(n)) + '</section>');
 }
