@@ -106,8 +106,8 @@ function inventorySpecialistFragments() {
 
 function inventoryHTML() {
   const filters = inventorySections.map(([key, label]) =>
-    '<button type="button" aria-pressed="' + (key === inventorySection) + '" onclick="selectInventory(\'' + key +
-    '\')">' + label + '</button>').join('');
+    '<button type="button" ' + submenuTileTheme(label) + ' aria-pressed="' + (key === inventorySection) +
+    '" onclick="selectInventory(\'' + key + '\')">' + submenuMark(label) + '<span>' + label + '</span></button>').join('');
   let contents;
   if (inventorySection === 'speed') contents = inventorySpeedUps();
   else if (inventorySection === 'resources') contents = inventoryResources.map(([key, glyph, color], i) =>
@@ -116,8 +116,8 @@ function inventoryHTML() {
   else if (inventorySection === 'collectibles') contents = inventoryCollectibles();
   else contents = ['supply', 'fragments'].map(key => inventoryMaterial(key)).join('') + inventorySpecialistFragments();
   return '<div class="inventoryFilters" aria-label="Inventory categories">' + filters + '</div>' +
-    '<div class="inventoryGrid">' + contents + '</div><div class="inventoryGuide">' +
-    btn('Material database', "go('Material Database')") + '</div>';
+    '<div class="inventoryGrid">' + contents + '</div><div class="allianceMenu inventoryGuide">' +
+    submenuRow('Material Database') + '</div>';
 }
 
 function itemGuideHTML() {
