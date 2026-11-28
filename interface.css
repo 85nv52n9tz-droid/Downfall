@@ -880,7 +880,7 @@ body > header {
 .worldZoomControls { display: flex; gap: 3px; }
 #app .networkMap .worldTools .worldZoom { min-width: 27px; }
 #app #worldGrid {
-  --plan-size: 590px;
+  --plan-size: 3240px;
   height: clamp(116px, 40dvh, 460px);
   height: clamp(68px, min(40dvh, calc(100cqh - var(--map-reserve))), 460px);
   max-width: 100%;
@@ -912,7 +912,6 @@ body > header {
   padding: 0;
   background:
     radial-gradient(circle at center, #1d745340 0, transparent 43%),
-    repeating-radial-gradient(circle at center, #58878b59 0 1px, transparent 1px 47px),
     repeating-linear-gradient(90deg, #41677246 0 1px, transparent 1px 25px),
     repeating-linear-gradient(0deg, #41677246 0 1px, transparent 1px 25px),
     #0b1f2a;
