@@ -624,7 +624,7 @@ body > header {
 }
 #app #worldGrid.networkReady .worldOverviewButton { display: block; }
 .worldOverview { display: block; width: 72px; height: 72px; }
-#app .networkMap:not(:has(.networkReady)) .worldZoom { display: none; }
+#app .networkMap:not(:has(.networkReady)) .worldZoomControls { display: none; }
 @media (max-width: 355px) {
   #app .networkMap .worldTools { flex-wrap: wrap; }
 }
@@ -836,6 +836,7 @@ body > header {
   box-shadow: inset 0 -2px #060d12;
 }
 
+
 /* Compact mobile interface: preserve spatial art and map geometry */
 #app:not(.hqView){padding:5px!important;gap:5px!important;align-content:start!important}
 #app .screenTitle,#app[data-screen="Bots"] .screenTitle,#app[data-screen="Network"] .screenTitle{min-height:38px!important;height:auto!important;padding:5px 8px!important;border-radius:5px!important}
@@ -863,3 +864,85 @@ body > header {
 #nav>button[data-page]{min-height:43px!important;padding:3px 1px!important}
 #nav>button[data-page] .navigationMark{width:21px!important;height:21px!important}
 @media(max-width:360px){#app .screenHeading{grid-template-columns:18px minmax(0,1fr)!important}#app .screenHeading .screenPower{grid-column:2!important}}
+
+/* Keep the world surface inside the visible Network panel. */
+#app[data-screen="Network"] {
+  --map-reserve: 170px;
+  container-type: size;
+  grid-template-columns: minmax(0, 1fr);
+}
+#app .networkMap {
+  min-width: 0;
+  max-width: 100%;
+}
+#app .networkMap .worldTools { flex-wrap: wrap; }
+#app .networkMap .worldTools button { min-height: 32px; }
+.worldZoomControls { display: flex; gap: 3px; }
+#app .networkMap .worldTools .worldZoom { min-width: 27px; }
+#app #worldGrid {
+  --plan-size: 590px;
+  height: clamp(116px, 40dvh, 460px);
+  height: clamp(68px, min(40dvh, calc(100cqh - var(--map-reserve))), 460px);
+  max-width: 100%;
+  min-width: 0;
+  contain: layout paint;
+}
+#worldGrid .networkCanvas {
+  display: block;
+  visibility: hidden;
+  max-width: 100%;
+  max-height: 100%;
+  pointer-events: none;
+}
+#worldGrid.networkReady .networkCanvas { visibility: visible; pointer-events: auto; }
+#worldGrid .worldStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#worldGrid:not(.networkReady) .worldLabels {
+  display: block;
+  position: relative;
+  width: var(--plan-size);
+  height: var(--plan-size);
+  padding: 0;
+  background:
+    radial-gradient(circle at center, #1d745340 0, transparent 43%),
+    repeating-radial-gradient(circle at center, #58878b59 0 1px, transparent 1px 47px),
+    repeating-linear-gradient(90deg, #41677246 0 1px, transparent 1px 25px),
+    repeating-linear-gradient(0deg, #41677246 0 1px, transparent 1px 25px),
+    #0b1f2a;
+}
+#app #worldGrid:not(.networkReady) .worldLabel {
+  position: absolute;
+  top: var(--plan-z);
+  left: var(--plan-x);
+  transform: translate(-50%, -50%) !important;
+}
+#app #worldGrid:not(.networkReady) .worldLabel::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 4px;
+  vertical-align: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+#worldGrid.networkReady .worldLabels { width: auto; height: auto; }
+#app #worldGrid.networkReady .worldOverviewButton .worldOverview {
+  width: clamp(44px, 10dvh, 64px);
+  height: clamp(44px, 10dvh, 64px);
+}
+
+@media (max-width: 355px) {
+  #app[data-screen="Network"] { --map-reserve: 216px; }
+}
+@media (max-height: 400px) {
+  #app[data-screen="Network"] { --map-reserve: 128px; }
+  #app[data-screen="Network"] .screenTitle { min-height: 39px; padding-block: 4px; }
+}

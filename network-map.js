@@ -7,7 +7,7 @@ const bounds = 28;
 const standard = (color, metalness = .35) => new T.MeshStandardMaterial({ color, metalness, roughness: .64 });
 const luminous = color => new T.MeshBasicMaterial({ color });
 
-export function createNetworkMap(viewport, view, nodes, initial, choose) {
+export function createNetworkMap(viewport, view, nodes, initial, choose, onMode) {
   const canvas = document.createElement('canvas');
   canvas.className = 'networkCanvas';
   canvas.setAttribute('aria-hidden', 'true');
@@ -179,9 +179,9 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
   const ray = new T.Raycaster();
   const projection = new T.Vector3();
   const contacts = new Map();
-  let state = initial, width = 1, height = 1, base = 24, frame = 0, last = -Infinity;
+  let state = initial, width = 0, height = 0, base = 24, frame = 0, last = -Infinity;
   let pinch = 0, start, moved = false, dirty = true;
-  let lost = false;
+  let lost = false, ready = false, failed = false;
   const events = new AbortController();
   const { signal } = events;
 
@@ -235,9 +235,11 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
   const observer = new ResizeObserver(resize);
   function draw(time) {
     frame = requestAnimationFrame(draw);
-    if (lost || document.hidden || time - last < (mobile ? 31 : 16)) return;
+    if (!width || !height || lost || failed || document.hidden || time - last < (mobile ? 31 : 16)) return;
     if (!dirty && !state.marches.length && reduced) return;
     last = time;
+    const gl = renderer.getContext();
+    if (!gl.drawingBufferWidth || !gl.drawingBufferHeight || gl.isContextLost()) return;
     if (dirty) placeCamera();
     if (!reduced) cursor.scale.setScalar(1.17 + Math.sin(time / 285) * .055);
     const now = Date.now();
@@ -265,7 +267,21 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
     routeGeometry.setDrawRange(0, count * 2);
     routeVertices.needsUpdate = true;
     routeColors.needsUpdate = true;
-    renderer.render(scene, camera);
+    try {
+      renderer.render(scene, camera);
+      if (!ready) {
+        ready = true;
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+        viewport.classList.add('networkReady');
+        onMode(true, '3D map. Drag to pan and pinch to zoom.');
+      }
+    } catch (error) {
+      failed = true;
+      cancelAnimationFrame(frame);
+      showPlan('3D map could not render. Scroll inside the 2D map to explore.');
+      console.warn('Network WebGL render failed', error);
+    }
   }
   function shift(dx, dz) {
     view.x = T.MathUtils.clamp(view.x + dx, -bounds, bounds);
@@ -279,7 +295,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
   const point = event => ({ x: event.clientX, y: event.clientY });
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   viewport.addEventListener('pointerdown', event => {
-    if (lost || event.button !== 0 || contacts.size === 2 || event.target.closest('.worldOverviewButton')) return;
+    if (!ready || event.button !== 0 || contacts.size === 2 || event.target.closest('.worldOverviewButton')) return;
     const p = point(event);
     if (!contacts.size) { moved = false; start = p; }
     contacts.set(event.pointerId, p);
@@ -315,18 +331,18 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
   for (const type of ['pointercancel', 'lostpointercapture'])
     viewport.addEventListener(type, event => contacts.delete(event.pointerId), { signal });
   viewport.addEventListener('click', event => {
-    if (!lost && moved && event.detail && !event.target.closest('.worldOverviewButton')) {
+    if (ready && moved && event.detail && !event.target.closest('.worldOverviewButton')) {
       event.stopPropagation();
       event.preventDefault();
     }
   }, { capture: true, signal });
   viewport.addEventListener('wheel', event => {
-    if (lost) return;
+    if (!ready) return;
     event.preventDefault();
     zoom(Math.exp(-event.deltaY * (event.deltaMode ? .038 : .0015)));
   }, { passive: false, signal });
   viewport.addEventListener('keydown', event => {
-    if (event.target !== viewport || lost) return;
+    if (event.target !== viewport || !ready) return;
     switch (event.key) {
       case 'ArrowUp': shift(0, -2.5); break;
       case 'ArrowDown': shift(0, 2.5); break;
@@ -345,20 +361,24 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
       ((event.clientY - rect.top) / rect.height - .5) * 62 - view.z);
   }, { signal });
 
-  function contextStatus(next) {
-    lost = next;
+  function showPlan(message) {
+    ready = false;
     dirty = true;
     contacts.clear();
-    viewport.classList.toggle('networkReady', !next);
-    if (next) {
-      viewport.querySelector('.worldStatus').textContent = '3D map interrupted. Choose a target below.';
-      for (const label of labels) label.hidden = false;
-    }
+    viewport.classList.remove('networkReady');
+    for (const label of labels) label.hidden = false;
+    if (message) onMode(false, message);
   }
-  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); contextStatus(true); }, { signal });
-  canvas.addEventListener('webglcontextrestored', () => contextStatus(false), { signal });
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    lost = true;
+    showPlan('3D map interrupted. Scroll inside the 2D map to explore.');
+  }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => {
+    lost = false;
+    dirty = true;
+  }, { signal });
   viewport.prepend(canvas);
-  viewport.classList.add('networkReady');
   observer.observe(viewport);
   resize();
   frame = requestAnimationFrame(draw);
@@ -376,6 +396,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose) {
     zoom,
     dispose() {
       events.abort();
+      showPlan();
+      canvas.remove();
       observer.disconnect();
       cancelAnimationFrame(frame);
       scene.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
