@@ -1377,3 +1377,21 @@ body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-ar
 .worldLabel:is([data-annex="8"],[data-annex="9"],[data-annex="10"],[data-annex="11"]) { --site-module: 5px; }
 .worldLabel:is([data-annex="12"],[data-annex="13"],[data-annex="14"],[data-annex="15"]) { --site-module: 6px; }
 .worldLabel:is([data-annex="16"],[data-annex="17"],[data-annex="18"],[data-annex="19"]) { --site-module: 7px; }
+
+/* Faction silhouettes on the flat Network map */
+#app #worldGrid:not(.networkReady) .worldHostile { color: #ffbd62; border-color: currentColor; }
+#app #worldGrid:not(.networkReady) .worldHostile:is([data-tier="1"],[data-tier="3"]) { color: #c997ff; }
+#app #worldGrid:not(.networkReady) .worldHostile[data-tier="4"] { color: #ffe388; }
+#app #worldGrid:not(.networkReady) .worldAlliance { color: #6bffac; border-color: currentColor; }
+#app #worldGrid:not(.networkReady) .worldMember { color: #a6eaff; border-radius: 50%; border-color: currentColor; }
+#app #worldGrid:not(.networkReady) .worldMember::before { clip-path: polygon(50% 0,100% 45%,75% 100%,25% 100%,0 45%); }
+.allianceSiteDialog {
+  width: min(90vw, 360px);
+  background: #101d28;
+  color: #e4f5ff;
+  border: 1px solid #67caad;
+  border-radius: 12px;
+  padding: 16px;
+}
+.allianceSiteDialog form { display: inline; margin-left: 5px; }
+.allianceSiteDialog::backdrop { background: #030a13ba; }

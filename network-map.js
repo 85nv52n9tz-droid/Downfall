@@ -2,7 +2,9 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.modul
 import { createCosmeticModels, marchColors } from './cosmetic-models.js';
 
 const colors = [0xa8ed72, 0x64e9f2, 0xffd66b, 0xb59aff];
-const enemyColor = 0xff796d;
+const enemyColors = [0xffbd62, 0xc997ff, 0xffbd62, 0xc997ff, 0xffe388];
+const allyColor = 0x6bffac;
+const memberColor = 0xa6eaff;
 const origin = new T.Vector3(0, 0, 0);
 const bounds = 166;
 const standard = (color, metalness = .35) => new T.MeshStandardMaterial({ color, metalness, roughness: .64 });
@@ -34,12 +36,15 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const ridge = standard(0x183942);
   const steel = standard(0x47616d, .58);
   const deck = standard(0x233c49, .53);
-  const fort = standard(0x92404d, .32);
+  const fort = standard(0x63536b, .32);
   const glass = standard(0x357a91, .36);
   const water = luminous(0x0d2436);
   const copper = luminous(0x386675);
   const turquoise = luminous(0x348f91);
-  const red = luminous(enemyColor);
+  const enemyLights = [...new Set(enemyColors)].map(color => [color, luminous(color)]);
+  const enemyMaterials = new Map(enemyLights);
+  const allied = luminous(allyColor);
+  const memberLight = luminous(memberColor);
   const cyan = luminous(0x76ffdf);
   const resource = colors.map(luminous);
   const batch = new Map();
@@ -101,20 +106,34 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     anchors.set(id, new T.Vector3(x, h + .17, z));
   }
 
-  part(deck, 0, .13, 0, 3.6, .28, 3.6, Math.PI / 4);
-  part(steel, 0, .43, 0, 2.85, .35, 2.85, Math.PI / 4);
-  part(glass, 0, .77, 0, 2.08, .35, 2.08, Math.PI / 4);
-  part(cyan, 0, .96, 0, 1.26, .055, 1.26, Math.PI / 4);
-  part(deck, 0, 1, 0, .83, .065, .83, Math.PI / 4);
-  for (const x of [-1.43, 1.43]) for (const z of [-1.43, 1.43])
-    part(steel, x, .58, z, .28, .85, .28, 0, tower);
-  target(-1, 0, 0, 1.22, 1.6);
+  const animatedSites = [];
+  const hqRise = 1 + Math.min(30, initial.hq || 1) * .033;
+  part(deck, 0, .17, 0, 4.9, .32, 4.9, Math.PI / 4);
+  part(steel, 0, .45, 0, 3.78, .26, 3.78, Math.PI / 4);
+  part(cyan, 0, .59, 0, 2.97, .06, 2.97, Math.PI / 4);
+  part(glass, 0, .66 + hqRise / 2, 0, 2.34, hqRise, 2.34, Math.PI / 4);
+  part(steel, 0, .69 + hqRise, 0, 1.54, .17, 1.54, Math.PI / 4);
+  for (const side of [-1, 1]) {
+    part(steel, side * 1.68, .99, 0, .50, 1.16, .56, Math.PI / 4);
+    part(cyan, side * 1.68, 1.60, 0, .35, .075, .35, Math.PI / 4);
+    part(cyan, 0, .91, side * 1.39, 1.34, .12, .081);
+  }
+  part(cyan, 0, .36, 0, 1.85, 1.85, 1.85, 0, ring);
+  const halo = new T.Mesh(ring, cyan);
+  halo.position.set(0, hqRise + 1.08, 0);
+  halo.scale.setScalar(.77);
+  scene.add(halo);
+  animatedSites.push({ x: 0, z: 0, y: hqRise + 1.38, color: 0x76ffdf, size: .81, orbit: .10 });
+  target(-1, 0, 0, hqRise + 1.73, 2.5);
 
   for (const n of nodes) {
     const { id, x, z, level, variant } = n;
     const hostile = n.kind === 'enemy';
-    const glow = hostile ? red : resource[n.resource] ?? cyan;
-    const grade = Math.floor((level - 1) / 6);
+    const grade = T.MathUtils.clamp(Math.floor((level - 1) / 6), 0, 4);
+    const color = hostile ? enemyColors[grade] : n.kind === 'alliance' ? allyColor :
+      n.kind === 'member' ? memberColor : colors[n.resource] ?? 0x76ffdf;
+    const glow = hostile ? enemyMaterials.get(color) : n.kind === 'alliance' ? allied :
+      n.kind === 'member' ? memberLight : resource[n.resource] ?? cyan;
     const rank = (level - 1) % 6 + 1;
     const architecture = variant % 6;
     const annex = Math.floor(variant / 6);
@@ -125,6 +144,29 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       part(material, x + dx * size, dy, z + dz * size, w * size, h, d * size, yaw, shape);
     build(deck, 0, .12, 0, 2.27, .24, 2.27, architecture * .24, disc);
     build(glow, 0, .249, 0, .92, 1, .92, 0, ring);
+    if (n.kind === 'alliance' || n.kind === 'member') {
+      const upgraded = Math.min(level, 10) * .085;
+      if (n.kind === 'member') {
+        build(glass, 0, .59, 0, 1.31, .67, 1.18, variant * .28, disc);
+        build(steel, 0, .91 + upgraded, 0, .78, .36 + upgraded, .78, .29 + variant * .31, crystal);
+        build(glow, 0, .91 + upgraded, .42, .44, .12, .10);
+        build(steel, -.65, .56, -.31, .22, .56, .26);
+      } else if (variant === 0) {
+        build(steel, 0, .84, 0, 1.78, 1.02, 1.24, .4);
+        build(glass, 0, 1.52 + upgraded / 2, 0, 1.06, .42 + upgraded, 1.04, .4);
+      } else if (variant === 1) {
+        for (const side of [-1, 1]) {
+          build(glass, side * .48, .75 + upgraded / 2, 0, .63, .91 + upgraded, 1.48);
+          build(glow, side * .48, .82 + upgraded / 2, .77, .41, .09, .07);
+        }
+      } else {
+        for (const side of [-1, 1]) build(steel, side * .57, .89 + upgraded / 2, 0, .36, 1.23 + upgraded, .62);
+        build(glow, 0, 1.37 + upgraded, 0, 1.51, 1.51, 1.51, 0, ring);
+      }
+      animatedSites.push({ x, z, color, y: (n.kind === 'member' ? 1.48 : 1.78) + upgraded, size: .41, orbit: .20 });
+      target(id, x, z, 2.18 + upgraded, 1.47);
+      continue;
+    }
     if (hostile) {
       switch (architecture) {
         case 0:
@@ -187,7 +229,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     // One to six front lights indicate rank within each band of six levels.
     for (let i = 0; i < rank; i++) build(glow, (i - (rank - 1) / 2) * .20, .30, .995, .095, .075, .08);
     for (let band = 0; band < grade; band++) build(glow, -.89, .31, -.65 + band * .23, .13, .085, .10);
-    target(id, x, z, height + .35, 1.22 * size);
+    animatedSites.push({ x, z, color, y: .35 + moduleHeight, size: hostile ? .29 : .24, orbit: .21, ax: ax * size, az: az * size });
+    target(id, x, z, height + .46, 1.22 * size);
   }
 
   const materials = new Set([invisible]);
@@ -199,6 +242,17 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       scene.add(mesh);
     }
   }
+  const orbitMaterial = luminous(0xffffff);
+  const beacons = new T.InstancedMesh(crystal, orbitMaterial, animatedSites.length);
+  const beaconColor = new T.Color();
+  animatedSites.forEach((site, i) => beacons.setColorAt(i, beaconColor.setHex(site.color)));
+  beacons.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  beacons.frustumCulled = false;
+  scene.add(beacons);
+  const wake = new T.InstancedMesh(crystal, orbitMaterial, 24);
+  wake.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  wake.frustumCulled = false;
+  scene.add(wake);
   const selectedMaterial = luminous(0xdfff8f);
   const cursor = new T.Mesh(ring, selectedMaterial);
   cursor.scale.setScalar(1.18);
@@ -216,7 +270,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const vehicles = Array.from({ length: 3 }, () => {
     const vehicle = new T.Group();
     for (let skin = 0; skin < marchColors.length; skin++) vehicle.add(cosmeticModels.march(skin));
-    vehicle.scale.setScalar(.84);
+    vehicle.scale.setScalar(1.16);
     scene.add(vehicle);
     return vehicle;
   });
@@ -248,7 +302,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     context.fillStyle = '#8effcb';
     context.fillRect(dot(0) - 2, dot(0) - 2, 4, 4);
     for (const n of nodes) {
-      context.fillStyle = n.id === state.selected ? '#ffffff' : n.kind === 'enemy' ? '#ff796d' : '#5fa8b5';
+      context.fillStyle = n.id === state.selected ? '#ffffff' : n.kind === 'enemy' ? (Math.floor((n.level - 1) / 6) % 2 ? '#c997ff' : '#ffbd62') :
+        n.kind === 'alliance' ? '#6bffac' : n.kind === 'member' ? '#a6eaff' : '#5fa8b5';
       const s = n.id === state.selected ? 4 : 2;
       context.fillRect(dot(n.x) - s / 2, dot(n.z) - s / 2, s, s);
     }
@@ -292,7 +347,21 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     if (dirty) placeCamera();
     if (!reduced) cursor.scale.setScalar(1.17 + Math.sin(time / 285) * .055);
     const now = Date.now();
+    const t = reduced ? 0 : time / 1000;
+    animatedSites.forEach((site, i) => {
+      const phase = t * (i === 0 ? 1.9 : 2.4) + i * .83;
+      const scale = site.size * (1 + .14 * Math.sin(phase));
+      dummy.position.set(site.x + (site.ax || 0) + Math.cos(phase) * site.orbit,
+        site.y + .17 + Math.sin(phase) * .15, site.z + (site.az || 0) + Math.sin(phase) * site.orbit);
+      dummy.rotation.set(.27, phase, .20);
+      dummy.scale.set(scale, scale * 1.45, scale);
+      dummy.updateMatrix();
+      beacons.setMatrixAt(i, dummy.matrix);
+    });
+    beacons.instanceMatrix.needsUpdate = true;
+    halo.rotation.set(Math.sin(t * 1.1) * .21, t * .66, Math.cos(t * 1.1) * .24);
     let count = 0;
+    let wakeCount = 0;
     for (const march of state.marches) {
       const destination = coordinates.get(march.id);
       if (!destination || count === vehicles.length) continue;
@@ -305,9 +374,27 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       routeColor.setHex(marchColors[skin]);
       const progress = T.MathUtils.clamp((now - march.start) / Math.max(1, march.end - march.start), 0, 1);
       vehicle.position.lerpVectors(from, to, progress);
-      vehicle.position.y = .67;
+      vehicle.position.y = .82 + Math.sin(t * 7 + count) * .17;
       vehicle.rotation.y = Math.atan2(from.z - to.z, to.x - from.x);
+      vehicle.rotation.z = Math.sin(t * 5 + count) * .12;
       vehicle.visible = true;
+      const length = from.distanceTo(to);
+      if (!reduced) for (let j = 0; j < 8 && length > 0; j++) {
+        const wave = (t * 2 + j / 8) % 1;
+        const behind = Math.max(0, progress - (.48 + wave * 3.4) / length);
+        if (behind === 0) continue;
+        dummy.position.lerpVectors(from, to, behind);
+        const spread = Math.sin(wave * Math.PI * 4 + j) * wave * .42;
+        dummy.position.x += Math.sin(vehicle.rotation.y) * spread;
+        dummy.position.z += Math.cos(vehicle.rotation.y) * spread;
+        dummy.position.y = .38 + .45 * (1 - wave) + Math.sin(t * 9 + j) * .15;
+        dummy.rotation.set(wave * 2, t + j, .2);
+        dummy.scale.setScalar((1 - wave) * .36 + .07);
+        dummy.updateMatrix();
+        wake.setMatrixAt(wakeCount, dummy.matrix);
+        wake.setColorAt(wakeCount, routeColor);
+        wakeCount++;
+      }
       routeVertices.setXYZ(count * 2, from.x, .42, from.z);
       routeVertices.setXYZ(count * 2 + 1, to.x, .42, to.z);
       const { r, g, b } = routeColor;
@@ -316,6 +403,9 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       count++;
     }
     for (let index = count; index < vehicles.length; index++) vehicles[index].visible = false;
+    wake.count = wakeCount;
+    wake.instanceMatrix.needsUpdate = true;
+    if (wake.instanceColor) wake.instanceColor.needsUpdate = true;
     routeGeometry.setDrawRange(0, count * 2);
     routeVertices.needsUpdate = true;
     routeColors.needsUpdate = true;
@@ -454,7 +544,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       cancelAnimationFrame(frame);
       scene.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
       for (const geometry of [box, crystal, tower, disc, ring, routeGeometry]) geometry.dispose();
-      for (const material of [...materials, selectedMaterial, routeMaterial]) material.dispose();
+      for (const material of [...materials, selectedMaterial, routeMaterial, orbitMaterial]) material.dispose();
       cosmeticModels.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
