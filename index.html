@@ -162,12 +162,11 @@ function mapHTML() {
   const n = s.nodes[selectedNode];
   const markerPosition = (x, z) => ' style="--plan-x:' + ((x / 340 + .5) * 100).toFixed(2) +
     '%;--plan-z:' + ((z / 340 + .5) * 100).toFixed(2) + '%"';
-  const nodes = '<button type="button" class="worldLabel worldHomeLabel" data-world-id="-1" style="--plan-x:50%;--plan-z:50%" onclick="chooseWorld(-1)">Your HQ</button>' +
+  const nodes = '<button type="button" class="worldLabel worldHomeLabel" data-world-id="-1" style="--plan-x:50%;--plan-z:50%" onclick="chooseWorld(-1)" aria-label="Your HQ"></button>' +
     networkNodes().map(node => {
       const title = node.kind === 'enemy' ? 'Hostile ' + (node.id + 1) : names[node.resource];
       return '<button type="button" class="worldLabel ' + (node.kind === 'enemy' ? 'worldHostile' : 'worldCache') +
-        '" data-world-id="' + node.id + '"' + markerPosition(node.x, node.z) + ' onclick="chooseWorld(' + node.id + ')">' + title +
-        '<small> L' + node.level + '</small></button>';
+        '" data-world-id="' + node.id + '" data-resource="'+node.resource+'" aria-label="'+title+' level '+node.level+'"' + markerPosition(node.x, node.z) + ' onclick="chooseWorld(' + node.id + ')"></button>';
     }).join('');
   return '<section class="networkMap"><div class="worldTools"><small class="worldDeployments"></small>' +
     btn('Find hostile', 'locateHostile()') + btn('⌖ My HQ', 'centerWorld()') +
