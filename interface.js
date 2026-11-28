@@ -101,3 +101,18 @@ function botChassis(classIndex, tier, modelName) {
     '<circle class="chassisCore" cx="60" cy="' + (tier < 3 ? 81 : 83) + '" r="4"/>' +
     '</g></svg></div>';
 }
+
+const navigationMarks = {
+  HQ: 'M7 7h10v10H7zM10 10h4v4h-4zM9 7V3m6 4V3M9 21v-4m6 4v-4M7 9H3m4 6H3m18-6h-4m4 6h-4',
+  Ops: 'M12 3l8 5v8l-8 5-8-5V8zM7 12h3l2-4 2 8 2-4h1',
+  Crew: 'M6 6h8l3 4v4l-3 4H6l-3-4v-4zM7 12h1m4 0h1m5-5 3 3v4l-3 3',
+  Alliance: 'M12 3l4 4-4 4-4-4zM6 12l4 4-4 4-4-4zM18 12l4 4-4 4-4-4zM8 10l-2 2m10-2 2 2m-8 4h4',
+  Events: 'M14 2L5 13h6l-1 9 9-12h-6zM4 5h3m11 14h2',
+  More: 'M4 5h16v14H4zM7 9l3 3-3 3m5 0h5',
+};
+
+function navigationMark(name) {
+  return '<svg class="navigationMark" viewBox="0 0 24 24" aria-hidden="true" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="' + navigationMarks[name] + '"/></svg>';
+}

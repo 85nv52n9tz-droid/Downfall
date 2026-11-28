@@ -344,3 +344,197 @@ body{font-size:12px;line-height:1.25}body>header{padding:max(3px,env(safe-area-i
 #app .allianceCards,#app .mainHubCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#app .allianceCard,#app .allianceCard:last-child{display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;text-align:left;gap:2px 6px;min-height:54px;height:auto;padding:6px;grid-column:auto;box-shadow:none}#app .allianceCard .allianceIcon{grid-row:1/3;font-size:22px;line-height:1}#app .allianceCard strong{font-size:13px;line-height:1.1;letter-spacing:0}#app .allianceCard small{grid-column:2;font-size:9px;line-height:1.2}#app .allianceCard .hubCount{top:2px;right:3px}#app .allianceMenu{gap:4px}#app .allianceMenu button{min-height:38px;padding:5px 8px;font-size:12px}#app .allianceBack{gap:4px;margin:0;padding:0}#app .allianceHero{padding:5px!important;gap:6px}#app .guildBadge{font-size:30px}#app .allianceQuick{gap:4px}#app .allianceCategoryHead{display:flex;align-items:center;gap:6px}
 #app .heroRosterGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#app .heroCard{padding:5px;gap:2px}#app .heroCard svg{height:76px}#app .heroCard small{font-size:9px}#app .heroIdentity{grid-template-columns:72px 1fr;gap:5px}#app .heroIdentity svg{width:72px;height:82px}#app .heroGearGrid{gap:4px}#app .heroGearGrid section{padding:5px!important}#app .heroGearGrid button{min-height:32px;margin:1px 0}#app .heroProfile{gap:4px}#app .unitArt svg{max-height:90px}#app .botUnit{min-height:105px;grid-template-columns:90px 1fr;gap:6px;padding:4px}#app .botUnit .chassis{max-width:85px}#app .botSummary{padding:3px 0}#app .botSummary b{font-size:14px}#app .classTabs{margin:4px 0;gap:3px}#app .contestScore{font-size:23px}#app .shopIcon{font-size:24px}#app .skinCard .hqSkinArt{height:90px}#app .rankRow{gap:5px}#app .rankRow strong{font-size:15px}
 #nav{gap:3px;padding:3px 5px max(3px,env(safe-area-inset-bottom))}#nav button{min-height:43px;padding:3px 1px;font-size:10px}#nav button span{font-size:16px;line-height:1.15}#upgradeOverlay{padding:8px}#upgradeOverlay>section{padding:8px;max-height:85dvh}.operationRow{padding:5px 0}
+
+/* Compact terminal shell */
+:root {
+  --graphite: #080c0e;
+  --surface: #101719;
+  --rule: #283638;
+  --type: #e1eee9;
+  --muted: #a5bab1;
+  --terminal-accent: #b6ff73;
+}
+
+body > header {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0;
+  background: #090f11;
+  border-color: #344542;
+  padding: env(safe-area-inset-top) 8px 0 !important;
+}
+#utilityBar {
+  justify-content: flex-start;
+  margin: 0;
+  gap: 4px;
+}
+.gameWordmark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: auto;
+  color: #e1f3e9;
+  font: 700 16px/.95 var(--display);
+  font-style: italic;
+  letter-spacing: .14em;
+}
+.gameWordmark span {
+  width: 12px;
+  height: 12px;
+  background: var(--terminal-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 27%, 43% 27%, 43% 53%, 76% 53%, 76% 78%, 28% 78%, 28% 100%, 0 100%);
+}
+#utilityBar #notificationBell, #utilityBar #operationToggle {
+  height: 32px;
+  min-height: 32px;
+  min-width: 34px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: #c4dcd0;
+  font: 500 10px var(--terminal);
+}
+#utilityBar #notificationBell svg { width: 15px; height: 15px; }
+#utilityBar button[aria-expanded="true"] { background: #182523; border-color: #526451; }
+#res {
+  min-width: 0;
+  gap: 0 !important;
+  border-top: 1px solid #243432;
+}
+#res small {
+  display: grid;
+  justify-content: start;
+  align-content: center;
+  gap: 2px;
+  padding: 3px 5px !important;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #afc4b8;
+  text-align: left;
+  font-size: 9px !important;
+  line-height: 1;
+  box-shadow: none;
+}
+#res small + small { border-left: 1px solid #243432; }
+#res b { font-size: 10px !important; line-height: 1; }
+
+#app {
+  background: radial-gradient(ellipse at 90% 0%, #13201c, #090e11 65%);
+}
+#app::before { opacity: .13; }
+#app.hqView { background: #070c0e; }
+#app .screenTitle {
+  min-height: 32px;
+  gap: 6px;
+  padding: 3px 6px;
+  background: linear-gradient(100deg, #13211e, #0b1315 78%);
+  border: 0;
+  border-bottom: 1px solid #384b45;
+  border-radius: 0;
+}
+#app .screenTitle::after { content: none; }
+#app .screenTitle i {
+  border: 0;
+  border-radius: 0;
+  color: var(--page);
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+#app h1 {
+  min-width: 0;
+  font: 700 clamp(14px, 3.7vw, 21px)/1.05 var(--display);
+  text-transform: uppercase;
+  letter-spacing: .045em;
+}
+#app .screenTitle .screenPower {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0;
+  color: #a9c2b6;
+  font-size: 9px;
+}
+#app section, #app .allianceCard, #app .allianceMenu button,
+#upgradeOverlay section, #operationDrawer, #notificationDrawer {
+  border-color: #2b3d3b;
+  border-radius: 2px;
+  color: var(--type);
+  background: linear-gradient(125deg, #141e20, #0d1417 74%);
+  box-shadow: none;
+}
+#app section::before {
+  width: 13px;
+  left: 6px;
+}
+#app[data-motif] section { border-radius: 2px; }
+#app button:not(.motherboardLabel):not(.allianceCard):not(.primary), #upgradeOverlay button:not(.primary) {
+  border-color: #344942;
+  border-radius: 2px;
+  background-color: #111d1d;
+}
+#app button.primary, #upgradeOverlay button.primary { border-radius: 2px; }
+#app .allianceCard, #app .allianceCard:last-child {
+  min-height: 48px;
+  border-left: 2px solid var(--ac);
+}
+#app .allianceMenu button { border-left: 2px solid var(--page); }
+#app #cityViewport .motherboardLabel {
+  min-height: 24px;
+  border-radius: 1px;
+  border-color: #496251;
+  background: #081410ec;
+  font: 500 10px var(--terminal);
+}
+#app #cityViewport .motherboardLabel[data-building="0"] { border-color: #6affdf; color: #aaffeb; }
+
+#nav {
+  gap: 0;
+  padding: 0 5px env(safe-area-inset-bottom);
+  border-color: #354844;
+  background: #090f11;
+}
+#nav > button[data-page] {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  color: #acc2b8;
+  background: transparent;
+}
+#nav > button[data-page] + button[data-page] { border-left: 1px solid #1c2a2a; }
+#nav > button[data-page] span {
+  color: inherit;
+  font: 500 9px/1.15 var(--terminal);
+  letter-spacing: .025em;
+}
+.navigationMark { width: 20px; height: 20px; color: var(--nav-color, var(--terminal-accent)); }
+#nav > button[data-page].active {
+  background: linear-gradient(180deg, #172721, transparent);
+  color: var(--nav-color, var(--terminal-accent));
+  box-shadow: none;
+}
+#nav > button[data-page].active::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+#nav > button[data-page] .navigationMark { transition: transform 150ms ease; }
+#nav > button[data-page]:active .navigationMark { transform: scale(.85); }
+
+@media (min-width: 490px) {
+  body > header { flex-direction: row-reverse; gap: 12px; align-items: stretch; }
+  #res { flex: 1; max-width: 620px; margin: 0 auto; border-top: 0; }
+  #res small { padding: 4px 8px !important; font-size: 10px !important; }
+  #res b { font-size: 11px !important; }
+  #utilityBar { flex: 1; max-width: 330px; }
+}
