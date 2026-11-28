@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js';
+import { createCosmeticModels, marchColors } from './cosmetic-models.js';
 
 const colors = [0xa8ed72, 0x64e9f2, 0xffd66b, 0xb59aff];
 const enemyColor = 0xff796d;
@@ -164,14 +165,15 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const route = new T.LineSegments(routeGeometry, routeMaterial);
   route.frustumCulled = false;
   scene.add(route);
+  const cosmeticModels = createCosmeticModels();
   const vehicles = Array.from({ length: 3 }, () => {
-    const material = luminous(0xffffff);
-    materials.add(material);
-    const vehicle = new T.Mesh(crystal, material);
-    vehicle.scale.set(.63, .32, .39);
+    const vehicle = new T.Group();
+    for (let skin = 0; skin < marchColors.length; skin++) vehicle.add(cosmeticModels.march(skin));
+    vehicle.scale.setScalar(.84);
     scene.add(vehicle);
     return vehicle;
   });
+  const routeColor = new T.Color();
   const labels = [...viewport.querySelectorAll('[data-world-id]')];
   const overview = viewport.querySelector('.worldOverview');
   const overviewContext = overview.getContext('2d');
@@ -250,7 +252,10 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       const from = march.kind === 'return' ? destination : origin;
       const to = march.kind === 'return' ? origin : destination;
       const vehicle = vehicles[count];
-      vehicle.material.color.set(march.color);
+      const skin = marchColors[march.skin] != null ? march.skin : 0;
+      vehicle.children.forEach((craft, index) => { craft.visible = index === skin; });
+      vehicle.children[skin].userData.animate(reduced ? 0 : time / 1000);
+      routeColor.setHex(marchColors[skin]);
       const progress = T.MathUtils.clamp((now - march.start) / Math.max(1, march.end - march.start), 0, 1);
       vehicle.position.lerpVectors(from, to, progress);
       vehicle.position.y = .67;
@@ -258,7 +263,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       vehicle.visible = true;
       routeVertices.setXYZ(count * 2, from.x, .42, from.z);
       routeVertices.setXYZ(count * 2 + 1, to.x, .42, to.z);
-      const { r, g, b } = vehicle.material.color;
+      const { r, g, b } = routeColor;
       routeColors.setXYZ(count * 2, r, g, b);
       routeColors.setXYZ(count * 2 + 1, r, g, b);
       count++;
@@ -403,6 +408,7 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
       scene.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
       for (const geometry of [box, crystal, tower, disc, ring, routeGeometry]) geometry.dispose();
       for (const material of [...materials, selectedMaterial, routeMaterial]) material.dispose();
+      cosmeticModels.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

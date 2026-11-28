@@ -123,7 +123,8 @@ let spatialRequestFailed = false;
 
 function syncSpatial(app, currentPage) {
   const bot = currentPage === 'Bots' ? app.querySelector('.botUnit .chassis') : null;
-  const stage = currentPage === 'HQ' || currentPage === 'Network' ? null :
+  const stage = currentPage === 'HQ' || currentPage === 'Network' ||
+    app.querySelector('[data-preview]') ? null :
     bot || app.querySelector('.screenSculpture');
   if (!stage) {
     spatialInterface?.dispose();
@@ -150,5 +151,34 @@ function syncSpatial(app, currentPage) {
   }).catch(error => {
     spatialRequestFailed = true;
     console.warn('Spatial interface unavailable', error);
+  });
+}
+
+let cosmeticGallery;
+let cosmeticModule;
+let cosmeticGalleryUnavailable = false;
+
+function syncCosmeticGallery(app) {
+  const slots = app.querySelectorAll('[data-preview]');
+  if (!slots.length) {
+    cosmeticGallery?.dispose();
+    cosmeticGallery = undefined;
+    return;
+  }
+  if (cosmeticGalleryUnavailable) return;
+  if (cosmeticGallery) {
+    cosmeticGallery.attach(slots);
+    return;
+  }
+  cosmeticModule ??= import('./cosmetic-gallery.js?v=1');
+  cosmeticModule.then(({ createCosmeticGallery }) => {
+    if (!slots[0].isConnected || cosmeticGalleryUnavailable) return;
+    cosmeticGallery ??= createCosmeticGallery(app);
+    cosmeticGallery.attach(slots);
+  }).catch(error => {
+    cosmeticGallery?.dispose();
+    cosmeticGallery = undefined;
+    cosmeticGalleryUnavailable = true;
+    console.warn('3D cosmetic previews unavailable', error);
   });
 }

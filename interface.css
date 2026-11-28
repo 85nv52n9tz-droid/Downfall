@@ -946,3 +946,58 @@ body > header {
   #app[data-screen="Network"] { --map-reserve: 128px; }
   #app[data-screen="Network"] .screenTitle { min-height: 39px; padding-block: 4px; }
 }
+
+/* Dimensional cosmetic previews and profile frame effects */
+.cosmeticPreview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 58%, #22404c, #111c28 66%, #08121b);
+  border: 1px solid #364f5d;
+  border-radius: 5px;
+}
+.cosmeticPreviewCanvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  visibility: hidden;
+  pointer-events: none;
+}
+.cosmeticPreviewReady .cosmeticPreviewCanvas { visibility: visible; }
+.cosmeticPreviewReady > svg, .cosmeticPreviewReady > .marchPreviewFallback { visibility: hidden; }
+#app .buildingPreview { height: 106px; margin: 0 auto 5px; width: 100%; }
+#app .buildingPreview > svg { height: 90px; max-width: 80%; }
+#app .portraitPreview {
+  width: min(100%, 206px);
+  height: 150px;
+  margin: 0 auto 5px;
+  border-color: var(--cos);
+}
+#app .portraitPreview > svg { max-height: 130px; width: auto; max-width: 95%; }
+#app .heroGearGrid .portraitPreview, #app .heroRosterGrid .portraitPreview {
+  height: 96px;
+  width: 100%;
+}
+#app .heroGearGrid .portraitPreview > svg, #app .heroRosterGrid .portraitPreview > svg { max-height: 84px; }
+#app .heroGearGrid .marchPreview { height: 92px; width: 100%; margin-bottom: 5px; }
+#app .marchPreviewFallback { color: var(--cos); font-size: 23px; }
+#app .marchSignal .marchPreview { width: 65px; height: 43px; }
+#app .heroCard .specialistPreview, #app .heroIdentity .specialistPreview {
+  width: 100%;
+  height: 86px;
+}
+#app .heroCard .specialistPreview > svg { max-width: 80%; }
+.operatorAvatar.avatarSmall {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--cos);
+}
+.operatorAvatar.avatarSmall.frameStyle1 { box-shadow: 0 0 6px var(--cos), inset 0 0 4px var(--cos); }
+.operatorAvatar.avatarSmall.frameStyle2 { outline: 1px dashed var(--cos); outline-offset: 1px; }
+.operatorAvatar.avatarSmall.frameStyle3 { border-radius: 38%; box-shadow: 0 0 8px var(--cos); }
