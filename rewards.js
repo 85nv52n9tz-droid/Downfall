@@ -32,7 +32,7 @@ function activeAllianceGifts(g) {
   return g.gifts.filter(gift => !gift.claimed && gift.expires > Date.now());
 }
 
-function allianceGiftPanel(g, detailed) {
+function allianceGiftPanel(g) {
   guildGiftSync();
   const gifts = activeAllianceGifts(g);
   const milestones = g.milestoneClaims || [];
@@ -53,7 +53,6 @@ function allianceGiftPanel(g, detailed) {
     '<div class="giftSupplyRow' + (gifts.length ? ' rewardReady' : '') + '" style="--reward-accent:' +
     giftChestColors[bundleStyle] + '">' + chestPreview(bundleStyle) +
     '<div><strong>Supply caches</strong><small>' + label + '</small></div>' +
-    (detailed ? '' : btn('Details', "go('Alliance Gifts')")) +
     btn('Claim ' + gifts.length, 'guildGiftClaim()', !gifts.length) + '</div>' +
     '<div class="rewardPanelHeading"><h3>Milestone chests</h3><small>' + (ready ? ready + ' ready' : 'Lifetime rewards') +
     '</small></div><div class="rewardChestGrid">' + cards + '</div></section>';
@@ -62,7 +61,7 @@ function allianceGiftPanel(g, detailed) {
 function guildGiftHTML() {
   const g = guild();
   if (!g) return '<section>Join an alliance first.</section>';
-  return allianceGiftPanel(g, true) + activeAllianceGifts(g).map(gift => {
+  return allianceGiftPanel(g) + activeAllianceGifts(g).map(gift => {
     const quantity = giftValue(gift);
     const style = quantity * 2 - 2;
     return '<section class="giftDetail" style="--reward-accent:' + giftChestColors[style] + '">' +
