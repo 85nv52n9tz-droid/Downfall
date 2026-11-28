@@ -34,8 +34,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const ridge = standard(0x183942);
   const steel = standard(0x47616d, .58);
   const deck = standard(0x233c49, .53);
-  const fort = standard(0x65404a, .58);
-  const glass = standard(0x245c6f, .57);
+  const fort = standard(0x92404d, .32);
+  const glass = standard(0x357a91, .36);
   const water = luminous(0x0d2436);
   const copper = luminous(0x386675);
   const turquoise = luminous(0x348f91);
@@ -93,8 +93,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   const invisible = new T.MeshBasicMaterial({ visible: false });
   function target(id, x, z, h, radius) {
     const hit = new T.Mesh(box, invisible);
-    hit.position.set(x, h / 2, z);
-    hit.scale.set(radius * 2, h, radius * 2);
+    hit.position.set(x, h / 2 - .04, z);
+    hit.scale.set(radius * 2, h + .13, radius * 2);
     hit.userData.id = id;
     hit.updateMatrixWorld();
     hits.push(hit);
@@ -111,36 +111,83 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   target(-1, 0, 0, 1.22, 1.6);
 
   for (const n of nodes) {
-    const { id, x, z, level } = n;
+    const { id, x, z, level, variant } = n;
     const hostile = n.kind === 'enemy';
     const glow = hostile ? red : resource[n.resource] ?? cyan;
-    const bend = n.x + (n.id % 2 ? 1.9 : -1.9);
-    track(0, 0, bend, 0, copper);
-    track(bend, 0, bend, z, copper);
-    track(bend, z, x, z, turquoise);
-    part(deck, x, .11, z, 2.35, .24, 2.35, 0, disc);
-    part(glow, x, .245, z, .91, 1, .91, 0, ring);
-    let height;
+    const grade = Math.floor((level - 1) / 6);
+    const rank = (level - 1) % 6 + 1;
+    const architecture = variant % 6;
+    const annex = Math.floor(variant / 6);
+    const size = 1.12 + grade * .13;
+    const height = (hostile ? 1.16 : .87) + grade * .32 + rank * .11;
+    const mass = hostile ? fort : glass;
+    const build = (material, dx, dy, dz, w, h, d, yaw = 0, shape = box) =>
+      part(material, x + dx * size, dy, z + dz * size, w * size, h, d * size, yaw, shape);
+    build(deck, 0, .12, 0, 2.27, .24, 2.27, architecture * .24, disc);
+    build(glow, 0, .249, 0, .92, 1, .92, 0, ring);
     if (hostile) {
-      height = 1.23 + level * .22;
-      part(fort, x, height / 2 + .13, z, 1.29, height - .25, 1.29, Math.PI / 6, tower);
-      part(glow, x, height * .62, z, 1.04, .12, 1.04, Math.PI / 6, tower);
-      part(steel, x, height - .12, z, .8, .22, .8, Math.PI / 6, tower);
-      part(glow, x, height + .05, z, .13, .34, .13);
-      for (const dx of [-.7, .7]) {
-        part(fort, x + dx, .53, z + .45, .44, .66, .44, 0, tower);
-        part(glow, x + dx, .89, z + .45, .19, .065, .19);
+      switch (architecture) {
+        case 0:
+          build(mass, 0, .28 + height / 2, 0, .94, height, .94, Math.PI / 4);
+          build(steel, 0, height + .3, 0, 1.36, .18, 1.36, Math.PI / 4);
+          break;
+        case 1:
+          for (const side of [-1, 1]) build(mass, side * .44, .27 + height / 2, 0, .59, height, .72, .12, tower);
+          build(glow, 0, height * .78, 0, 1.03, .1, .28);
+          break;
+        case 2:
+          build(mass, 0, .52, 0, 1.59, .52, 1.33);
+          build(steel, -.12, .68 + height * .32, -.21, .78, height * .63, .86);
+          build(glow, -.12, .69 + height * .64, -.21, .48, .10, .56);
+          break;
+        case 3:
+          build(mass, 0, .29 + height / 2, 0, 1.29, height, 1.29, .26, tower);
+          build(steel, 0, .29 + height * .58, 0, 1.52, .17, 1.52, .26, disc);
+          break;
+        case 4:
+          for (const side of [-1, 1]) build(mass, side * .51, .29 + height / 2, 0, .3, height, .66);
+          build(steel, 0, height + .25, 0, 1.37, .29, .69);
+          break;
+        default:
+          build(mass, 0, .54, 0, 1.27, .59, 1.27, .6, disc);
+          build(steel, 0, .62 + height * .38, 0, .97, height * .68, .85, .28, crystal);
       }
     } else {
-      height = 1.13;
-      part(glass, x, .58, z, 1, .7, .95, id, crystal);
-      part(glow, x, .86, z, .42, .44, .42, id, crystal);
-      for (const dx of [-.56, .56]) {
-        part(steel, x + dx, .39, z, .32, .26, .39);
-        part(glow, x + dx, .53, z, .18, .04, .24);
+      switch (n.resource) {
+        case 0:
+          for (let step = 0; step < 3; step++) build(step === 2 ? glow : steel, step * .12 - .21,
+            .34 + height * step * .18, 0, 1.34 - step * .18, .17, .84 - step * .10, architecture * .24);
+          break;
+        case 1:
+          for (let rack = -1; rack < 2; rack++) {
+            const shelf = height * (1 - Math.abs(rack) * .18);
+            build(mass, rack * .33, .26 + shelf / 2, 0, .19, shelf, .73, architecture * .24);
+            build(glow, rack * .33, .26 + shelf * .85, .37, .14, .08, .08);
+          }
+          break;
+        case 2:
+          build(steel, 0, .26 + height * .29, 0, .32, height * .58, .34);
+          build(glow, 0, .27 + height * .61, 0, 1.35, .17, 1.35, 0, disc);
+          build(mass, .21, .28 + height * .70, 0, .66, .23, .66, architecture * .24, crystal);
+          break;
+        default:
+          build(mass, 0, .26 + height * .48, 0, .99, height * .86, 1.01, architecture * .29, crystal);
+          build(glow, 0, .32 + height * .27, 0, 1.26, 1.0, 1.26, 0, ring);
       }
     }
-    target(id, x, z, height + .15, 1.08);
+    if (hostile) build(glow, 0, .40, .70, 1.01, .082, .09);
+    // The side module encodes the site's identity independently of its level.
+    const angle = (annex % 4) * Math.PI / 2 + architecture * .19;
+    const ax = Math.cos(angle) * .92, az = Math.sin(angle) * .92;
+    const module = Math.floor(annex / 4);
+    const moduleHeight = .22 + module * .20;
+    build(steel, ax, .24 + moduleHeight / 2, az, .36 + module * .035, moduleHeight, .36,
+      angle, module % 2 ? disc : box);
+    build(glow, ax, .25 + moduleHeight, az, .23 + module * .04, .07, .23);
+    // One to six front lights indicate rank within each band of six levels.
+    for (let i = 0; i < rank; i++) build(glow, (i - (rank - 1) / 2) * .20, .30, .995, .095, .075, .08);
+    for (let band = 0; band < grade; band++) build(glow, -.89, .31, -.65 + band * .23, .13, .085, .10);
+    target(id, x, z, height + .35, 1.22 * size);
   }
 
   const materials = new Set([invisible]);

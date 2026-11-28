@@ -1288,3 +1288,92 @@ body > header {
 #app #worldGrid:not(.networkReady) .worldCache[data-resource="1"]{color:#64e9f2}
 #app #worldGrid:not(.networkReady) .worldCache[data-resource="2"]{color:#ffd66b}
 #app #worldGrid:not(.networkReady) .worldCache[data-resource="3"]{color:#b59aff}
+
+/* Full-screen Network and text-free site markings */
+body.networkFullscreen > header, body.networkFullscreen > #nav { display: none; }
+body.networkFullscreen #app[data-screen="Network"] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 !important;
+  overflow: hidden;
+  container-type: normal;
+}
+body.networkFullscreen #app::before { display: none; }
+#app[data-screen="Network"] .networkMap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+body.networkFullscreen #app #worldGrid {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#app[data-screen="Network"] .worldTools {
+  flex: none;
+  padding: max(5px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right)) 5px max(5px, env(safe-area-inset-left));
+}
+#app[data-screen="Network"] .worldTools button:not(.worldBack) { min-width: 27px; font-size: 15px !important; }
+#app[data-screen="Network"] .worldTools .worldBack { margin-right: auto; }
+#app[data-screen="Network"] .worldDeployments {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#app[data-screen="Network"] #worldGrid .worldOverviewButton {
+  bottom: max(7px, env(safe-area-inset-bottom));
+  right: max(7px, env(safe-area-inset-right));
+}
+body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-area-inset-bottom)); }
+
+#app #worldGrid:not(.networkReady) .worldLabel[data-tier] {
+  border-width: calc(1px + var(--site-tier, 0) * .2px);
+}
+.worldLabel[data-tier="1"] { --site-tier: 1; }
+.worldLabel[data-tier="2"] { --site-tier: 2; }
+.worldLabel[data-tier="3"] { --site-tier: 3; }
+.worldLabel[data-tier="4"] { --site-tier: 4; }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="0"]::before { clip-path: polygon(20% 0,80% 0,80% 100%,20% 100%); }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="1"]::before { clip-path: polygon(0 10%,30% 10%,30% 55%,70% 55%,70% 10%,100% 10%,100% 100%,0 100%); }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="2"]::before { clip-path: polygon(0 100%,0 60%,34% 60%,34% 30%,67% 30%,67% 0,100% 0,100% 100%); }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="3"]::before { clip-path: polygon(20% 0,80% 0,100% 50%,80% 100%,20% 100%,0 50%); }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="4"]::before { clip-path: polygon(0 15%,100% 15%,100% 100%,70% 100%,70% 53%,30% 53%,30% 100%,0 100%); }
+#app #worldGrid:not(.networkReady) .worldLabel[data-form="5"]::before { clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.worldRankLights {
+  position: absolute;
+  bottom: 2px;
+  left: 1px;
+  right: 1px;
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+}
+.worldRankLights i { width: 2px; height: 2px; background: currentColor; }
+#app #worldGrid:not(.networkReady) .worldLabel[data-annex]::after {
+  content: '';
+  position: absolute;
+  width: var(--site-module, 3px);
+  height: 3px;
+  border-radius: 1px;
+  top: var(--site-module-y, 1px);
+  left: var(--site-module-x, 1px);
+  background: currentColor;
+}
+.worldLabel:is([data-annex="1"],[data-annex="5"],[data-annex="9"],[data-annex="13"],[data-annex="17"]) { --site-module-x: 17px; }
+.worldLabel:is([data-annex="2"],[data-annex="6"],[data-annex="10"],[data-annex="14"],[data-annex="18"]) { --site-module-y: 14px; }
+.worldLabel:is([data-annex="3"],[data-annex="7"],[data-annex="11"],[data-annex="15"],[data-annex="19"]) { --site-module-x: 17px; --site-module-y: 14px; }
+.worldLabel:is([data-annex="4"],[data-annex="5"],[data-annex="6"],[data-annex="7"]) { --site-module: 4px; }
+.worldLabel:is([data-annex="8"],[data-annex="9"],[data-annex="10"],[data-annex="11"]) { --site-module: 5px; }
+.worldLabel:is([data-annex="12"],[data-annex="13"],[data-annex="14"],[data-annex="15"]) { --site-module: 6px; }
+.worldLabel:is([data-annex="16"],[data-annex="17"],[data-annex="18"],[data-annex="19"]) { --site-module: 7px; }
