@@ -538,3 +538,93 @@ body > header {
   #res b { font-size: 11px !important; }
   #utilityBar { flex: 1; max-width: 330px; }
 }
+
+/* Interactive Network map */
+#app[data-screen="Network"] { grid-auto-rows: max-content; }
+#app .networkMap, #app .networkTarget { grid-column: 1 / -1; width: 100%; }
+#app .networkMap { padding: 0 !important; overflow: hidden; }
+#app .networkMap::before { display: none; }
+#app .networkMap .worldTools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-bottom: 1px solid #315450;
+  background: #0b171c;
+}
+#app .worldDeployments { margin-right: auto; }
+#app .worldTools button { flex: 0 0 auto; }
+#app .worldTools .worldZoom { min-width: 34px; font-size: 15px; }
+#app #worldGrid {
+  position: relative;
+  height: clamp(284px, 53dvh, 560px);
+  overflow: auto;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: #081019;
+  overscroll-behavior: contain;
+}
+#worldGrid.networkReady { touch-action: none; overflow: hidden !important; }
+#worldGrid .networkCanvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#worldGrid.networkReady .networkCanvas { display: block; }
+#worldGrid .worldStatus { padding: 5px 8px; }
+#worldGrid.networkReady .worldStatus { display: none; }
+#worldGrid .worldLabels {
+  display: grid;
+  padding: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: 4px;
+}
+#worldGrid.networkReady .worldLabels {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+#app #worldGrid .worldLabel {
+  min-height: 24px;
+  padding: 3px 5px;
+  background: #09181ef2;
+  border: 1px solid #426675;
+  border-radius: 2px;
+  color: #c8ebef;
+  font: 500 10px/1.2 var(--terminal);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#app #worldGrid .worldLabel small { color: inherit; font-size: 9px; opacity: .85; }
+#app #worldGrid .worldLabel.worldHostile { border-color: #bd6f65; color: #ffada4; }
+#app #worldGrid .worldHomeLabel { border-color: #66d9b6; color: #9cffe0; }
+#app #worldGrid .worldLabel[aria-pressed="true"] { border-color: #dfff8f; color: #dfff8f; z-index: 2; }
+#worldGrid.networkReady .worldLabel {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+#worldGrid .worldLabel[hidden] { display: none; }
+#app #worldGrid .worldOverviewButton {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  display: none;
+  padding: 0;
+  border: 1px solid #4f8882;
+  background: #091720;
+  line-height: 0;
+  z-index: 3;
+}
+#app #worldGrid.networkReady .worldOverviewButton { display: block; }
+.worldOverview { display: block; width: 72px; height: 72px; }
+#app .networkMap:not(:has(.networkReady)) .worldZoom { display: none; }
+@media (max-width: 355px) {
+  #app .networkMap .worldTools { flex-wrap: wrap; }
+}

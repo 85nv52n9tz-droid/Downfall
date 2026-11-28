@@ -1,0 +1,388 @@
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js';
+
+const colors = [0xa8ed72, 0x64e9f2, 0xffd66b, 0xb59aff];
+const enemyColor = 0xff796d;
+const origin = new T.Vector3(0, 0, 0);
+const bounds = 28;
+const standard = (color, metalness = .35) => new T.MeshStandardMaterial({ color, metalness, roughness: .64 });
+const luminous = color => new T.MeshBasicMaterial({ color });
+
+export function createNetworkMap(viewport, view, nodes, initial, choose) {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'networkCanvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.35 : 1.75));
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x060d16);
+  scene.fog = new T.FogExp2(0x060d16, .014);
+  const sky = new T.HemisphereLight(0xb5efff, 0x274037, 2.5);
+  const key = new T.DirectionalLight(0xb1ffec, 2.1);
+  key.position.set(-18, 30, 15);
+  scene.add(sky, key);
+  const camera = new T.PerspectiveCamera(39, 1, .2, 170);
+
+  const box = new T.BoxGeometry(1, 1, 1);
+  const crystal = new T.OctahedronGeometry(.65);
+  const tower = new T.CylinderGeometry(.39, .56, 1, 6);
+  const disc = new T.CylinderGeometry(.5, .5, 1, 8);
+  const ring = new T.TorusGeometry(1.25, .034, 5, 36).rotateX(-Math.PI / 2);
+  const terrain = standard(0x152c38);
+  const ridge = standard(0x183942);
+  const steel = standard(0x47616d, .58);
+  const deck = standard(0x233c49, .53);
+  const fort = standard(0x65404a, .58);
+  const glass = standard(0x245c6f, .57);
+  const water = luminous(0x0d2436);
+  const copper = luminous(0x386675);
+  const turquoise = luminous(0x348f91);
+  const red = luminous(enemyColor);
+  const cyan = luminous(0x76ffdf);
+  const resource = colors.map(luminous);
+  const batch = new Map();
+  const dummy = new T.Object3D();
+
+  function part(material, x, y, z, width, height, depth, angle = 0, geometry = box) {
+    let group = batch.get(material);
+    if (!group) batch.set(material, group = new Map());
+    let matrices = group.get(geometry);
+    if (!matrices) group.set(geometry, matrices = []);
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(0, angle, 0);
+    dummy.scale.set(width, height, depth);
+    dummy.updateMatrix();
+    matrices.push(dummy.matrix.clone());
+  }
+  const coordinates = new Map(nodes.map(n => [n.id, new T.Vector3(n.x, 0, n.z)]));
+  function track(ax, az, bx, bz, material, y = .025, width = .035) {
+    part(material, (ax + bx) / 2, y, (az + bz) / 2, Math.hypot(bx - ax, bz - az),
+      .018, width, -Math.atan2(bz - az, bx - ax));
+  }
+  let seed = 90210;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+
+  part(terrain, 0, -.76, 0, 62, 1.4, 62);
+  for (let index = -30; index <= 30; index += 2) {
+    track(index, -30, index, 30, copper, -.034, .017);
+    track(-30, index, 30, index, copper, -.034, .017);
+  }
+  for (let index = 0; index < 14; index++) {
+    const z = -29 + index * 4.4, x = -8 + Math.sin(index * .69) * 8;
+    part(water, x, -.039, z, 1.9, .012, 6.3, Math.cos(index * .69) * .55);
+    part(turquoise, x - 1.15, -.028, z, .035, .012, 3.7, Math.cos(index * .69) * .55);
+  }
+  for (let index = 0; index < 170; index++) {
+    const x = (random() - .5) * 59, z = (random() - .5) * 59;
+    const gap = index < 115 ? 2.1 : 3.4;
+    if (Math.hypot(x, z) < 3.3 || nodes.some(n => Math.hypot(n.x - x, n.z - z) < gap)) continue;
+    const h = index < 115 ? .14 + random() * .45 : .42 + random() * 2.4;
+    const size = index < 115 ? .35 + random() * .68 : .9 + random() * 1.65;
+    part(index % 3 ? deck : ridge, x, h / 2 - .05, z, size, h, size * .75, index % 4 * Math.PI / 2);
+    if (index % 3 === 0) part(turquoise, x, h - .04, z, size * .7, .024, .035);
+  }
+  for (const offset of [-29, 29]) {
+    track(offset, -29, offset, 29, turquoise);
+    track(-29, offset, 29, offset, turquoise);
+  }
+
+  const anchors = new Map();
+  const hits = [];
+  const invisible = new T.MeshBasicMaterial({ visible: false });
+  function target(id, x, z, h, radius) {
+    const hit = new T.Mesh(box, invisible);
+    hit.position.set(x, h / 2, z);
+    hit.scale.set(radius * 2, h, radius * 2);
+    hit.userData.id = id;
+    hit.updateMatrixWorld();
+    hits.push(hit);
+    anchors.set(id, new T.Vector3(x, h + .17, z));
+  }
+
+  part(deck, 0, .13, 0, 3.6, .28, 3.6, Math.PI / 4);
+  part(steel, 0, .43, 0, 2.85, .35, 2.85, Math.PI / 4);
+  part(glass, 0, .77, 0, 2.08, .35, 2.08, Math.PI / 4);
+  part(cyan, 0, .96, 0, 1.26, .055, 1.26, Math.PI / 4);
+  part(deck, 0, 1, 0, .83, .065, .83, Math.PI / 4);
+  for (const x of [-1.43, 1.43]) for (const z of [-1.43, 1.43])
+    part(steel, x, .58, z, .28, .85, .28, 0, tower);
+  target(-1, 0, 0, 1.22, 1.6);
+
+  for (const n of nodes) {
+    const { id, x, z, level } = n;
+    const hostile = n.kind === 'enemy';
+    const glow = hostile ? red : resource[n.resource] ?? cyan;
+    const bend = n.x + (n.id % 2 ? 1.9 : -1.9);
+    track(0, 0, bend, 0, copper);
+    track(bend, 0, bend, z, copper);
+    track(bend, z, x, z, turquoise);
+    part(deck, x, .11, z, 2.35, .24, 2.35, 0, disc);
+    part(glow, x, .245, z, .91, 1, .91, 0, ring);
+    let height;
+    if (hostile) {
+      height = 1.23 + level * .22;
+      part(fort, x, height / 2 + .13, z, 1.29, height - .25, 1.29, Math.PI / 6, tower);
+      part(glow, x, height * .62, z, 1.04, .12, 1.04, Math.PI / 6, tower);
+      part(steel, x, height - .12, z, .8, .22, .8, Math.PI / 6, tower);
+      part(glow, x, height + .05, z, .13, .34, .13);
+      for (const dx of [-.7, .7]) {
+        part(fort, x + dx, .53, z + .45, .44, .66, .44, 0, tower);
+        part(glow, x + dx, .89, z + .45, .19, .065, .19);
+      }
+    } else {
+      height = 1.13;
+      part(glass, x, .58, z, 1, .7, .95, id, crystal);
+      part(glow, x, .86, z, .42, .44, .42, id, crystal);
+      for (const dx of [-.56, .56]) {
+        part(steel, x + dx, .39, z, .32, .26, .39);
+        part(glow, x + dx, .53, z, .18, .04, .24);
+      }
+    }
+    target(id, x, z, height + .15, 1.08);
+  }
+
+  const materials = new Set([invisible]);
+  for (const [material, shapes] of batch) {
+    materials.add(material);
+    for (const [geometry, matrices] of shapes) {
+      const mesh = new T.InstancedMesh(geometry, material, matrices.length);
+      matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix));
+      scene.add(mesh);
+    }
+  }
+  const selectedMaterial = luminous(0xdfff8f);
+  const cursor = new T.Mesh(ring, selectedMaterial);
+  cursor.scale.setScalar(1.18);
+  scene.add(cursor);
+  const routeGeometry = new T.BufferGeometry();
+  const routeVertices = new T.BufferAttribute(new Float32Array(18), 3);
+  const routeColors = new T.BufferAttribute(new Float32Array(18), 3);
+  routeGeometry.setAttribute('position', routeVertices);
+  routeGeometry.setAttribute('color', routeColors);
+  const routeMaterial = new T.LineBasicMaterial({ vertexColors: true });
+  const route = new T.LineSegments(routeGeometry, routeMaterial);
+  route.frustumCulled = false;
+  scene.add(route);
+  const vehicles = Array.from({ length: 3 }, () => {
+    const material = luminous(0xffffff);
+    materials.add(material);
+    const vehicle = new T.Mesh(crystal, material);
+    vehicle.scale.set(.63, .32, .39);
+    scene.add(vehicle);
+    return vehicle;
+  });
+  const labels = [...viewport.querySelectorAll('[data-world-id]')];
+  const overview = viewport.querySelector('.worldOverview');
+  const overviewContext = overview.getContext('2d');
+  const pointer = new T.Vector2();
+  const ray = new T.Raycaster();
+  const projection = new T.Vector3();
+  const contacts = new Map();
+  let state = initial, width = 1, height = 1, base = 24, frame = 0, last = -Infinity;
+  let pinch = 0, start, moved = false, dirty = true;
+  let lost = false;
+  const events = new AbortController();
+  const { signal } = events;
+
+  function updateOverview() {
+    if (!overviewContext) return;
+    const context = overviewContext, size = overview.width;
+    const dot = n => (n / 62 + .5) * size;
+    context.fillStyle = '#091720';
+    context.fillRect(0, 0, size, size);
+    context.strokeStyle = '#254552';
+    context.strokeRect(4, 4, size - 8, size - 8);
+    const footprint = Math.min(size - 8, base / view.zoom / 62 * size * .73);
+    context.strokeStyle = '#7ee6c3';
+    context.strokeRect(dot(view.x) - footprint / 2, dot(view.z) - footprint / 2, footprint, footprint);
+    context.fillStyle = '#8effcb';
+    context.fillRect(dot(0) - 2, dot(0) - 2, 4, 4);
+    for (const n of nodes) {
+      context.fillStyle = n.id === state.selected ? '#ffffff' : n.kind === 'enemy' ? '#ff796d' : '#5fa8b5';
+      const s = n.id === state.selected ? 4 : 2;
+      context.fillRect(dot(n.x) - s / 2, dot(n.z) - s / 2, s, s);
+    }
+  }
+  function placeCamera() {
+    const distance = base / view.zoom;
+    camera.position.set(view.x + distance * .21, distance * .77, view.z + distance * .6);
+    camera.lookAt(view.x, 0, view.z);
+    camera.updateMatrixWorld();
+    for (const label of labels) {
+      const id = Number(label.dataset.worldId);
+      projection.copy(anchors.get(id)).project(camera);
+      const x = (projection.x + 1) * width / 2, y = (1 - projection.y) * height / 2;
+      label.hidden = projection.z >= 1 || x < 22 || x > width - 22 || y < 9 || y > height - 17;
+      if (!label.hidden) label.style.transform = `translate(${x}px,${y}px) translate(-50%,-95%)`;
+    }
+    const position = coordinates.get(state.selected);
+    if (position) cursor.position.set(position.x, .31, position.z);
+    cursor.visible = Boolean(position);
+    updateOverview();
+    dirty = false;
+  }
+  function resize() {
+    if (!viewport.clientWidth || !viewport.clientHeight) return;
+    width = viewport.clientWidth;
+    height = viewport.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    base = Math.max(22, 23 / Math.min(1, camera.aspect));
+    renderer.setSize(width, height, false);
+    dirty = true;
+  }
+  const observer = new ResizeObserver(resize);
+  function draw(time) {
+    frame = requestAnimationFrame(draw);
+    if (lost || document.hidden || time - last < (mobile ? 31 : 16)) return;
+    if (!dirty && !state.marches.length && reduced) return;
+    last = time;
+    if (dirty) placeCamera();
+    if (!reduced) cursor.scale.setScalar(1.17 + Math.sin(time / 285) * .055);
+    const now = Date.now();
+    let count = 0;
+    for (const march of state.marches) {
+      const destination = coordinates.get(march.id);
+      if (!destination || count === vehicles.length) continue;
+      const from = march.kind === 'return' ? destination : origin;
+      const to = march.kind === 'return' ? origin : destination;
+      const vehicle = vehicles[count];
+      vehicle.material.color.set(march.color);
+      const progress = T.MathUtils.clamp((now - march.start) / Math.max(1, march.end - march.start), 0, 1);
+      vehicle.position.lerpVectors(from, to, progress);
+      vehicle.position.y = .67;
+      vehicle.rotation.y = Math.atan2(from.z - to.z, to.x - from.x);
+      vehicle.visible = true;
+      routeVertices.setXYZ(count * 2, from.x, .42, from.z);
+      routeVertices.setXYZ(count * 2 + 1, to.x, .42, to.z);
+      const { r, g, b } = vehicle.material.color;
+      routeColors.setXYZ(count * 2, r, g, b);
+      routeColors.setXYZ(count * 2 + 1, r, g, b);
+      count++;
+    }
+    for (let index = count; index < vehicles.length; index++) vehicles[index].visible = false;
+    routeGeometry.setDrawRange(0, count * 2);
+    routeVertices.needsUpdate = true;
+    routeColors.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  function shift(dx, dz) {
+    view.x = T.MathUtils.clamp(view.x + dx, -bounds, bounds);
+    view.z = T.MathUtils.clamp(view.z + dz, -bounds, bounds);
+    dirty = true;
+  }
+  function zoom(ratio) {
+    view.zoom = T.MathUtils.clamp(view.zoom * ratio, .53, 3.1);
+    dirty = true;
+  }
+  const point = event => ({ x: event.clientX, y: event.clientY });
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  viewport.addEventListener('pointerdown', event => {
+    if (lost || event.button !== 0 || contacts.size === 2 || event.target.closest('.worldOverviewButton')) return;
+    const p = point(event);
+    if (!contacts.size) { moved = false; start = p; }
+    contacts.set(event.pointerId, p);
+    event.target.setPointerCapture(event.pointerId);
+    if (contacts.size === 2) { pinch = distance(...contacts.values()); moved = true; }
+  }, { signal });
+  viewport.addEventListener('pointermove', event => {
+    const previous = contacts.get(event.pointerId);
+    if (!previous) return;
+    const p = point(event);
+    if (!moved && distance(p, start) < 5) return;
+    const dx = p.x - previous.x, dy = p.y - previous.y;
+    moved = true;
+    contacts.set(event.pointerId, p);
+    if (contacts.size === 2) {
+      const next = distance(...contacts.values());
+      if (next > 0 && pinch > 0) zoom(next / pinch);
+      pinch = next;
+    } else {
+      const scale = .82 * base / (view.zoom * height);
+      shift((-dx * .94 - dy * .33) * scale, (dx * .33 - dy * .94) * scale);
+    }
+  }, { signal });
+  viewport.addEventListener('pointerup', event => {
+    if (!contacts.delete(event.pointerId) || moved || event.target !== canvas) return;
+    if (dirty) placeCamera();
+    const rect = viewport.getBoundingClientRect();
+    pointer.set((event.clientX - rect.left) / width * 2 - 1, 1 - (event.clientY - rect.top) / height * 2);
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(hits, false)[0];
+    if (hit) choose(hit.object.userData.id);
+  }, { signal });
+  for (const type of ['pointercancel', 'lostpointercapture'])
+    viewport.addEventListener(type, event => contacts.delete(event.pointerId), { signal });
+  viewport.addEventListener('click', event => {
+    if (!lost && moved && event.detail && !event.target.closest('.worldOverviewButton')) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }, { capture: true, signal });
+  viewport.addEventListener('wheel', event => {
+    if (lost) return;
+    event.preventDefault();
+    zoom(Math.exp(-event.deltaY * (event.deltaMode ? .038 : .0015)));
+  }, { passive: false, signal });
+  viewport.addEventListener('keydown', event => {
+    if (event.target !== viewport || lost) return;
+    switch (event.key) {
+      case 'ArrowUp': shift(0, -2.5); break;
+      case 'ArrowDown': shift(0, 2.5); break;
+      case 'ArrowLeft': shift(-2.5, 0); break;
+      case 'ArrowRight': shift(2.5, 0); break;
+      case '+': case '=': zoom(1.23); break;
+      case '-': zoom(1 / 1.23); break;
+      default: return;
+    }
+    event.preventDefault();
+  }, { signal });
+  overview.parentElement.addEventListener('click', event => {
+    const rect = overview.getBoundingClientRect();
+    if (!event.detail) { view.zoom = .64; dirty = true; return; }
+    shift(((event.clientX - rect.left) / rect.width - .5) * 62 - view.x,
+      ((event.clientY - rect.top) / rect.height - .5) * 62 - view.z);
+  }, { signal });
+
+  function contextStatus(next) {
+    lost = next;
+    dirty = true;
+    contacts.clear();
+    viewport.classList.toggle('networkReady', !next);
+    if (next) {
+      viewport.querySelector('.worldStatus').textContent = '3D map interrupted. Choose a target below.';
+      for (const label of labels) label.hidden = false;
+    }
+  }
+  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); contextStatus(true); }, { signal });
+  canvas.addEventListener('webglcontextrestored', () => contextStatus(false), { signal });
+  viewport.prepend(canvas);
+  viewport.classList.add('networkReady');
+  observer.observe(viewport);
+  resize();
+  frame = requestAnimationFrame(draw);
+
+  return {
+    update(next) {
+      if (state.selected !== next.selected) dirty = true;
+      state = next;
+    },
+    focus(id) {
+      const p = coordinates.get(id) ?? origin;
+      Object.assign(view, { x: p.x, z: p.z, zoom: id === -1 ? .84 : 1.2 });
+      dirty = true;
+    },
+    zoom,
+    dispose() {
+      events.abort();
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      scene.traverse(object => { if (object.isInstancedMesh) object.dispose(); });
+      for (const geometry of [box, crystal, tower, disc, ring, routeGeometry]) geometry.dispose();
+      for (const material of [...materials, selectedMaterial, routeMaterial]) material.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
