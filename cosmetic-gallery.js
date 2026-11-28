@@ -1,6 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js';
 import { createCosmeticModels } from './cosmetic-models.js';
 import { buildStructure, buildingTheme } from './district-models.js';
+import { buildInventoryModel } from './inventory-models.js';
 
 export function createCosmeticGallery(app) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true,
@@ -36,7 +37,8 @@ export function createCosmeticGallery(app) {
       buildStructure(i, j, (shape, material, x, y, z, w, h, d, yaw) =>
         models.put(model, shape, materials[material], x, y, z, w, h, d, yaw,
           shape === 'ring' ? Math.PI / 2 : 0));
-    } else if (kind === 'march') model = models.march(i);
+    } else if (kind === 'item') model = buildInventoryModel(models, first);
+    else if (kind === 'march') model = models.march(i);
     else model = models.portrait(i, j, kind === 'specialist');
     const canvas = document.createElement('canvas');
     canvas.className = 'cosmeticPreviewCanvas';
@@ -45,7 +47,7 @@ export function createCosmeticGallery(app) {
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Cosmetic thumbnail rendering is unavailable');
-    return { model, kind, canvas, context, drawn: false };
+    return { model, kind, canvas, context, drawn: false, animated: kind !== 'item' || !!model.userData.animate };
   }
 
   function paint(time) {
@@ -60,6 +62,10 @@ export function createCosmeticGallery(app) {
       camera.lookAt(-.55, -.01, 0);
       model.rotation.y = -.16 + Math.sin(time * .57) * .39;
       model.position.y = Math.sin(time * 1.6) * .1;
+    } else if (kind === 'item') {
+      camera.position.set(.83, .62, 3.49);
+      camera.lookAt(0, 0, 0);
+      model.rotation.y = -.32 + Math.sin(time * .65) * .28;
     } else {
       camera.position.set(.36, .23, 3.82);
       camera.lookAt(0, -.15, 0);
@@ -89,7 +95,7 @@ export function createCosmeticGallery(app) {
     const rect = app.getBoundingClientRect();
     active = [...new Set(slots.filter(({ node, entry }) => {
       const box = node.getBoundingClientRect();
-      return box.width && box.bottom >= rect.top && box.top <= rect.bottom && (!motion.matches || !entry.drawn);
+      return box.width && box.bottom >= rect.top && box.top <= rect.bottom && (!entry.drawn || (!motion.matches && entry.animated));
     }).map(slot => slot.entry))];
     if (!active.length) return;
     previous = now;

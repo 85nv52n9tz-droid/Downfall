@@ -1001,3 +1001,62 @@ body > header {
 .operatorAvatar.avatarSmall.frameStyle1 { box-shadow: 0 0 6px var(--cos), inset 0 0 4px var(--cos); }
 .operatorAvatar.avatarSmall.frameStyle2 { outline: 1px dashed var(--cos); outline-offset: 1px; }
 .operatorAvatar.avatarSmall.frameStyle3 { border-radius: 38%; box-shadow: 0 0 8px var(--cos); }
+
+/* Inventory dock and item collection */
+#nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#nav button[data-page="Inventory"] { --nav-color: #90e9f5; }
+#nav > button[data-page] span { font-size: clamp(7px, 2.18vw, 9px); }
+#app[data-screen="Inventory"], #app[data-screen="Material Database"] { grid-auto-rows: max-content; }
+#app .inventoryFilters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#app .inventoryFilters button {
+  min-width: 0;
+  padding-inline: 2px !important;
+  font-size: clamp(8px, 2.6vw, 11px) !important;
+}
+#app .inventoryFilters button[aria-pressed="true"] {
+  color: #b8fcff;
+  border-color: #70ddea;
+  background: #17353e;
+  box-shadow: inset 0 -2px #70ddea;
+}
+#app .inventoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 6px;
+}
+#app .inventoryCard { min-width: 0; }
+#app .inventoryCardTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+#app .inventoryCardTitle h3 { color: #e4f4fb; }
+#app .inventoryCardTitle > b {
+  flex: 0 0 auto;
+  color: var(--item-color);
+  font-size: 11px;
+}
+#app .inventoryPreview {
+  height: clamp(84px, 26vw, 138px);
+  margin-bottom: 5px;
+  border-color: color-mix(in srgb, var(--item-color) 40%, #304653);
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--item-color) 15%, #172531), #0b151e 69%);
+}
+.inventoryGlyph { color: var(--item-color); font-size: 37px; text-shadow: 0 0 10px currentColor; }
+.cosmeticPreviewReady > .inventoryGlyph { visibility: hidden; }
+#app .inventoryActions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+#app .inventoryJobs, #app .inventoryEmpty { grid-column: 1 / -1; }
+#app .inventoryJobs > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#app .inventoryJobs > div + div { margin-top: 4px; }
+#app .inventoryGuide { display: flex; justify-content: flex-end; }
+@media (min-width: 680px) {
+  #app .inventoryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+#app .inventorySubheading { grid-column: 1 / -1; padding: 4px 2px 0; border-top: 1px solid #36535c; }

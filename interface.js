@@ -108,6 +108,7 @@ const navigationMarks = {
   Crew: 'M6 6h8l3 4v4l-3 4H6l-3-4v-4zM7 12h1m4 0h1m5-5 3 3v4l-3 3',
   Alliance: 'M12 3l4 4-4 4-4-4zM6 12l4 4-4 4-4-4zM18 12l4 4-4 4-4-4zM8 10l-2 2m10-2 2 2m-8 4h4',
   Events: 'M14 2L5 13h6l-1 9 9-12h-6zM4 5h3m11 14h2',
+  Inventory: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9m-4-12 8-5',
   More: 'M4 5h16v14H4zM7 9l3 3-3 3m5 0h5',
 };
 
@@ -170,7 +171,7 @@ function syncCosmeticGallery(app) {
     cosmeticGallery.attach(slots);
     return;
   }
-  cosmeticModule ??= import('./cosmetic-gallery.js?v=1');
+  cosmeticModule ??= import('./cosmetic-gallery.js?v=inventory-1');
   cosmeticModule.then(({ createCosmeticGallery }) => {
     if (!slots[0].isConnected || cosmeticGalleryUnavailable) return;
     cosmeticGallery ??= createCosmeticGallery(app);
