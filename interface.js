@@ -160,7 +160,9 @@ let cosmeticModule;
 let cosmeticGalleryUnavailable = false;
 
 function syncCosmeticGallery(app) {
-  const slots = app.querySelectorAll('[data-preview]');
+  const reveal = document.querySelector('#rewardReveal[open] [data-preview]');
+  const slots = [...app.querySelectorAll('[data-preview]')];
+  if (reveal) slots.unshift(reveal);
   if (!slots.length) {
     cosmeticGallery?.dispose();
     cosmeticGallery = undefined;
@@ -171,7 +173,7 @@ function syncCosmeticGallery(app) {
     cosmeticGallery.attach(slots);
     return;
   }
-  cosmeticModule ??= import('./cosmetic-gallery.js?v=inventory-1');
+  cosmeticModule ??= import('./cosmetic-gallery.js?v=rewards-1');
   cosmeticModule.then(({ createCosmeticGallery }) => {
     if (!slots[0].isConnected || cosmeticGalleryUnavailable) return;
     cosmeticGallery ??= createCosmeticGallery(app);

@@ -2,6 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.modul
 import { createCosmeticModels } from './cosmetic-models.js';
 import { buildStructure, buildingTheme } from './district-models.js';
 import { buildInventoryModel } from './inventory-models.js';
+import { buildRewardChest } from './reward-models.js';
 
 export function createCosmeticGallery(app) {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true,
@@ -39,6 +40,7 @@ export function createCosmeticGallery(app) {
           shape === 'ring' ? Math.PI / 2 : 0));
     } else if (kind === 'item') model = buildInventoryModel(models, first);
     else if (kind === 'march') model = models.march(i);
+    else if (kind === 'chest') model = buildRewardChest(models, i, j);
     else model = models.portrait(i, j, kind === 'specialist');
     const canvas = document.createElement('canvas');
     canvas.className = 'cosmeticPreviewCanvas';
@@ -47,7 +49,8 @@ export function createCosmeticGallery(app) {
     canvas.setAttribute('aria-hidden', 'true');
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Cosmetic thumbnail rendering is unavailable');
-    return { model, kind, canvas, context, drawn: false, animated: kind !== 'item' || !!model.userData.animate };
+    return { model, kind, canvas, context, drawn: false, animated: !['item', 'chest'].includes(kind) || !!model.userData.animate,
+      opening: kind === 'chest' && j > 0 ? j : 0 };
   }
 
   function paint(time) {
@@ -62,6 +65,10 @@ export function createCosmeticGallery(app) {
       camera.lookAt(-.55, -.01, 0);
       model.rotation.y = -.16 + Math.sin(time * .57) * .39;
       model.position.y = Math.sin(time * 1.6) * .1;
+    } else if (kind === 'chest') {
+      camera.position.set(1.6, entry.opening ? 1.42 : 1.05, entry.opening ? 4.25 : 3.41);
+      camera.lookAt(0, entry.opening ? .47 : .02, 0);
+      if (entry.opening && time && time * 1000 - entry.opening >= 1450) entry.animated = false;
     } else if (kind === 'item') {
       camera.position.set(.83, .62, 3.49);
       camera.lookAt(0, 0, 0);
@@ -95,7 +102,8 @@ export function createCosmeticGallery(app) {
     const rect = app.getBoundingClientRect();
     active = [...new Set(slots.filter(({ node, entry }) => {
       const box = node.getBoundingClientRect();
-      return box.width && box.bottom >= rect.top && box.top <= rect.bottom && (!entry.drawn || (!motion.matches && entry.animated));
+      return box.width && (node.closest('#rewardReveal') || box.bottom >= rect.top && box.top <= rect.bottom) &&
+        (!entry.drawn || (!motion.matches && entry.animated));
     }).map(slot => slot.entry))];
     if (!active.length) return;
     previous = now;

@@ -1060,3 +1060,147 @@ body > header {
 }
 
 #app .inventorySubheading { grid-column: 1 / -1; padding: 4px 2px 0; border-top: 1px solid #36535c; }
+
+/* Alliance cache rack and event reveals */
+#app[data-screen="Alliance"], #app[data-screen="Alliance Gifts"], #app.eventRewardScreen { grid-auto-rows: max-content; }
+#app .allianceGiftPanel {
+  grid-column: 1 / -1;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  background: radial-gradient(ellipse at 30% 0%, #223b42, #14232b 59%, #0d1821);
+}
+.rewardPanelHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+#app .rewardPanelHeading h2, #app .rewardPanelHeading h3 { margin: 0 !important; }
+.giftSupplyRow {
+  display: grid;
+  grid-template-columns: 53px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 4px;
+  border: 1px solid #3b5963;
+  background: #0b1a24;
+  border-radius: 3px;
+}
+.giftSupplyRow > div:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
+.giftSupplyRow > .rewardClaim:only-of-type { grid-column: 4; }
+.rewardChestGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+#app .rewardCache {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 3px 2px !important;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--reward-accent) 42%, #334954);
+  background: #101d28;
+  text-transform: none;
+  line-height: 1.1;
+}
+#app .rewardCache:disabled { opacity: .73; }
+#app .rewardCache strong { font-size: 10px; white-space: nowrap; }
+#app .rewardCache small { color: var(--reward-accent); font-size: 9px !important; }
+.rewardChest {
+  width: 100%;
+  height: 43px;
+  border: 0;
+  background: radial-gradient(ellipse at 50% 62%, color-mix(in srgb, var(--reward-accent) 13%, #1b3340), transparent 71%);
+}
+.rewardCache .rewardChest { height: clamp(37px, 11vw, 83px); }
+.chestFallback {
+  position: relative;
+  display: block;
+  width: 23px;
+  height: 15px;
+  border: 1px solid var(--reward-accent);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #3d5463, #132733);
+  box-shadow: 2px 3px #06111c;
+}
+.chestFallback i {
+  position: absolute;
+  inset: -5px -2px auto;
+  height: 7px;
+  background: #506b78;
+  border: 1px solid var(--reward-accent);
+  border-radius: 3px 3px 1px 1px;
+  transform-origin: top;
+}
+.chestFallback b { position: absolute; left: 8px; top: 1px; width: 5px; height: 5px; background: var(--reward-accent); }
+.cosmeticPreviewReady > .chestFallback { visibility: hidden; }
+.rewardReady .rewardChest {
+  animation: chestSignal 2.8s ease-in-out infinite;
+}
+@keyframes chestSignal {
+  0%, 100% { filter: drop-shadow(0 0 1px transparent); }
+  58% { filter: drop-shadow(0 1px 5px var(--reward-accent)); }
+}
+#app .giftDetail {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+#app.eventRewardScreen .screenTitle {
+  border-color: color-mix(in srgb, var(--reward-accent) 57%, #263d4c);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--reward-accent) 20%, #162631), #0b1720 78%);
+}
+#app.eventRewardScreen section:has(.rewardClaim) { border-left: 2px solid var(--reward-accent); }
+#app .rewardClaim:not(:disabled) {
+  width: fit-content;
+  min-height: 32px !important;
+  padding: 4px 7px !important;
+  color: var(--reward-accent, #adfcd6);
+  border: 1px solid color-mix(in srgb, var(--reward-accent, #adfcd6) 68%, #305158);
+  background: linear-gradient(145deg, #2b434c, #101e2a);
+  box-shadow: inset 0 -2px #09131e;
+  animation: none;
+}
+#app .rewardClaim:not(:disabled)::before { content: var(--reward-icon, '◇'); margin-right: 4px; }
+#rewardReveal {
+  width: min(88vw, 365px);
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 12px;
+  color: #e0f2f3;
+  border: 1px solid var(--reward-accent);
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--reward-accent) 23%, #192a36), #0c1821 66%);
+  box-shadow: 0 0 22px #080f16, inset 0 1px #ddfaff25;
+}
+#rewardReveal::backdrop { background: #030a13c9; }
+#rewardReveal header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+#rewardReveal h2 { margin: 0; color: var(--reward-accent); font: 700 18px var(--display); }
+#rewardReveal button { min-height: 32px; padding: 4px 9px; border-color: var(--reward-accent); }
+#rewardReveal .rewardChest { height: clamp(105px, 28vh, 174px); }
+#rewardReveal .chestFallback { scale: 2.35; }
+#rewardReveal .chestFallback i { animation: fallbackLid 740ms ease-out forwards; }
+@keyframes fallbackLid { to { transform: perspective(100px) rotateX(115deg); box-shadow: 0 7px 13px var(--reward-accent); } }
+#rewardReveal ul { display: grid; padding: 0; margin: 4px 0 10px; list-style: none; }
+#rewardReveal li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 4px; border-top: 1px solid #344e59; }
+#rewardReveal li strong { color: var(--reward-accent); }
+#rewardReveal > form { text-align: right; }
+@media (max-width: 355px) {
+  .rewardChestGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rewardCache .rewardChest { height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rewardReady .rewardChest, #rewardReveal .chestFallback i { animation: none; }
+  #rewardReveal .chestFallback i { transform: perspective(100px) rotateX(115deg); }
+}
