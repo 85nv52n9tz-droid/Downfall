@@ -628,3 +628,210 @@ body > header {
 @media (max-width: 355px) {
   #app .networkMap .worldTools { flex-wrap: wrap; }
 }
+
+/* Spatial console */
+:root {
+  --screen-edge: color-mix(in srgb, var(--page, var(--active-screen)) 27%, #273944);
+}
+body {
+  background: #050c11;
+  color: #e6f6f5;
+}
+body > header {
+  background: linear-gradient(155deg, #273a45 0%, #14252e 30%, #0c171e 72%);
+  border-bottom: 1px solid #50717a;
+  box-shadow: inset 0 1px #7aa0aa50, 0 4px 0 #050b10, 0 8px 20px #0008;
+}
+.gameWordmark {
+  color: #f2fffd;
+  text-shadow: 0 1px #263a3b, 0 2px #081717;
+}
+.gameWordmark span { filter: drop-shadow(0 0 5px #a2ff5e9f); }
+#res { border-top-color: #8393983b; }
+#res small { background: linear-gradient(180deg, #060f15c9, #14232a67); }
+#res small + small { border-left-color: #647e8438; }
+#utilityBar #notificationBell, #utilityBar #operationToggle {
+  color: #d0ebe6;
+  text-shadow: 0 1px #000;
+}
+
+#app:not(.hqView) {
+  --spatial-grid: #86b8bc1d;
+  grid-auto-rows: max-content;
+  background:
+    radial-gradient(ellipse at 72% 0%, color-mix(in srgb, var(--page) 14%, #09121b), transparent 52%),
+    linear-gradient(165deg, #122232, #080f16 74%);
+}
+#app:not(.hqView)::before {
+  position: fixed;
+  inset: 38% -45vw -60vh;
+  opacity: .38;
+  background: repeating-linear-gradient(90deg, var(--spatial-grid) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(0deg, var(--spatial-grid) 0 1px, transparent 1px 38px);
+  transform: perspective(370px) rotateX(58deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(transparent, black 25%, transparent 88%);
+}
+#app .screenTitle {
+  min-height: 126px;
+  position: relative;
+  padding: 11px 12px 10px;
+  isolation: isolate;
+  border: 1px solid var(--screen-edge);
+  border-radius: 10px 3px 10px 3px;
+  background:
+    radial-gradient(ellipse at 77% 78%, color-mix(in srgb, var(--page) 21%, #122230), transparent 63%),
+    linear-gradient(155deg, #263942, #102028 43%, #0a141d 84%);
+  box-shadow: inset 0 1px #c3f3ff33, inset 0 -4px #03080cab, 0 3px 0 #050b10;
+  overflow: hidden;
+}
+#app .screenTitle::before {
+  content: '';
+  position: absolute;
+  right: -12%;
+  bottom: -45%;
+  width: 80%;
+  height: 112%;
+  background:
+    repeating-linear-gradient(0deg, var(--screen-edge) 0 1px, transparent 1px 17px),
+    repeating-linear-gradient(90deg, var(--screen-edge) 0 1px, transparent 1px 17px);
+  transform: perspective(160px) rotateX(54deg) rotateZ(-12deg);
+  mask-image: radial-gradient(ellipse, black, transparent 64%);
+  opacity: .75;
+  pointer-events: none;
+  z-index: -1;
+}
+.screenHeading {
+  display: grid;
+  grid-template-columns: 23px minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 6px 4px;
+  width: min(71%, 510px);
+  z-index: 2;
+}
+#app .screenHeading i { filter: drop-shadow(0 0 5px currentColor); }
+#app .screenHeading h1 {
+  font-size: clamp(17px, 5.1vw, 28px);
+  letter-spacing: .075em;
+  text-shadow: 0 2px #030809, 0 0 16px color-mix(in srgb, var(--page) 24%, transparent);
+}
+#app .screenHeading .screenPower {
+  grid-column: 2;
+  justify-self: start;
+  margin: 0;
+  color: #bdd6d7;
+  font-size: 9px;
+}
+.screenSculpture {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: min(44%, 260px);
+  pointer-events: none;
+}
+.sculptureFallback {
+  position: absolute;
+  inset: 28% 35%;
+  opacity: .58;
+  border: 1px solid var(--page);
+  transform: rotate(-25deg) skew(17deg) scale(.82);
+  box-shadow: 7px 7px 0 var(--screen-edge), 14px 14px 0 #071115;
+  background: linear-gradient(160deg, var(--screen-edge), #07121c);
+}
+.spatialReady > .sculptureFallback, .spatialReady.chassis > svg { visibility: hidden; }
+.spatialCanvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#app[data-screen="Bots"] .screenTitle,
+#app[data-screen="Network"] .screenTitle { min-height: 62px; }
+#app[data-screen="Bots"] .screenSculpture,
+#app[data-screen="Network"] .screenSculpture { display: none; }
+#app[data-screen="Bots"] .screenHeading,
+#app[data-screen="Network"] .screenHeading { width: 100%; }
+
+#app section:not(.cityPanel), #app .allianceCard, #app .allianceMenu button,
+#upgradeOverlay section, #operationDrawer, #notificationDrawer {
+  border: 1px solid #38515b;
+  border-top-color: #617d85;
+  border-bottom-color: #0b171e;
+  border-radius: 7px 2px 7px 2px;
+  background: linear-gradient(148deg, #263944 0%, #1a2b35 20%, #14212a 66%, #101c24);
+  box-shadow: inset 0 1px #d1f6ff16, inset 0 -3px #070f16bc, 0 2px 0 #040a0e;
+}
+#app section:not(.cityPanel)::before {
+  width: 26px;
+  left: 7px;
+  height: 2px;
+  box-shadow: 0 0 7px color-mix(in srgb, var(--page) 56%, transparent);
+}
+#app .allianceCard, #app .allianceCard:last-child {
+  border-left: 2px solid var(--ac);
+  background: radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--ac) 23%, #1a2832), transparent 72%),
+    linear-gradient(150deg, #243743, #101d26);
+}
+#app .mainHubCards .allianceCard { min-height: 61px; }
+#app .allianceCard .allianceIcon {
+  text-shadow: 0 2px #060b10, 0 0 10px var(--ac);
+}
+#app .allianceMenu button { border-left: 2px solid var(--page); }
+#app button:not(.motherboardLabel):not(.worldLabel):not(.allianceCard):not(.primary),
+#upgradeOverlay button:not(.primary) {
+  border-color: #526d77 #334954 #263744;
+  background-image: linear-gradient(150deg, #40586458, #121e27 91%);
+  box-shadow: inset 0 1px #c0edf719, inset 0 -2px #080d12a8;
+}
+#app button.primary, #upgradeOverlay button.primary {
+  background: linear-gradient(159deg, #e3ffed, var(--page, var(--active-screen)) 54%,
+    color-mix(in srgb, var(--page, var(--active-screen)) 74%, #213c38));
+  box-shadow: inset 0 -3px #143a3f5e, 0 2px 0 #071218;
+}
+#app .resourceStrip { border-color: #3a555f; background: linear-gradient(150deg, #203440, #101c23); }
+#app input, #app select, #app textarea { box-shadow: inset 0 2px 5px #03070ca8; }
+
+#app .botUnit {
+  position: relative;
+  min-height: 142px;
+  grid-template-columns: minmax(119px, .93fr) minmax(0, 1fr);
+  background: radial-gradient(ellipse at 26% 61%, #2a6566 0%, #172e39 45%, #0b1720 79%);
+  border-color: #426875;
+  border-radius: 8px 3px 8px 3px;
+  box-shadow: inset 0 3px 9px #06131d, 0 2px 0 #091018;
+}
+#app .botUnit .chassis {
+  position: relative;
+  width: 100%;
+  height: 134px;
+  max-width: 198px;
+  aspect-ratio: auto;
+}
+#app .botUnit .chassis > svg { margin: 14px auto 0; max-height: 106px; }
+#app .botUnit:has(.spatialReady) .chassis > svg { animation: none; }
+#app.hqView #cityViewport, #app #worldGrid { box-shadow: inset 0 0 0 2px #40636c6b; }
+#app .networkMap .worldTools { background: linear-gradient(145deg, #21353f, #0c1920); }
+
+#nav {
+  background: linear-gradient(170deg, #263b46, #101c24 67%);
+  border-top-color: #5d7a83;
+  border-bottom-color: #050b12;
+  box-shadow: 0 -4px 0 #04090d, 0 -8px 18px #0006, inset 0 1px #badde426;
+}
+#nav > button[data-page] {
+  min-height: 46px;
+  color: #c9d8dc;
+}
+#nav > button[data-page] + button[data-page] { border-left-color: #51707b34; }
+#nav > button[data-page] .navigationMark {
+  filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 5px color-mix(in srgb, currentColor 45%, transparent));
+}
+#nav > button[data-page].active {
+  color: var(--nav-color, var(--terminal-accent));
+  background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, currentColor 29%, #27404a), #0a1821 76%);
+  box-shadow: inset 0 -2px #060d12;
+}

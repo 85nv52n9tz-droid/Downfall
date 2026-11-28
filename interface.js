@@ -92,7 +92,7 @@ function botChassis(classIndex, tier, modelName) {
     '<path d="M25 80L12 66M95 80L108 66 M25 88L17 79M95 88L103 79"/>',
   ][classIndex];
   const delay = -((performance.now() - terminalThemeStart) / 1000).toFixed(2);
-  return '<div class="unitArt chassis" data-tier="' + tier + '" style="--glow:' + color +
+  return '<div class="unitArt chassis" data-tier="' + tier + '" data-role="' + classIndex + '" style="--glow:' + color +
     ';--phase:' + delay + 's"><svg viewBox="0 0 120 150" role="img" aria-label="' + modelName +
     '"><ellipse class="chassisShadow" cx="60" cy="137" rx="36" ry="5"/>' +
     '<g class="chassisBody"><path class="chassisRig" d="' + attachments + '"/>' +
@@ -115,4 +115,40 @@ function navigationMark(name) {
   return '<svg class="navigationMark" viewBox="0 0 24 24" aria-hidden="true" fill="none" ' +
     'stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="' + navigationMarks[name] + '"/></svg>';
+}
+
+let spatialModule;
+let spatialInterface;
+let spatialRequestFailed = false;
+
+function syncSpatial(app, currentPage) {
+  const bot = currentPage === 'Bots' ? app.querySelector('.botUnit .chassis') : null;
+  const stage = currentPage === 'HQ' || currentPage === 'Network' ? null :
+    bot || app.querySelector('.screenSculpture');
+  if (!stage) {
+    spatialInterface?.dispose();
+    spatialInterface = undefined;
+    return;
+  }
+  if (spatialRequestFailed) return;
+  const config = {
+    tier: Number(bot?.dataset.tier) || 0,
+    role: Number(bot?.dataset.role) || 0,
+    color: app.style.getPropertyValue('--page'),
+    motif: app.dataset.motif,
+    seed: Array.from(currentPage).reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 0),
+  };
+  if (spatialInterface) {
+    spatialInterface.attach(stage, config);
+    return;
+  }
+  spatialModule ??= import('./spatial-interface.js?v=1');
+  spatialModule.then(({ createSpatialInterface }) => {
+    if (!stage.isConnected || spatialRequestFailed) return;
+    spatialInterface ??= createSpatialInterface();
+    spatialInterface.attach(stage, config);
+  }).catch(error => {
+    spatialRequestFailed = true;
+    console.warn('Spatial interface unavailable', error);
+  });
 }
