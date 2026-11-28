@@ -4,7 +4,7 @@ import { createCosmeticModels, marchColors } from './cosmetic-models.js';
 const colors = [0xa8ed72, 0x64e9f2, 0xffd66b, 0xb59aff];
 const enemyColor = 0xff796d;
 const origin = new T.Vector3(0, 0, 0);
-const bounds = 28;
+const bounds = 166;
 const standard = (color, metalness = .35) => new T.MeshStandardMaterial({ color, metalness, roughness: .64 });
 const luminous = color => new T.MeshBasicMaterial({ color });
 
@@ -64,18 +64,18 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   let seed = 90210;
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 
-  part(terrain, 0, -.76, 0, 62, 1.4, 62);
-  for (let index = -30; index <= 30; index += 2) {
-    track(index, -30, index, 30, copper, -.034, .017);
-    track(-30, index, 30, index, copper, -.034, .017);
+  part(terrain, 0, -.76, 0, 340, 1.4, 340);
+  for (let index = -168; index <= 168; index += 4) {
+    track(index, -168, index, 168, copper, -.034, .017);
+    track(-168, index, 168, index, copper, -.034, .017);
   }
   for (let index = 0; index < 14; index++) {
     const z = -29 + index * 4.4, x = -8 + Math.sin(index * .69) * 8;
     part(water, x, -.039, z, 1.9, .012, 6.3, Math.cos(index * .69) * .55);
     part(turquoise, x - 1.15, -.028, z, .035, .012, 3.7, Math.cos(index * .69) * .55);
   }
-  for (let index = 0; index < 170; index++) {
-    const x = (random() - .5) * 59, z = (random() - .5) * 59;
+  for (let index = 0; index < 900; index++) {
+    const x = (random() - .5) * 330, z = (random() - .5) * 330;
     const gap = index < 115 ? 2.1 : 3.4;
     if (Math.hypot(x, z) < 3.3 || nodes.some(n => Math.hypot(n.x - x, n.z - z) < gap)) continue;
     const h = index < 115 ? .14 + random() * .45 : .42 + random() * 2.4;
@@ -83,9 +83,9 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
     part(index % 3 ? deck : ridge, x, h / 2 - .05, z, size, h, size * .75, index % 4 * Math.PI / 2);
     if (index % 3 === 0) part(turquoise, x, h - .04, z, size * .7, .024, .035);
   }
-  for (const offset of [-29, 29]) {
-    track(offset, -29, offset, 29, turquoise);
-    track(-29, offset, 29, offset, turquoise);
+  for (const offset of [-169, 169]) {
+    track(offset, -169, offset, 169, turquoise);
+    track(-169, offset, 169, offset, turquoise);
   }
 
   const anchors = new Map();
@@ -190,12 +190,12 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   function updateOverview() {
     if (!overviewContext) return;
     const context = overviewContext, size = overview.width;
-    const dot = n => (n / 62 + .5) * size;
+    const dot = n => (n / 340 + .5) * size;
     context.fillStyle = '#091720';
     context.fillRect(0, 0, size, size);
     context.strokeStyle = '#254552';
     context.strokeRect(4, 4, size - 8, size - 8);
-    const footprint = Math.min(size - 8, base / view.zoom / 62 * size * .73);
+    const footprint = Math.min(size - 8, base / view.zoom / 340 * size * .73);
     context.strokeStyle = '#7ee6c3';
     context.strokeRect(dot(view.x) - footprint / 2, dot(view.z) - footprint / 2, footprint, footprint);
     context.fillStyle = '#8effcb';
@@ -362,8 +362,8 @@ export function createNetworkMap(viewport, view, nodes, initial, choose, onMode)
   overview.parentElement.addEventListener('click', event => {
     const rect = overview.getBoundingClientRect();
     if (!event.detail) { view.zoom = .64; dirty = true; return; }
-    shift(((event.clientX - rect.left) / rect.width - .5) * 62 - view.x,
-      ((event.clientY - rect.top) / rect.height - .5) * 62 - view.z);
+    shift(((event.clientX - rect.left) / rect.width - .5) * 340 - view.x,
+      ((event.clientY - rect.top) / rect.height - .5) * 340 - view.z);
   }, { signal });
 
   function showPlan(message) {
