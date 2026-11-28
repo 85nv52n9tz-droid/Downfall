@@ -1275,3 +1275,16 @@ body > header {
   font-size: clamp(8px, 2.6vw, 11px);
   overflow-wrap: anywhere;
 }
+
+/* Text-free network targets: 3D models are directly selectable; flat map uses symbols. */
+#app #worldGrid.networkReady .worldLabel{display:none!important;pointer-events:none!important}
+#app #worldGrid:not(.networkReady) .worldLabel{width:25px;height:25px;min-height:25px;padding:0;background:#152e39;border:1px solid currentColor;box-shadow:0 0 9px currentColor;border-radius:5px;color:#65e9f2}
+#app #worldGrid:not(.networkReady) .worldLabel::before{width:12px;height:12px;margin:0;vertical-align:middle;background:currentColor;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:none}
+#app #worldGrid:not(.networkReady) .worldHostile{color:#ff796d;border-radius:3px}
+#app #worldGrid:not(.networkReady) .worldHostile::before{clip-path:polygon(0 100%,0 30%,25% 30%,25% 0,75% 0,75% 30%,100% 30%,100% 100%)}
+#app #worldGrid:not(.networkReady) .worldHomeLabel{color:#76ffdf;width:32px;height:32px}
+#app #worldGrid:not(.networkReady) .worldHomeLabel::before{clip-path:polygon(50% 0,100% 40%,85% 40%,85% 100%,15% 100%,15% 40%,0 40%)}
+#app #worldGrid:not(.networkReady) .worldCache[data-resource="0"]{color:#a8ed72}
+#app #worldGrid:not(.networkReady) .worldCache[data-resource="1"]{color:#64e9f2}
+#app #worldGrid:not(.networkReady) .worldCache[data-resource="2"]{color:#ffd66b}
+#app #worldGrid:not(.networkReady) .worldCache[data-resource="3"]{color:#b59aff}
