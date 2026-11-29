@@ -1671,3 +1671,21 @@ body.networkFullscreen #app .atlasCaches .atlasCache {
 .atlasCache[data-busy="true"] span { border-color:#ffbe61; }
 .atlasOverview .atlasCaches .atlasCache { display:none !important; }
 .atlasCacheInfo button[data-gather-action]:disabled { opacity:.5; }
+.atlasMember[data-hive] span { background: var(--member-color); font: 750 9px system-ui,sans-serif; }
+.atlasMember[data-hive][aria-pressed="true"] span { outline: 2px solid #a7ccff; }
+.atlasDominion { position: absolute; inset: 0; pointer-events: none; }
+body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
+  position:absolute; translate:-50% -50%; pointer-events:auto; display:grid; place-items:center;
+  min-height: 0 !important; width:44px; height:44px; padding:0; border:0 !important;
+  background:none !important; box-shadow:none !important; color:#fff !important;
+}
+.atlasHQ { z-index:2; }
+.atlasHQ span,.atlasObjective span { display:grid; place-items:center; border:2px solid #fff; box-shadow:0 2px 6px #1523348f; }
+.atlasHQ span { width:33px; height:33px; border-radius:9px; background:#174ca8; font-size:23px; }
+.atlasHQ b { position:absolute; top:42px; white-space:nowrap; background:#174ca8; color:#fff; padding:4px 6px; border-radius:4px; font:700 9px system-ui,sans-serif; }
+.atlasObjective span { width:30px; height:30px; border-radius:7px; background:#803446; font:750 12px system-ui,sans-serif; }
+.atlasObjective[data-core=true] span { width:36px; height:36px; background:#623588; font-size:21px; }
+.atlasObjective[data-owned=true] span { background:#13735a; }
+.atlasObjective[aria-pressed=true] span { outline:3px solid #eab963; }
+.atlasOverview .atlasObjective[data-core=false] { display:none !important; }
+.atlasDominionInfo button[data-dom-attack]:disabled { opacity:.5; }
