@@ -90,25 +90,58 @@ const cityStreets = (() => {
   return { size, half, streets, arterial, entrance, route, sampleTravel, blocks };
 })();
 
-function createCityPlan(viewport, nodes, view) {
+// The atlas uses original, fictional geography and scales as vectors at every zoom.
+function cityAtlas() {
+  const river = 'M350 -15 C311 46 347 64 308 104 S252 165 280 220 S322 273 291 311 S252 365 275 403 S337 462 308 520';
+  const parks = [
+    'M130 118L166 105 193 118 201 149 188 179 154 189 128 167Z',
+    'M318 295Q356 284 379 303L398 336 380 370 342 367 319 344Z',
+    'M63 315L110 299 132 328 116 371 76 388 48 359Z',
+    'M371 72L429 51 457 85 442 124 398 136 365 104Z',
+    'M70 42Q100 28 132 53L118 93 88 108 57 85Z',
+  ];
+  const avenues = 'M-8 200H134Q162 200 182 213L239 247Q257 258 290 258H510 M-8 285H153Q185 285 202 269L248 213Q258 200 285 200H510 M-8 389H196Q218 389 243 374L284 350Q305 337 339 338H510 M220 -8V111Q220 138 233 164L250 200 M166 510V347Q166 311 182 287L205 259 M351 510V397Q351 380 365 361L404 308V-8 M-8 104H98Q115 104 133 96L190 69Q215 57 252 57H510';
+  const express = 'M-12 337C65 287 96 255 123 207S186 122 233 115 352 144 405 142 470 120 515 93 M320 -10C306 82 266 112 238 149S202 225 208 272 230 336 219 402 197 480 183 515';
+  const shore = 'M500 390Q466 380 441 398T384 417Q349 422 354 448T323 501H500Z';
+  const grid = cityStreets.streets
+    .map(n => 'M' + (n + 250) + ' 0V500 M0 ' + (n + 250) + 'H500').join(' ');
+  const labels = [
+    [171,232,'NORTH LOOP','district'], [347,233,'SIGNAL QUARTER','district'],
+    [119,267,'WEST GRID','district'], [260,304,'CENTRAL EXCHANGE','district'],
+    [429,289,'EAST BANK','district'], [126,420,'SOUTH TERMINAL','district'],
+    [166,146,'Relay Park','park'], [357,323,'Glass Gardens','park'],
+    [87,348,'Switchback Park','park'], [407,96,'North Reserve','park'],
+    [304,185,'Cipher River','water',-65], [292,390,'Cipher River','water',57],
+    [427,455,'Blackglass Bay','water'], [330,255,'Relay Avenue','street'],
+    [126,198,'Meridian Road','street'], [452,335,'Harbour Way','street'],
+    [223,208,'N1','shield'], [392,141,'N4','shield'], [216,386,'N1','shield'],
+  ];
+  return '<svg class="cityAtlas" viewBox="0 0 500 500" aria-hidden="true">' +
+    '<defs><mask id="atlasLand"><rect width="500" height="500" fill="white"/>' +
+    '<path d="' + river + '" fill="none" stroke="black" stroke-width="16"/>' +
+    '<path d="' + shore + '" fill="black"/>' +
+    parks.map(path => '<path d="' + path + '" fill="black"/>').join('') + '</mask>' +
+    '<pattern id="atlasContours" width="53" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">' +
+    '<path d="M0 6Q24 18 53 6M0 20Q24 32 53 20M0 34Q24 46 53 34" fill="none"/></pattern></defs>' +
+    '<rect class="atlasLand" width="500" height="500"/>' +
+    '<g class="atlasDistricts"><path d="M0 0H237L208 134 141 201 0 244Z"/><path d="M0 286L163 266 208 304 228 500H0Z"/><path d="M299 0H500V145L410 172 305 141Z"/><path d="M315 276L500 243V500H337L302 404Z"/></g>' +
+    '<g class="atlasGreen">' + parks.map(path => '<path d="' + path + '"/>').join('') + '</g>' +
+    '<rect class="atlasContours" width="500" height="500" fill="url(#atlasContours)"/>' +
+    '<path class="atlasWater" d="' + shore + '"/><path class="atlasRiver" d="' + river + '"/>' +
+    '<g class="atlasLocalRoads" mask="url(#atlasLand)"><path d="' + grid + '"/></g>' +
+    '<path class="atlasParkTrail" d="M139 130Q181 108 190 139T153 176Q134 158 139 130 M331 335Q349 298 369 315T372 354Q351 360 331 335 M64 349Q85 310 112 328T82 374"/>' +
+    '<g class="atlasAvenues"><path d="' + avenues + '"/><path d="' + avenues + '"/></g>' +
+    '<g class="atlasExpress"><path d="' + express + '"/><path d="' + express + '"/></g>' +
+    labels.map(([x,z,name,type,rotation=0]) => '<g class="atlasLabel atlas-' + type + '" transform="translate(' + x + ' ' + z + ') rotate(' + rotation + ')">' +
+      (type === 'shield' ? '<rect x="-4.3" y="-3.4" width="8.6" height="6.8" rx="1.6"/>' : '') + '<text dy=".34em">' + name + '</text></g>').join('') +
+    '</svg>';
+}
+
+function createCityPlan(viewport, view) {
   const layout = viewport.querySelector('.worldLabels');
-  const canvas = layout.querySelector('canvas');
-  const context = canvas.getContext('2d');
-  if (!context) return null;
-  const atlas = document.createElement('canvas');
-  atlas.width = atlas.height = canvas.width;
-  const map = atlas.getContext('2d');
-  if (!map) return null;
-  const pin = x => (x / cityStreets.size + .5) * canvas.width;
-  const scale = canvas.width / cityStreets.size;
-  const positions = new Map(nodes.map(node => [node.id, node]));
-  const planColors = ['#64e9f2', '#b59aff', '#ffab45', '#78ff9d'];
-  let preview, terrainView = false;
-  let marches = [], paths = new Map(), frame = 0, last = -Infinity, zoom = 1, needsPaint = false;
-  const point = { x: 0, z: 0 };
   const events = new AbortController();
   const touchDistance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-  let pinch = 0;
+  let pinch = 0, zoom = 1;
   viewport.addEventListener('touchstart', event => {
     view.follow = false;
     if (event.touches.length === 2) pinch = touchDistance(event.touches);
@@ -120,74 +153,6 @@ function createCityPlan(viewport, nodes, view) {
     if (pinch > 0 && distance > 0) zoomPlan(distance / pinch);
     pinch = distance;
   }, { signal: events.signal, passive: false });
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function trace(target, points) {
-    target.beginPath();
-    points.forEach((p, i) => i ? target.lineTo(pin(p.x), pin(p.z)) : target.moveTo(pin(p.x), pin(p.z)));
-    target.stroke();
-  }
-  function paintAtlas() {
-    const edge = cityStreets.half;
-    map.fillStyle='#09151b';map.fillRect(0,0,canvas.width,canvas.height);
-    cityStreets.blocks((x,z,w,d,col,row)=>{
-      const px=pin(x-w/2+2),py=pin(z-d/2+2),ww=(w-4)*scale,hh=(d-4)*scale;
-      map.fillStyle=terrainView?'#142c2a':((col*11+row*7)%5===0?'#14262b':'#101e25');
-      map.fillRect(px,py,ww,hh);
-      map.strokeStyle='#24434a';map.lineWidth=.65;map.strokeRect(px,py,ww,hh);
-      if((col*7+row*13)%9===0){map.fillStyle='#25383d';map.fillRect(px+ww*.22,py+hh*.22,ww*.56,hh*.56);map.strokeStyle='#38565b';map.strokeRect(px+ww*.22,py+hh*.22,ww*.56,hh*.56);}
-    });
-    cityStreets.streets.forEach((street,i)=>{
-      map.strokeStyle=cityStreets.arterial(i)?'#346b70':'#20383d';map.lineWidth=cityStreets.arterial(i)?2.5:.8;
-      trace(map,[{x:-edge,z:street},{x:edge,z:street}]);trace(map,[{x:street,z:-edge},{x:street,z:edge}]);
-    });
-    map.fillStyle='#467d79';for(let i=0;i<cityStreets.streets.length;i+=4)for(let j=0;j<cityStreets.streets.length;j+=4){map.fillRect(pin(cityStreets.streets[i])-2,pin(cityStreets.streets[j])-2,4,4);}
-    map.strokeStyle='#34565a';map.lineWidth=1;for(const node of nodes)trace(map,[cityStreets.entrance(node).driveway,node]);
-  }
-
-  function draw(time) {
-    frame = requestAnimationFrame(draw);
-    if ((!marches.length && !needsPaint) || document.hidden || time - last < 75) return;
-    last = time;
-    needsPaint = false;
-    context.drawImage(atlas, 0, 0);
-    const now = Date.now();
-    context.lineJoin = 'round';
-    context.lineCap = 'round';
-    if (preview?.legs.length) {
-      context.strokeStyle = '#071d37';
-      context.lineWidth = 6;
-      trace(context, preview.points);
-      context.strokeStyle = '#65e7ff';
-      context.lineWidth = 3.4;
-      trace(context, preview.points);
-    }
-    for (const [index, march] of marches.entries()) {
-      const path = paths.get(routeKey(march))?.path;
-      if (!path) continue;
-      const color = planColors[march.skin] || planColors[0];
-      context.strokeStyle = color;
-      context.lineWidth = 2.1;
-      context.globalAlpha = .56;
-      trace(context, path.points);
-      const progress = (now - march.start) / Math.max(1, march.end - march.start);
-      const position = march.kind === 'collect' ? 1 :
-        march.kind === 'recall' ? (march.routeRecallFrom ?? 1) * (1 - progress) : progress;
-      cityStreets.sampleTravel(path, position, point);
-      if (index === 0 && view.follow) {
-        viewport.scrollTo((point.x / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
-          (point.z / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
-      }
-      context.globalAlpha = 1;
-      context.fillStyle = color;
-      context.shadowBlur = reduced ? 0 : 9;
-      context.shadowColor = color;
-      context.beginPath();
-      context.arc(pin(point.x), pin(point.z), 3.8, 0, Math.PI * 2);
-      context.fill();
-      context.shadowBlur = 0;
-    }
-  }
-  const routeKey = march => march.id + ":" + march.kind;
   function zoomPlan(ratio) {
       const anchorX = (viewport.scrollLeft + viewport.clientWidth / 2) / layout.offsetWidth;
       const anchorZ = (viewport.scrollTop + viewport.clientHeight / 2) / layout.offsetHeight;
@@ -197,7 +162,8 @@ function createCityPlan(viewport, nodes, view) {
   }
   function setZoom(value) {
     zoom = Math.max(.10, Math.min(2.5, value));
-    viewport.style.setProperty('--plan-size', 7200 * zoom + 'px');
+    viewport.style.setProperty('--plan-size', 1350 * zoom + 'px');
+    viewport.classList.toggle('atlasOverview', zoom < .6);
   }
   let drag;
   viewport.addEventListener('pointerdown', event => {
@@ -226,39 +192,14 @@ function createCityPlan(viewport, nodes, view) {
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...zs), bottom = Math.max(...zs);
     const factor = Math.min((viewport.clientWidth - 56) / Math.max(12, right - left),
       (viewport.clientHeight - 52) / Math.max(12, bottom - top));
-    setZoom(Math.min(1.34, factor * cityStreets.size / 7200));
+    setZoom(Math.min(1.34, factor * cityStreets.size / 1350));
     viewport.scrollTo(((left + right) / 2 / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
       ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
-  paintAtlas();
-  context.drawImage(atlas, 0, 0);
-  frame = requestAnimationFrame(draw);
   return {
-    update(next) {
-      needsPaint ||= Boolean(marches.length || next.length);
-      marches = next;
-      const current = new Map();
-      for (const march of marches) {
-        const node = march.destination || positions.get(march.id);
-        if (!node) continue;
-        const key = routeKey(march), cached = paths.get(key);
-        current.set(key, cached?.x === node.x && cached.z === node.z ? cached :
-          { x: node.x, z: node.z, path: cityStreets.route(node, ['return', 'gatherReturn'].includes(march.kind)) });
-      }
-      paths = current;
-    },
     zoom: zoomPlan,
     fit,
-    preview(path) {
-      if (preview !== path) needsPaint = true;
-      preview = path;
-    },
-    terrain(value) {
-      if (terrainView === value) return;
-      terrainView = value;
-      paintAtlas();
-      needsPaint = true;
-    },
-    dispose() { events.abort(); cancelAnimationFrame(frame); },
+    terrain(value) { viewport.classList.toggle('atlasTerrain', value); },
+    dispose() { events.abort(); },
   };
 }

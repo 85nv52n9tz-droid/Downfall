@@ -1540,3 +1540,57 @@ body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-ar
 #app .gpsPin[aria-pressed="true"] .siteModel{outline:1px solid #e0ffff;outline-offset:4px}
 #app .gpsSheet.gpsEmpty{display:none!important}
 #app .gpsSheet:not(.gpsEmpty){position:absolute;z-index:6;bottom:0;left:0;right:0;max-height:36dvh;background:#10232df5;border-radius:16px 16px 0 0;box-shadow:0 -8px 25px #0007}
+
+/* Full-screen Network basemap */
+#app .atlasMap { background: #e6ebea; }
+#app .atlasMap #worldGrid { --plan-size: 1350px; background: #e6ebea; }
+#app .atlasMap #worldGrid .worldLabels { background: none; }
+.cityAtlas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.atlasLand { fill: #eef1ef; }
+.atlasDistricts path { fill: #e2e8e6; }
+.atlasDistricts path:nth-child(even) { fill: #e9e6de; }
+.atlasGreen { fill: #c6debf; stroke: #b6cfaa; stroke-width: .5; }
+.atlasWater { fill: #a5d3e3; }
+.atlasRiver { fill: none; stroke: #a5d3e3; stroke-width: 15; }
+.atlasLocalRoads { fill: none; stroke: #fff; stroke-width: 1.25; }
+.atlasParkTrail { fill: none; stroke: #f3f7e9; stroke-width: .6; stroke-dasharray: 1.2 1; }
+.atlasAvenues, .atlasExpress { fill: none; stroke-linejoin: round; }
+.atlasAvenues path:first-child { stroke: #bfc8c4; stroke-width: 3.3; }
+.atlasAvenues path:last-child { stroke: #fff; stroke-width: 2.6; }
+.atlasExpress path:first-child { stroke: #b6a88b; stroke-width: 4.5; }
+.atlasExpress path:last-child { stroke: #f4dba5; stroke-width: 3.7; }
+.atlasLabel text {
+  font-family: system-ui, sans-serif; text-anchor: middle; font-size: 4px;
+  fill: #3d5357; stroke: #f1f4ef; stroke-width: .65; paint-order: stroke;
+}
+.atlas-district text { font-weight: 750; letter-spacing: .32px; }
+.atlas-water text { fill: #255b71; stroke: #a5d3e3; font-style: italic; }
+.atlas-park text { fill: #3a6347; stroke: #c6debf; font-weight: 650; }
+.atlas-street text { font-size: 3px; }
+.atlas-shield rect { fill: #36565a; stroke: #fff; stroke-width: .4; }
+.atlas-shield text { fill: white; stroke: none; font-size: 3.3px; font-weight: 700; }
+.atlasOverview .atlas-street, .atlasOverview .atlas-shield { display: none; }
+.atlasOverview .atlas-district text { font-size: 6px; }
+.atlasContours { visibility: hidden; }
+#atlasContours path { stroke: #738b62; stroke-width: .3; opacity: .46; }
+.atlasTerrain .atlasContours { visibility: visible; }
+.atlasTerrain .atlasLand { fill: #e2ebd9; }
+.atlasTerrain .atlasDistricts path { fill: #d7e2cd; }
+.atlasTerrain .atlasGreen { fill: #b4d1a5; }
+#app .atlasMap .worldTools { justify-content: space-between; }
+#app .atlasMap .worldTools button, #app .atlasMap .atlasControls button, .atlasNorth {
+  background: #fbfcfa; color: #253c43; border: 1px solid #c5cfcc;
+  border-radius: 8px; box-shadow: 0 2px 8px #1c373625;
+}
+#app .atlasMap .gpsTerrain[aria-pressed="true"] { background: #d8e8d0; color: #254d39; border-color: #7a9a77; }
+.atlasControls { position: absolute; right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: grid; gap: 6px; }
+#app .atlasMap .atlasControls button { width: 44px; height: 44px; font-size: 20px; padding: 0; }
+.atlasNorth { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 10px; padding: 6px 9px; pointer-events: none; }
+body.networkFullscreen #app .atlasMap .worldTools { border: 0; box-shadow: none; }
+body.networkFullscreen #app .atlasMap .worldTools button,
+body.networkFullscreen #app .atlasMap .atlasControls button {
+  background: #fbfcfa !important; color: #253c43 !important;
+  border: 1px solid #c5cfcc !important; border-radius: 8px !important;
+  box-shadow: 0 2px 8px #1c373625 !important; text-shadow: none !important;
+}
+body.networkFullscreen #app .atlasMap .gpsTerrain[aria-pressed="true"] { background: #d8e8d0 !important; }
