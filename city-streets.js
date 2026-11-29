@@ -349,10 +349,15 @@ function createCityPlan(viewport, view) {
     if(time-last>=32){
       last=time;
       const now=Date.now();
-      for(const {trail,path,head,halo} of trails.values()){
+      for(const {trail,path,head,halo,vehicle} of trails.values()){
         const progress=Math.max(0,Math.min(1,(now-trail.start)/Math.max(1,trail.end-trail.start)));
         const [x,z]=regionalRoads.sample(path,trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress);
         for(const el of [head,halo]) { el.setAttribute('cx',x); el.setAttribute('cy',z); }
+        const p=trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress;
+        const [nx,nz]=regionalRoads.sample(path,Math.max(0,Math.min(1,p+(trail.reverse?-.002:.002))));
+        const angle=Math.hypot(nx-x,nz-z)>.001?Math.atan2(nz-z,nx-x)*180/Math.PI:0;
+        vehicle.setAttribute('transform','translate('+x+' '+z+') rotate('+angle+')');
+        viewport.dataset.light=(new Date(now).getHours()>=19||new Date(now).getHours()<6)?'night':'day';
       }
     }
     if(trails.size&&!reduced) frame=requestAnimationFrame(animate);
@@ -370,10 +375,12 @@ function createCityPlan(viewport, view) {
       const path=regionalRoads.route(trail.from.map(v=>v*regionalAtlas.unitScale),trail.to.map(v=>v*regionalAtlas.unitScale));
       trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
       const node=trailLayer.lastElementChild;
+      node.insertAdjacentHTML('beforeend','<g class="atlasConvoy"><rect x="-13" y="-5" width="9" height="10" rx="2" fill="#172a35" stroke="var(--march-color)"/><rect x="-1" y="-6" width="13" height="12" rx="2" fill="#243d48" stroke="var(--march-color)"/><path d="M3 -3H9V3H3Z" fill="var(--march-color)"/><path d="M12 -4L17 -4M12 4L17 4" stroke="#eaffff" stroke-width="2"/></g>');
       node.style.setProperty('--march-color',atlasFactionColors[trail.faction]||atlasFactionColors.independent);
       node.dataset.faction=trail.faction;
-      trails.set(trail.key,{trail,path,node,head:node.querySelector('.atlasTrailHead'),halo:node.querySelector('.atlasTrailHalo')});
+      trails.set(trail.key,{trail,path,node,head:node.querySelector('.atlasTrailHead'),halo:node.querySelector('.atlasTrailHalo'),vehicle:node.querySelector('.atlasConvoy')});
     }
+    viewport.dataset.light=(new Date().getHours()>=19||new Date().getHours()<6)?'night':'day';
     if(!frame) animate(performance.now()+32);
   }
 
