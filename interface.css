@@ -1520,3 +1520,23 @@ body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-ar
   #app .gpsRouteFacts { gap: 4px; }
   #app .gpsRouteFacts strong { font-size: 10px; }
 }
+
+/* Digital civilisation map */
+#app .gpsMap{position:relative;background:#09151b}
+#app .gpsMap #worldGrid{--plan-size:7200px;background:#09151b;scrollbar-width:none;touch-action:pan-x pan-y}
+#app .gpsMap .worldTools{position:absolute;z-index:5;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;background:transparent;padding:0;gap:5px;pointer-events:none}
+#app .gpsMap .worldTools button{pointer-events:auto;background:#10232de8;border:1px solid #38545c;min-height:36px!important;border-radius:8px;box-shadow:0 3px 9px #0006}
+#app .gpsMap .cityMapLegend{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:8px;right:8px;background:#10232dbb;border:0;border-radius:8px;pointer-events:none}
+#app #worldGrid:not(.networkReady) button.gpsPin.worldLabel{width:34px;height:34px;min-height:34px;background:transparent;border:0;box-shadow:none;overflow:visible;transform:translate(-50%,-50%)!important;border-radius:0}
+#app #worldGrid button.gpsPin .siteModel{display:block;position:relative;width:25px;height:23px;transform:none;filter:drop-shadow(3px 5px 2px #0009)}
+.siteModel i,.siteModel b,.siteModel em{position:absolute;display:block;box-sizing:border-box}
+.siteModel i{inset:5px 0 0;background:#1c343c;border:1px solid var(--pin-color);transform:skewY(-12deg);box-shadow:inset 0 -5px #09161e}
+.siteModel b{width:17px;height:15px;left:4px;top:0;background:linear-gradient(145deg,#526b70,#20363f);border:1px solid var(--pin-color);transform:skewY(-12deg)}
+.siteModel em{width:9px;height:3px;left:8px;top:6px;background:var(--pin-color);box-shadow:0 0 5px var(--pin-color)}
+[data-gps-type="resource"] .siteModel b{height:10px;top:7px;border-radius:50%;background:#4b3d60}
+[data-gps-type="target"] .siteModel b{height:20px;top:-5px}
+[data-gps-type="hq"] .siteModel{scale:1.4}
+#app .gpsPin .siteCaption{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:#d3e6e8;text-shadow:0 1px 3px black}
+#app .gpsPin[aria-pressed="true"] .siteModel{outline:1px solid #e0ffff;outline-offset:4px}
+#app .gpsSheet.gpsEmpty{display:none!important}
+#app .gpsSheet:not(.gpsEmpty){position:absolute;z-index:6;bottom:0;left:0;right:0;max-height:36dvh;background:#10232df5;border-radius:16px 16px 0 0;box-shadow:0 -8px 25px #0007}
