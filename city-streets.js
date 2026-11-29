@@ -90,6 +90,34 @@ const cityStreets = (() => {
   return { size, half, streets, arterial, entrance, route, sampleTravel, blocks };
 })();
 
+const regionalAtlas = {
+  size: 2500,
+  pixels: 6750,
+  unitScale: .2,
+  hives: { NEXUS: [-4000, -1050], VOID: [4200, -1050], SPECTRE: [0, 4200] },
+};
+
+function atlasRegion() {
+  const corridors = 'M-1150 -320Q-830 -320 -800 -210T-830 0Q-700 105 -250 42M250 -65Q550 -125 690 -202T1150 -235M-36 250Q-160 530 -80 678T0 840V1100';
+  const hills = 'M-1250 -1100Q-940 -1245 -715 -1002T-460 -700Q-435 -566 -670 -546T-1250 -400ZM520 -820Q700 -980 900 -850T1250 -580V-430Q985 -465 840 -400T535 -510ZM-1250 700Q-890 550 -641 730T-455 1250H-1250ZM430 540Q674 374 920 532T1250 825V1250H715Q505 1004 430 540Z';
+  const water = 'M-290 -1250Q-600 -900 -422 -526T-198 -290L-160 -250M230 250Q490 382 550 620T1050 1250';
+  const neighborhoods = Object.values(regionalAtlas.hives).map(([worldX,worldZ]) => {
+    const streets = [-156,-117,-78,-39,0,39,78,117,156]
+      .map(offset => `M-176 ${offset}H176 M${offset} -176V176`).join(' ');
+    return `<g transform="translate(${worldX * regionalAtlas.unitScale} ${worldZ * regionalAtlas.unitScale})">
+      <rect class="atlasHiveGround" x="-190" y="-190" width="380" height="380" rx="60"/>
+      <path class="atlasLocalRoads" d="${streets}"/>
+      <path class="atlasHiveRoad" d="M-135 -180H135Q180 -180 180 -135V135Q180 180 135 180H-135Q-180 180 -180 135V-135Q-180 -180 -135 -180Z M-180 0H180M0 -180V180"/>
+    </g>`;
+  }).join('');
+  return `<rect class="atlasLand" x="-1250" y="-1250" width="2500" height="2500"/>
+    <path class="atlasGreen" d="${hills}"/>
+    <rect class="atlasContours" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasContours)"/>
+    <rect class="atlasSatelliteTexture" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasGrain)"/>
+    <path class="atlasRiver" d="${water}"/>
+    ${neighborhoods}<g class="atlasAvenues"><path d="${corridors}"/><path d="${corridors}"/></g>`;
+}
+
 // The atlas uses original, fictional geography and scales as vectors at every zoom.
 function cityAtlas() {
   const river = 'M350 -15 C311 46 347 64 308 104 S252 165 280 220 S322 273 291 311 S252 365 275 403 S337 462 308 520';
@@ -116,7 +144,7 @@ function cityAtlas() {
     [126,198,'Meridian Road','street'], [452,335,'Harbour Way','street'],
     [223,208,'N1','shield'], [392,141,'N4','shield'], [216,386,'N1','shield'],
   ];
-  return '<svg class="cityAtlas" viewBox="0 0 500 500" aria-hidden="true">' +
+  return '<svg class="cityAtlas" viewBox="-1250 -1250 2500 2500" aria-hidden="true">' +
     '<defs><mask id="atlasLand"><rect width="500" height="500" fill="white"/>' +
     '<path d="' + river + '" fill="none" stroke="black" stroke-width="16"/>' +
     '<path d="' + shore + '" fill="black"/>' +
@@ -128,6 +156,7 @@ function cityAtlas() {
     '<pattern id="atlasGrain" width="19" height="17" patternUnits="userSpaceOnUse">' +
     '<path d="M0 3l7 -2 4 5 8 -2v4l-8 3 -5 -4 -6 2zM2 13l5 -1 4 3 6 -1 -3 3H4z" fill="#ded0a9" opacity=".12"/>' +
     '<path d="M1 10l8 -2 9 2 -5 4 -3 -3 -8 2z" fill="#283923" opacity=".19"/></pattern></defs>' +
+    atlasRegion() + '<svg x="-250" y="-250" width="500" height="500" viewBox="0 0 500 500">' +
     '<rect class="atlasLand" width="500" height="500"/>' +
     '<g class="atlasDistricts"><path d="M0 0H237L208 134 141 201 0 244Z"/><path d="M0 286L163 266 208 304 228 500H0Z"/><path d="M299 0H500V145L410 172 305 141Z"/><path d="M315 276L500 243V500H337L302 404Z"/></g>' +
     '<g class="atlasGreen">' + parks.map(path => '<path d="' + path + '"/>').join('') + '</g>' +
@@ -141,7 +170,7 @@ function cityAtlas() {
     '<g class="atlasExpress"><path d="' + express + '"/><path d="' + express + '"/></g>' +
     labels.map(([x,z,name,type,rotation=0]) => '<g class="atlasLabel atlas-' + type + '" transform="translate(' + x + ' ' + z + ') rotate(' + rotation + ')">' +
       (type === 'shield' ? '<rect x="-4.3" y="-3.4" width="8.6" height="6.8" rx="1.6"/>' : '') + '<text dy=".34em">' + name + '</text></g>').join('') +
-    '</svg>';
+    '</svg></svg>';
 }
 
 function atlasCanopy() {
@@ -178,9 +207,9 @@ function createCityPlan(viewport, view) {
         anchorZ * layout.offsetHeight - viewport.clientHeight / 2);
   }
   function setZoom(value) {
-    zoom = Math.max(.45, Math.min(2.5, value));
-    viewport.style.setProperty('--plan-size', 1350 * zoom + 'px');
-    viewport.classList.toggle('atlasOverview', zoom < .6);
+    zoom = Math.max(.065, Math.min(2.5, value));
+    viewport.style.setProperty('--plan-size', regionalAtlas.pixels * zoom + 'px');
+    viewport.classList.toggle('atlasOverview', zoom < .32);
   }
   let drag;
   viewport.addEventListener('pointerdown', event => {
@@ -209,12 +238,21 @@ function createCityPlan(viewport, view) {
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...zs), bottom = Math.max(...zs);
     const factor = Math.min((viewport.clientWidth - 56) / Math.max(12, right - left),
       (viewport.clientHeight - 52) / Math.max(12, bottom - top));
-    setZoom(Math.min(1.34, factor * cityStreets.size / 1350));
+    setZoom(Math.min(1.34, factor * regionalAtlas.size / regionalAtlas.pixels));
     viewport.scrollTo(((left + right) / 2 / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
       ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
   return {
     zoom: zoomPlan,
+    overview() {
+      setZoom(Math.max(viewport.clientWidth, viewport.clientHeight) / regionalAtlas.pixels);
+      viewport.scrollTo((layout.offsetWidth - viewport.clientWidth) / 2, (layout.offsetHeight - viewport.clientHeight) / 2);
+    },
+    focus(x, z) {
+      if (zoom < .5) setZoom(1);
+      viewport.scrollTo((x / regionalAtlas.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
+        (z / regionalAtlas.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
+    },
     fit,
     layer(value) { viewport.dataset.layer = value; },
     dispose() { events.abort(); },

@@ -1635,3 +1635,21 @@ body.networkFullscreen #app .atlasMembers .atlasMember {
 .atlasMemberInfo strong, .atlasMemberInfo small { display: block; }
 #app .atlasMemberInfo small { color: #3b6058; }
 body.networkFullscreen #app .atlasMemberInfo button { padding: 0 9px; color: #253c43 !important; background: #e3eeeb !important; }
+
+#app .atlasMap #worldGrid { --plan-size: 6750px; }
+.atlasHive {
+  position: absolute; translate: -50% -50%; width: 16%; height: 16%;
+  border: 2px dashed #526c77; border-radius: 22%; background: #475b6714;
+  display: grid; place-items: start center; color: #23434d;
+}
+.atlasHive b {
+  translate: 0 -45%; padding: 5px 8px; background: #f4f7f6;
+  border-radius: 6px; white-space: nowrap; font: 750 12px system-ui, sans-serif;
+}
+.atlasHomeHive { border-color: #168273; background: #1e917327; color: #075446; }
+.atlasOverview .atlasMembers .atlasMember { display: none !important; }
+.atlasHiveGround { fill: #e1e9e4; }
+.atlasHiveRoad { fill: none; stroke: #fbfcfa; stroke-width: 3; }
+[data-layer="terrain"] .atlasHiveGround { fill: #c5d6be; }
+[data-layer="satellite"] .atlasHiveGround { fill: #686a5e; }
+[data-layer="satellite"] .atlasHiveRoad { stroke: #ada793; }
