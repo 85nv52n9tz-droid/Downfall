@@ -338,13 +338,13 @@ function createCityPlan(viewport, view) {
         const [nx,nz]=regionalRoads.sample(path,Math.max(0,Math.min(1,p+(trail.reverse?-.002:.002))));
         const angle=Math.hypot(nx-x,nz-z)>.001?Math.atan2(nz-z,nx-x)*180/Math.PI:0;
         vehicle.setAttribute('transform','translate('+x+' '+z+') rotate('+angle+')');
-        viewport.dataset.light=(new Date(now).getHours()>=19||new Date(now).getHours()<6)?'night':'day';
+        
       }
     }
     if(trails.size&&!reduced) frame=requestAnimationFrame(animate);
   }
   function setTrails(next,preview) {
-    if(preview!==previewPath){
+    if(preview?.d!==previewPath?.d){
       trailLayer.querySelector('.atlasRoutePreview')?.remove();
       if(preview) trailLayer.insertAdjacentHTML('afterbegin',`<path class="atlasRoutePreview" d="${preview.d}"/>`);
       previewPath=preview;
@@ -352,7 +352,7 @@ function createCityPlan(viewport, view) {
     const keys=new Set(next.map(trail=>trail.key));
     for(const [key,entry] of trails) if(!keys.has(key)){entry.node.remove();trails.delete(key);}
     for(const trail of next){
-      if(trails.has(trail.key)) continue;
+      if(trails.has(trail.key)){trails.get(trail.key).trail=trail;continue;}
       const path=regionalRoads.route(trail.from.map(v=>v*regionalAtlas.unitScale),trail.to.map(v=>v*regionalAtlas.unitScale));
       trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
       const node=trailLayer.lastElementChild;
