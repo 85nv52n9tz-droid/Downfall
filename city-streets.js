@@ -213,7 +213,7 @@ function atlasRegion() {
     <rect class="atlasContours" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasContours)"/>
     <rect class="atlasSatelliteTexture" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasGrain)"/>
     <path class="atlasRiver" d="${water}"/>
-    ${neighborhoods}<g class="atlasAvenues"><path d="${corridors}"/><path d="${corridors}"/></g>`;
+    ${neighborhoods}<g class="atlasDecor">${Object.values(regionalAtlas.hives).map(([x,z],k)=>Array.from({length:18},(_,i)=>{let dx=(i%6)*54-135,dz=Math.floor(i/6)*105-105;return '<g transform="translate('+(x*regionalAtlas.unitScale+dx+12)+' '+(z*regionalAtlas.unitScale+dz+12)+')"><path d="M0 12L12 5 24 12 12 19Z" fill="#263e48" stroke="#456773"/><path d="M3 11V0L12 -5 21 0V11L12 16Z" fill="#344d59" stroke="#527985"/><path d="M6 3L10 5M15 5L19 3" stroke="'+['#72dfc4','#d6a96a','#a39aff'][k%3]+'"/></g>'}).join('')).join('')}</g><g class="atlasAvenues"><path d="${corridors}"/><path d="${corridors}"/></g>`;
 }
 
 // The atlas uses original, fictional geography and scales as vectors at every zoom.
