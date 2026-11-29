@@ -310,6 +310,7 @@ function createCityPlan(viewport, view) {
     zoom = Math.max(.025, Math.min(2.5, value));
     viewport.style.setProperty('--plan-size', regionalAtlas.pixels * zoom + 'px');
     viewport.classList.toggle('atlasOverview', zoom < .32);
+    viewport.classList.toggle('atlasShowNames', zoom >= .85);
   }
   let drag;
   viewport.addEventListener('pointerdown', event => {

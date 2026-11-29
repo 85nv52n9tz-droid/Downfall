@@ -1757,3 +1757,32 @@ body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
 .atlasMarchMarker { position:absolute; top:0; left:0; width:0; height:0; will-change:transform; }
 .atlasMarchMarker > svg { position:absolute; left:-40px; top:-44px; overflow:visible; }
 .atlasRouteLayer .atlasTrailEffect { animation:none; }
+
+/* Compact level badges and a different silhouette for each map category. */
+.atlasMapBase[data-category="home"] { --badge:#38834d; }
+.atlasMapBase[data-category="ally"] { --badge:#24698c; }
+.atlasMapBase[data-category="rival"] { --badge:#a64a36; }
+.atlasMapBase[data-category="independent"] { --badge:#796133; }
+.atlasCache[data-category="hostile"] { --badge:#a03658; }
+.atlasLevelBadge {
+  position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:auto; height:auto;
+  min-width:17px; padding:1px 3px; border:1px solid #e0ebf0; border-radius:5px;
+  color:#fff; background:var(--badge,#38495f); line-height:13px;
+  font:750 10px/13px system-ui,sans-serif; box-shadow:0 1px 3px #0008;
+}
+#app .atlasMap .atlasMember .atlasLevelBadge,
+#app .atlasMap .atlasCache .atlasLevelBadge { width:auto;height:auto;display:block;background:var(--badge,#38495f);border-width:1px;border-radius:5px;font-size:10px; }
+.atlasBaseName {
+  display:none; position:absolute; top:calc(100% + 2px); left:50%; translate:-50% 0;
+  max-width:82px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:#edf8fb !important; background:#132533dd; padding:1px 4px; border-radius:3px;
+  font:650 9px system-ui,sans-serif;
+}
+.atlasShowNames .atlasBaseName,.atlasMember[aria-pressed="true"] .atlasBaseName { display:block; }
+.atlasHiveLabel {
+  pointer-events:none; position:absolute; translate:-50% -62px; color:#d1e9f0;
+  background:#182d39db; padding:2px 5px; border-radius:4px; white-space:nowrap;
+  font:700 10px system-ui,sans-serif;
+}
+.atlasOverview .atlasHiveLabel { translate:-50% -5px; }
+.atlasHQ.atlasMapBase b { top:calc(100% + 3px); }
