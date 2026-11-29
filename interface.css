@@ -1853,3 +1853,23 @@ body.networkFullscreen #app .atlasMap .atlasLayers button[aria-pressed="true"] {
 .atlasPacketStream[data-skin="3"] .atlasPacket { border:1px solid #c4f6ff; }
 .atlasRouteLayer .atlasTrail[data-skin="uplink"] { display:none; }
 .atlasPacketStream[data-skin="uplink"] .atlasPacket { width:5px;height:4px;border:0; }
+
+#app[data-screen="Network"] .whiteglassMap {
+  padding: 0;
+  overflow: hidden;
+  background: #101e34;
+}
+.whiteglassToolbar {
+  flex: none;
+  padding: max(5px, env(safe-area-inset-top)) 8px 5px;
+}
+.whiteglassToolbar button {
+  min-height: 36px;
+}
+.whiteglassFrame {
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}

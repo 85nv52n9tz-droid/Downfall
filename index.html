@@ -787,52 +787,11 @@ function syncNetworkMap() {
   refreshAtlasTrails();
 }
 function mapHTML() {
-  return `<section class="networkMap gpsMap atlasMap">
-    <div class="discoveryPanel" hidden></div><div class="worldTools">
-      <button type="button" class="worldBack" onclick="mainHubOpen('Ops',1)">‹ Exploration</button>
-      <span class="topologyTitle">NETWORK TOPOLOGY</span>
+  return `<section class="networkMap whiteglassMap">
+    <div class="whiteglassToolbar">
+      <button type="button" onclick="mainHubOpen('Ops',1)">‹ Exploration</button>
     </div>
-    <div class="atlasControls">
-      <button type="button" aria-label="Zoom in" onclick="cityZoom(1.25)">+</button>
-      <button type="button" aria-label="Zoom out" onclick="cityZoom(.8)">−</button>
-      <button type="button" aria-label="Find available resource" onclick="findAtlasCache()">◈</button>
-      <button type="button" aria-label="Network Dominion" onclick="focusAtlasDominion()">⬡</button>
-      <button type="button" aria-label="Find your HQ" onclick="focusAtlasHQ()">⌂</button>
-      <button type="button" aria-label="World overview" onclick="networkPlan?.overview()">⊞</button>
-      <button type="button" data-atlas-facilities aria-label="Alliance facilities" onclick="focusAtlasFacilities()">▣</button>
-      <button type="button" aria-label="Alliance network" onclick="openAtlasUplink()">⌖</button>
-    </div>
-    <div id="worldGrid" tabindex="0" aria-label="Network topology. Drag to explore. Pinch or use plus and minus to zoom.">
-      <div class="worldLabels">${document.querySelector('.atlasMap .cityAtlas') ? '' : cityAtlas()}<svg class="atlasRouteLayer" viewBox="-2500 -2500 5000 5000" aria-hidden="true"><g transform="${atlasProjection}"></g></svg><div class="atlasCaches"></div><div class="atlasMembers"></div><div class="atlasDominion"></div><div class="atlasDiscoveries"></div></div>
-    </div>
-    <div class="atlasMemberInfo atlasCacheInfo" hidden>
-      <div><strong></strong><small></small></div>
-      <button type="button" data-gather-action onclick="openAtlasGather(atlasCacheId)">Gather</button>
-      <button type="button" aria-label="Close resource details" onclick="showAtlasCache(null)">×</button>
-    </div>
-    <div class="atlasMemberInfo atlasDominionInfo" hidden>
-      <div><strong></strong><small></small></div>
-      <button type="button" data-dom-attack onclick="eventCrewOpen('dom',atlasDominionTarget)">Attack</button>
-      <button type="button" aria-label="Close Dominion details" onclick="showAtlasDominion(null)">×</button>
-    </div>
-    <div class="atlasMemberInfo atlasUplinkInfo" hidden>
-      <div><strong>Alliance HQ uplink</strong><small></small></div>
-      <button type="button" data-uplink-action onclick="setAtlasUplink()">Connect</button>
-      <button type="button" aria-label="Close alliance uplink" onclick="this.parentElement.hidden=true">×</button>
-    </div>
-    <div class="atlasMemberInfo atlasFacilityInfo" hidden>
-      <div><strong>Alliance facilities</strong><small></small></div>
-      <select aria-label="Alliance facility" onchange="showAtlasFacility(this.value)"></select>
-      <button type="button" data-facility-upgrade onclick="upgradeAtlasFacility()">Build</button>
-      <button type="button" aria-label="Close facility details" onclick="showAtlasFacility(null)">×</button>
-    </div>
-    <div class="atlasMemberInfo atlasOperatorInfo" hidden>
-      <div><span style="color:#64d9ff;font-size:10px;letter-spacing:1px">TARGET INTELLIGENCE</span><strong></strong><small></small><details class="atlasOperatorReport" hidden><summary>Scout report</summary><div></div></details></div>
-      <button type="button" data-operator-scout onclick="orderAtlasOperator('scout')">Scout · 25 Intel</button>
-      <button type="button" data-operator-attack onclick="orderAtlasOperator('attack')">Attack</button><button type="button" data-operator-rally onclick="mapRally(atlasTarget().id)">Rally</button><button type="button" data-operator-join onclick="joinCrewPage()">Join rally</button>
-      <button type="button" aria-label="Close member details" onclick="closeAtlasMember()">×</button>
-    </div>
-    <div class="isoMapKey" aria-label="Map key"><span>Allied</span><span>Hostile</span><span>Independent</span></div>
+    <iframe class="whiteglassFrame" src="whiteglass/index.html" title="Whiteglass Basin world map"></iframe>
   </section>`;
 }
 
@@ -865,7 +824,7 @@ function applyQolLayout(){let app=document.querySelector('#app');app.dataset.qol
 function mountAppContent(html) {
   const app = document.querySelector('#app');
   const map = page === 'Network' && app.querySelector('.networkMap');
-  const signature = 'atlas';
+  const signature = 'whiteglass';
   if (!map || map.dataset.worldSignature!==signature) {
     app.innerHTML = html;
     const fresh=app.querySelector('.networkMap');if(fresh)fresh.dataset.worldSignature=signature;
