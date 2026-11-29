@@ -212,6 +212,7 @@ export function mountMotherboard(canvas, view, select, skins) {
       const x = (projected.x + 1) * width / 2;
       const y = (1 - projected.y) * height / 2;
       const onScreen = projected.z < 1 && x >= 0 && x <= width && y >= 0 && y <= height;
+      if (!labels[i]) return;
       labels[i].hidden = !onScreen;
       if (onScreen) labels[i].style.transform = `translate(${x}px,${y}px) translate(-50%,0)`;
     });
@@ -285,7 +286,7 @@ export function mountMotherboard(canvas, view, select, skins) {
     const rect = canvas.getBoundingClientRect();
     point.set((event.clientX - rect.left) / width * 2 - 1, 1 - (event.clientY - rect.top) / height * 2);
     raycaster.setFromCamera(point, camera);
-    const hit = raycaster.intersectObjects(hits, false)[0];
+    const hit = raycaster.intersectObjects(hits.filter(h => labels[h.userData.index]), false)[0];
     if (hit) select(hit.object.userData.index);
   }
   function click(event) {
@@ -321,7 +322,7 @@ export function mountMotherboard(canvas, view, select, skins) {
     viewport?.classList.remove('motherboardReady');
     const status = viewport?.querySelector('.motherboardStatus');
     if (status) status.textContent = '3D HQ interrupted. Select a building below.';
-    labels?.forEach(label => { label.hidden = false; });
+    labels?.forEach(label => { if(label) label.hidden = false; });
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
@@ -342,7 +343,8 @@ export function mountMotherboard(canvas, view, select, skins) {
     attach(next) {
       detach();
       viewport = next;
-      labels = [...next.querySelectorAll('[data-building]')];
+      labels = Array(layouts.length).fill(null);
+      for (const label of next.querySelectorAll('[data-building]')) labels[Number(label.dataset.building)] = label;
       next.prepend(canvas);
       if (!lost) next.classList.add('motherboardReady');
       else next.querySelector('.motherboardStatus').textContent =
