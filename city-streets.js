@@ -91,15 +91,15 @@ const cityStreets = (() => {
 })();
 
 const regionalAtlas = {
-  size: 2500,
-  pixels: 6750,
+  size: 5000,
+  pixels: 13500,
   unitScale: .2,
   hives: { NEXUS: [-4000, -1050], VOID: [4200, -1050], SPECTRE: [0, 4200] },
 };
 
 // Both the map and the march planner use these seeded road segments.
 const regionalRoads = (() => {
-  const columns = 27, spacing = 95, boundary = (columns - 1) * spacing / 2;
+  const columns = 53, spacing = 95, boundary = (columns - 1) * spacing / 2;
   let seed = 731931;
   const random = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296);
   const nodes = Array.from({length:columns*columns}, (_,i) => [
@@ -195,26 +195,7 @@ function atlasTrailPreview(skin) {
   return `<svg class="atlasTrailPreview" viewBox="0 0 180 74" aria-hidden="true">${atlasTrailMarkup({d:'M12 59H55L83 23H123L148 40H166'},skin).replaceAll('<circle','<circle cx="166" cy="40"')}</svg>`;
 }
 
-function atlasRegion() {
-  const corridors = 'M-1150 -320Q-830 -320 -800 -210T-830 0Q-700 105 -250 42M250 -65Q550 -125 690 -202T1150 -235M-36 250Q-160 530 -80 678T0 840V1100';
-  const hills = 'M-1250 -1100Q-940 -1245 -715 -1002T-460 -700Q-435 -566 -670 -546T-1250 -400ZM520 -820Q700 -980 900 -850T1250 -580V-430Q985 -465 840 -400T535 -510ZM-1250 700Q-890 550 -641 730T-455 1250H-1250ZM430 540Q674 374 920 532T1250 825V1250H715Q505 1004 430 540Z';
-  const water = 'M-290 -1250Q-600 -900 -422 -526T-198 -290L-160 -250M230 250Q490 382 550 620T1050 1250';
-  const neighborhoods = Object.values(regionalAtlas.hives).map(([worldX,worldZ]) => {
-    const streets = [-156,-117,-78,-39,0,39,78,117,156]
-      .map(offset => `M-176 ${offset}H176 M${offset} -176V176`).join(' ');
-    return `<g transform="translate(${worldX * regionalAtlas.unitScale} ${worldZ * regionalAtlas.unitScale})">
-      <rect class="atlasHiveGround" x="-190" y="-190" width="380" height="380" rx="60"/>
-      <path class="atlasLocalRoads" d="${streets}"/>
-      <path class="atlasHiveRoad" d="M-135 -180H135Q180 -180 180 -135V135Q180 180 135 180H-135Q-180 180 -180 135V-135Q-180 -180 -135 -180Z M-180 0H180M0 -180V180"/>
-    </g>`;
-  }).join('');
-  return `<rect class="atlasLand" x="-1250" y="-1250" width="2500" height="2500"/>
-    <path class="atlasGreen" d="${hills}"/>
-    <rect class="atlasContours" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasContours)"/>
-    <rect class="atlasSatelliteTexture" x="-1250" y="-1250" width="2500" height="2500" fill="url(#atlasGrain)"/>
-    <path class="atlasRiver" d="${water}"/>
-    ${neighborhoods}<g class="atlasDecor">${Object.values(regionalAtlas.hives).map(([x,z],k)=>Array.from({length:18},(_,i)=>{let dx=(i%6)*54-135,dz=Math.floor(i/6)*105-105;return '<g transform="translate('+(x*regionalAtlas.unitScale+dx+12)+' '+(z*regionalAtlas.unitScale+dz+12)+')"><path d="M0 12L12 5 24 12 12 19Z" fill="#263e48" stroke="#456773"/><path d="M3 11V0L12 -5 21 0V11L12 16Z" fill="#344d59" stroke="#527985"/><path d="M6 3L10 5M15 5L19 3" stroke="'+['#72dfc4','#d6a96a','#a39aff'][k%3]+'"/></g>'}).join('')).join('')}</g><g class="atlasAvenues"><path d="${corridors}"/><path d="${corridors}"/></g>`;
-}
+function atlasRegion(){return '<defs><pattern id="industrialMesh" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 20H30L50 40H100 M20 100V70L40 50V0" fill="none" stroke="#18313c" stroke-width="1.2"/><circle cx="50" cy="40" r="2" fill="#34606a"/></pattern></defs><rect x="-2500" y="-2500" width="5000" height="5000" fill="#0d1923"/><rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#industrialMesh)"/>';}
 
 // The atlas uses original, fictional geography and scales as vectors at every zoom.
 function cityAtlas() {
@@ -242,7 +223,7 @@ function cityAtlas() {
     [126,198,'Meridian Road','street'], [452,335,'Harbour Way','street'],
     [223,208,'N1','shield'], [392,141,'N4','shield'], [216,386,'N1','shield'],
   ];
-  return '<svg class="cityAtlas" viewBox="-1250 -1250 2500 2500" aria-hidden="true">' +
+  return '<svg class="cityAtlas" viewBox="-2500 -2500 5000 5000" aria-hidden="true">' +
     '<defs><mask id="atlasLand"><rect width="500" height="500" fill="white"/>' +
     '<path d="' + river + '" fill="none" stroke="black" stroke-width="16"/>' +
     '<path d="' + shore + '" fill="black"/>' +
@@ -305,7 +286,7 @@ function createCityPlan(viewport, view) {
         anchorZ * layout.offsetHeight - viewport.clientHeight / 2);
   }
   function setZoom(value) {
-    zoom = Math.max(.065, Math.min(2.5, value));
+    zoom = Math.max(.025, Math.min(2.5, value));
     viewport.style.setProperty('--plan-size', regionalAtlas.pixels * zoom + 'px');
     viewport.classList.toggle('atlasOverview', zoom < .32);
   }
