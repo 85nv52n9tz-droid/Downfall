@@ -1653,3 +1653,21 @@ body.networkFullscreen #app .atlasMemberInfo button { padding: 0 9px; color: #25
 [data-layer="terrain"] .atlasHiveGround { fill: #c5d6be; }
 [data-layer="satellite"] .atlasHiveGround { fill: #686a5e; }
 [data-layer="satellite"] .atlasHiveRoad { stroke: #ada793; }
+
+.atlasCaches { position:absolute; inset:0; pointer-events:none; }
+body.networkFullscreen #app .atlasCaches .atlasCache {
+  position:absolute; translate:-50% -50%; pointer-events:auto;
+  display:grid; place-items:center; width:43px; height:43px; min-height:0 !important;
+  padding:0; border:0 !important; border-radius:50%; background:none !important;
+  box-shadow:none !important; color:#fff !important;
+}
+.atlasCache span {
+  display:grid; place-items:center; width:27px; height:27px; font-size:14px;
+  background:#32674a; border:2px solid #fff; border-radius:8px; box-shadow:0 2px 4px #1328327a;
+}
+.atlasCache[data-resource="1"] span { background:#156180; }
+.atlasCache[data-resource="2"] span { background:#856020; }
+.atlasCache[data-resource="3"] span { background:#69468f; }
+.atlasCache[data-busy="true"] span { border-color:#ffbe61; }
+.atlasOverview .atlasCaches .atlasCache { display:none !important; }
+.atlasCacheInfo button[data-gather-action]:disabled { opacity:.5; }
