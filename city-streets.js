@@ -163,7 +163,7 @@ const regionalRoads = (() => {
     }
     const chain=[];
     for(let i=goal;i!==-1;i=parent[i]) chain.push(nodes[i]);
-    const points=[start.position,...chain.reverse(),end.position];
+    const points=[from,start.position,...chain.reverse(),end.position,to].filter((p,i,all)=>!i||distance(p,all[i-1])>0.000001);
     const stops=[0];
     for(let i=1;i<points.length;i++) stops.push(stops[i-1]+distance(points[i-1],points[i]));
     const result={points,stops,length:stops.at(-1),weight:best+start.gap+end.gap,
