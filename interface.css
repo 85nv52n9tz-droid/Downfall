@@ -1689,3 +1689,34 @@ body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
 .atlasObjective[aria-pressed=true] span { outline:3px solid #eab963; }
 .atlasOverview .atlasObjective[data-core=false] { display:none !important; }
 .atlasDominionInfo button[data-dom-attack]:disabled { opacity:.5; }
+
+.regionalParks ellipse { fill:#b9d2b1; opacity:.58; }
+.regionalRoads path { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.regionalLocal { stroke:#fcfcf6; stroke-width:2.2; }
+.regionalMainEdge { stroke:#b5aea0; stroke-width:5; }
+.regionalMain { stroke:#f1d7a4; stroke-width:3.9; }
+[data-layer="satellite"] .regionalParks ellipse { fill:url(#atlasCanopy); opacity:.86; }
+[data-layer="satellite"] .regionalLocal { stroke:#a8a994; }
+[data-layer="satellite"] .regionalMainEdge { stroke:#514b3e; }
+[data-layer="satellite"] .regionalMain { stroke:#cdba91; }
+.atlasOverview .regionalLocal, .atlasOverview .regionalParks { display:none; }
+.atlasRouteLayer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.atlasRoutePreview,.atlasTrail path { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.atlasRoutePreview { stroke:#316ecd; stroke-width:3; stroke-dasharray:6 5; }
+.atlasTrailCasing { stroke:#142d3c; stroke-width:6; opacity:.6; }
+.atlasTrailBase { stroke:var(--march-color); stroke-width:3; }
+.atlasTrailEffect { stroke:#fff; stroke-width:1.8; stroke-dasharray:3 13; animation:atlasTraffic 1.1s linear infinite; }
+.atlasTrailHalo { fill:var(--march-color); fill-opacity:.35; }
+.atlasTrailHead { fill:var(--march-color); stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; }
+.atlasTrail[data-skin="1"] .atlasTrailCasing { stroke-dasharray:2 7; opacity:.43; }
+.atlasTrail[data-skin="1"] .atlasTrailEffect { stroke-dasharray:2 7; animation-duration:1.8s; }
+.atlasTrail[data-skin="2"] .atlasTrailBase { stroke-width:4; }
+.atlasTrail[data-skin="2"] .atlasTrailEffect { stroke:#ffe69a; stroke-width:2.8; stroke-dasharray:9 17; animation-duration:.7s; }
+.atlasTrail[data-skin="2"] .atlasTrailHalo { fill:#ffbc5c; r:10px; }
+.atlasTrail[data-skin="3"] .atlasTrailCasing { stroke-width:8; }
+.atlasTrail[data-skin="3"] .atlasTrailEffect { stroke:#d0efff; stroke-width:3; stroke-dasharray:8 3 2 12; animation-duration:.72s; }
+.atlasTrail[data-skin="fleet"] .atlasTrailEffect { opacity:.3; }
+.atlasTrailPreview { width:100%; height:auto; }
+.atlasMarchArt { background:#0e2432; border-radius:8px; }
+@keyframes atlasTraffic { to { stroke-dashoffset:-50; } }
+@media(prefers-reduced-motion:reduce) { .atlasTrailEffect { animation:none; } }

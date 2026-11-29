@@ -97,6 +97,104 @@ const regionalAtlas = {
   hives: { NEXUS: [-4000, -1050], VOID: [4200, -1050], SPECTRE: [0, 4200] },
 };
 
+// Both the map and the march planner use these seeded road segments.
+const regionalRoads = (() => {
+  const columns = 27, spacing = 95, boundary = (columns - 1) * spacing / 2;
+  let seed = 731931;
+  const random = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 4294967296);
+  const nodes = Array.from({length:columns*columns}, (_,i) => [
+    i%columns*spacing-boundary+(random()-.5)*54,
+    Math.floor(i/columns)*spacing-boundary+(random()-.5)*54,
+  ]);
+  const distance = (a,b) => Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const adjacency = nodes.map(() => []), edges = [];
+  function link(a,b,major) {
+    const length=distance(nodes[a],nodes[b]), rate=major?.70:1;
+    const edge={a,b,length,rate,major}; edges.push(edge);
+    adjacency[a].push([b,length*rate]); adjacency[b].push([a,length*rate]);
+  }
+  for(let z=0;z<columns;z++) for(let x=0;x<columns;x++) {
+    const i=z*columns+x;
+    if(x+1<columns) link(i,i+1,z%5===2);
+    if(z+1<columns&&(x%5===2||random()>.20)) link(i,i+columns,x%5===2);
+  }
+  const marks = nodes.filter((_,i)=>i%4===0&&random()>.27).map(([x,z]) =>
+    `<ellipse cx="${x}" cy="${z}" rx="${21+random()*23}" ry="${13+random()*20}"/>`).join('');
+  function roadPaths(major) {
+    return edges.filter(e=>e.major===major).map(({a,b})=>`M${nodes[a].join(' ')}L${nodes[b].join(' ')}`).join('');
+  }
+  const local=roadPaths(false), main=roadPaths(true);
+  const artwork=`<g class="regionalParks">${marks}</g><g class="regionalRoads">
+    <path class="regionalLocal" d="${local}"/><path class="regionalMainEdge" d="${main}"/><path class="regionalMain" d="${main}"/></g>`;
+  function snap(point) {
+    let best;
+    for(const edge of edges) {
+      const a=nodes[edge.a],b=nodes[edge.b], dx=b[0]-a[0], dz=b[1]-a[1];
+      const t=Math.max(0,Math.min(1,((point[0]-a[0])*dx+(point[1]-a[1])*dz)/(edge.length**2)));
+      const position=[a[0]+dx*t,a[1]+dz*t], gap=distance(point,position);
+      if(!best||gap<best.gap) best={edge,t,position,gap};
+    }
+    return best;
+  }
+  const cache=new Map();
+  function route(from,to) {
+    const key=from.join(',')+'|'+to.join(',');
+    if(cache.has(key)) return cache.get(key);
+    const start=snap(from), end=snap(to);
+    const cost=new Float64Array(nodes.length).fill(Infinity), parent=new Int16Array(nodes.length).fill(-1);
+    const queue=new Set([start.edge.a,start.edge.b]);
+    cost[start.edge.a]=start.t*start.edge.length*start.edge.rate;
+    cost[start.edge.b]=(1-start.t)*start.edge.length*start.edge.rate;
+    const exit=new Map([[end.edge.a,end.t*end.edge.length*end.edge.rate],[end.edge.b,(1-end.t)*end.edge.length*end.edge.rate]]);
+    let best=start.edge===end.edge?Math.abs(start.t-end.t)*start.edge.length*start.edge.rate:Infinity, goal=-1;
+    while(queue.size) {
+      let current=-1, estimate=Infinity;
+      for(const index of queue) {
+        const score=cost[index]+distance(nodes[index],end.position)*.70;
+        if(score<estimate){current=index;estimate=score;}
+      }
+      if(estimate>=best) break;
+      queue.delete(current);
+      if(exit.has(current)&&cost[current]+exit.get(current)<best){goal=current;best=cost[current]+exit.get(current);}
+      for(const [next,weight] of adjacency[current]) {
+        if(cost[current]+weight>=cost[next]) continue;
+        cost[next]=cost[current]+weight; parent[next]=current; queue.add(next);
+      }
+    }
+    const chain=[];
+    for(let i=goal;i!==-1;i=parent[i]) chain.push(nodes[i]);
+    const points=[start.position,...chain.reverse(),end.position];
+    const stops=[0];
+    for(let i=1;i<points.length;i++) stops.push(stops[i-1]+distance(points[i-1],points[i]));
+    const result={points,stops,length:stops.at(-1),weight:best+start.gap+end.gap,
+      d:points.map(([x,z],i)=>`${i?'L':'M'}${x.toFixed(2)} ${z.toFixed(2)}`).join('')};
+    if(cache.size>=256) cache.delete(cache.keys().next().value);
+    cache.set(key,result);
+    return result;
+  }
+  function sample(path,progress) {
+    const distance=path.length*Math.max(0,Math.min(1,progress));
+    const i=path.stops.findIndex((stop,index)=>index>0&&stop>=distance);
+    if(i<1) return path.points.at(-1);
+    const a=path.points[i-1],b=path.points[i], fraction=(distance-path.stops[i-1])/(path.stops[i]-path.stops[i-1]||1);
+    return [a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction];
+  }
+  return {artwork,route,sample};
+})();
+
+const atlasFactionColors = { NEXUS:'#16d9a5', VOID:'#ff8b51', SPECTRE:'#bf8aff', independent:'#53c6fa' };
+
+function atlasTrailMarkup(path,skin) {
+  const d=path.d;
+  return `<g class="atlasTrail" data-skin="${skin}"><path class="atlasTrailCasing" d="${d}"/>
+    <path class="atlasTrailBase" d="${d}"/><path class="atlasTrailEffect" d="${d}"/>
+    <circle class="atlasTrailHalo" r="7"/><circle class="atlasTrailHead" r="4"/></g>`;
+}
+
+function atlasTrailPreview(skin) {
+  return `<svg class="atlasTrailPreview" viewBox="0 0 180 74" aria-hidden="true">${atlasTrailMarkup({d:'M12 59H55L83 23H123L148 40H166'},skin).replaceAll('<circle','<circle cx="166" cy="40"')}</svg>`;
+}
+
 function atlasRegion() {
   const corridors = 'M-1150 -320Q-830 -320 -800 -210T-830 0Q-700 105 -250 42M250 -65Q550 -125 690 -202T1150 -235M-36 250Q-160 530 -80 678T0 840V1100';
   const hills = 'M-1250 -1100Q-940 -1245 -715 -1002T-460 -700Q-435 -566 -670 -546T-1250 -400ZM520 -820Q700 -980 900 -850T1250 -580V-430Q985 -465 840 -400T535 -510ZM-1250 700Q-890 550 -641 730T-455 1250H-1250ZM430 540Q674 374 920 532T1250 825V1250H715Q505 1004 430 540Z';
@@ -170,7 +268,7 @@ function cityAtlas() {
     '<g class="atlasExpress"><path d="' + express + '"/><path d="' + express + '"/></g>' +
     labels.map(([x,z,name,type,rotation=0]) => '<g class="atlasLabel atlas-' + type + '" transform="translate(' + x + ' ' + z + ') rotate(' + rotation + ')">' +
       (type === 'shield' ? '<rect x="-4.3" y="-3.4" width="8.6" height="6.8" rx="1.6"/>' : '') + '<text dy=".34em">' + name + '</text></g>').join('') +
-    '</svg></svg>';
+    '</svg>' + regionalRoads.artwork + '</svg>';
 }
 
 function atlasCanopy() {
@@ -242,8 +340,46 @@ function createCityPlan(viewport, view) {
     viewport.scrollTo(((left + right) / 2 / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
       ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
+  const trailLayer=layout.querySelector('.atlasRouteLayer');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const trails=new Map();
+  let frame=0, last=0, previewPath;
+  function animate(time) {
+    frame=0;
+    if(time-last>=32){
+      last=time;
+      const now=Date.now();
+      for(const {trail,path,head,halo} of trails.values()){
+        const progress=Math.max(0,Math.min(1,(now-trail.start)/Math.max(1,trail.end-trail.start)));
+        const [x,z]=regionalRoads.sample(path,trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress);
+        for(const el of [head,halo]) { el.setAttribute('cx',x); el.setAttribute('cy',z); }
+      }
+    }
+    if(trails.size&&!reduced) frame=requestAnimationFrame(animate);
+  }
+  function setTrails(next,preview) {
+    if(preview!==previewPath){
+      trailLayer.querySelector('.atlasRoutePreview')?.remove();
+      if(preview) trailLayer.insertAdjacentHTML('afterbegin',`<path class="atlasRoutePreview" d="${preview.d}"/>`);
+      previewPath=preview;
+    }
+    const keys=new Set(next.map(trail=>trail.key));
+    for(const [key,entry] of trails) if(!keys.has(key)){entry.node.remove();trails.delete(key);}
+    for(const trail of next){
+      if(trails.has(trail.key)) continue;
+      const path=regionalRoads.route(trail.from.map(v=>v*regionalAtlas.unitScale),trail.to.map(v=>v*regionalAtlas.unitScale));
+      trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
+      const node=trailLayer.lastElementChild;
+      node.style.setProperty('--march-color',atlasFactionColors[trail.faction]||atlasFactionColors.independent);
+      node.dataset.faction=trail.faction;
+      trails.set(trail.key,{trail,path,node,head:node.querySelector('.atlasTrailHead'),halo:node.querySelector('.atlasTrailHalo')});
+    }
+    if(!frame) animate(performance.now()+32);
+  }
+
   return {
     zoom: zoomPlan,
+    setTrails,
     overview() {
       setZoom(Math.max(viewport.clientWidth, viewport.clientHeight) / regionalAtlas.pixels);
       viewport.scrollTo((layout.offsetWidth - viewport.clientWidth) / 2, (layout.offsetHeight - viewport.clientHeight) / 2);
@@ -255,6 +391,6 @@ function createCityPlan(viewport, view) {
     },
     fit,
     layer(value) { viewport.dataset.layer = value; },
-    dispose() { events.abort(); },
+    dispose() { events.abort(); cancelAnimationFrame(frame); },
   };
 }
