@@ -1786,3 +1786,46 @@ body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
 }
 .atlasOverview .atlasHiveLabel { translate:-50% -5px; }
 .atlasHQ.atlasMapBase b { top:calc(100% + 3px); }
+
+/* Isometric city plane. Interactive markers stay upright on the projected map. */
+#app .atlasMap,#app .atlasMap #worldGrid { background:#070f19; }
+#app .atlasMap .cityAtlas { background:#070f19; }
+#app .atlasMap .cityAtlas .regionalRoads { display:inline !important; }
+#app .atlasMap .regionalLocal { stroke:#213e53; stroke-width:1.2; opacity:.75; }
+#app .atlasMap .regionalMainEdge { stroke:#0a1723; }
+#app .atlasMap .regionalMain { stroke:#2c6170; stroke-width:2.4; }
+#app .atlasMap .atlasLabel { opacity:.58; }
+#app .atlasMap .atlasLabel text { fill:#8eb9ca; stroke:#0d1923; }
+.isoSkyline path { stroke:#244354; stroke-width:.65; }
+.isoFace0 { fill:#0a1727; }
+.isoFace1 { fill:#142b40; }
+.isoFace2 { fill:#1a354b; }
+.isoFace3 { fill:#1f6272; }
+.atlasOverview .isoSkyline { opacity:.28; }
+[data-layer="satellite"] .isoSkyline { opacity:.55; }
+[data-layer="terrain"] .isoFace2 { fill:#29504e; }
+#app .atlasMap .atlasRoutePreview { stroke:#34e6d0; }
+body.networkFullscreen #app .atlasMap :is(.worldTools,.atlasControls) button {
+  background:#101f2e !important; color:#cbe9f6 !important; border-color:#294558 !important;
+}
+body.networkFullscreen #app .atlasMap .atlasLayers button[aria-pressed="true"] {
+  background:#173944 !important; color:#74f4e3 !important; border-color:#316675 !important;
+}
+.isoMapKey {
+  position:absolute; bottom:max(12px,env(safe-area-inset-bottom)); left:10px; display:flex; gap:9px;
+  background:#101e2ce8; color:#b6cddc; border:1px solid #274151; border-radius:6px;
+  padding:6px; pointer-events:none; font:600 10px system-ui,sans-serif;
+}
+.isoMapKey span::before { content:''; display:inline-block; width:6px;height:6px;border-radius:50%;background:#63d7ff;margin-right:4px; }
+.isoMapKey span:nth-child(2)::before { background:#ff6688; }
+.isoMapKey span:nth-child(3)::before { background:#ffe0a0; }
+#app .atlasMap .atlasObjective span {
+  position:relative; isolation:isolate; background:transparent; border:0; border-radius:0; box-shadow:none;
+}
+#app .atlasMap .atlasObjective span::before {
+  content:''; position:absolute; inset:3px; z-index:-1; transform:rotate(45deg) skew(-11deg,-11deg);
+  background:#402136; border:2px solid #f46e9a; box-shadow:0 0 9px #f46e9a80;
+}
+#app .atlasMap .atlasObjective[data-owned="true"] span::before {
+  background:#12484c; border-color:#51f5df; box-shadow:0 0 12px #51f5df90;
+}

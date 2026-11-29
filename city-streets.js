@@ -216,10 +216,42 @@ function atlasTrailPreview(skin) {
   return `<svg class="atlasTrailPreview" viewBox="0 0 180 74" aria-hidden="true">${atlasTrailMarkup({d:'M12 59H55L83 23H123L148 40H166'},skin).replaceAll('<circle','<circle cx="166" cy="40"')}</svg>`;
 }
 
+const atlasProjection = 'matrix(.49 .28 -.49 .28 0 0)';
+function atlasProject(x,z) { return [(.49*(x-z)),(.28*(x+z))]; }
+
+function atlasSkyline() {
+  let seed=77281;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const towers=[];
+  for(let x=-2440;x<=2440;x+=62) for(let z=-2440;z<=2440;z+=62) {
+    const density=(Math.sin(x/155)*Math.cos(z/180)+1)/2;
+    if(random()>.24+.45*density||Math.hypot(x,z)<72) continue;
+    towers.push({x:x+random()*22,z:z+random()*22,w:10+random()*19,d:10+random()*17,
+      h:6+Math.pow(random(),1.9)*43,lit:random()<.17});
+  }
+  towers.sort((a,b)=>a.x+a.z-b.x-b.z);
+  const chart=[];
+  const path=(points)=>'M'+points.map(point=>point.map(value=>value.toFixed(1)).join(' ')).join('L')+'Z';
+  for(let i=0;i<towers.length;i+=125) {
+    const faces=['','','',''];
+    for(const {x,z,w,d,h,lit} of towers.slice(i,i+125)) {
+      const a=atlasProject(x,z),b=atlasProject(x+w,z),c=atlasProject(x+w,z+d),e=atlasProject(x,z+d);
+      const roof=([x,y])=>[x,y-h];
+      faces[0]+=path([b,c,roof(c),roof(b)]);
+      faces[1]+=path([c,e,roof(e),roof(c)]);
+      faces[2]+=path([roof(a),roof(b),roof(c),roof(e)]);
+      if(lit) faces[3]+=path([roof(b),roof(c),[c[0],c[1]-h*.46],[b[0],b[1]-h*.46]]);
+    }
+    chart.push(faces.map((d,i)=>`<path class="isoFace${i}" d="${d}"/>`).join(''));
+  }
+  return '<g class="isoSkyline">'+chart.join('')+'</g>';
+}
+let isoAtlasMarkup;
 function atlasRegion(){return '<defs><pattern id="industrialMesh" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0 20H30L50 40H100 M20 100V70L40 50V0" fill="none" stroke="#18313c" stroke-width="1.2"/><circle cx="50" cy="40" r="2" fill="#34606a"/></pattern></defs><rect x="-2500" y="-2500" width="5000" height="5000" fill="#0d1923"/><rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#industrialMesh)"/>';}
 
 // The atlas uses original, fictional geography and scales as vectors at every zoom.
 function cityAtlas() {
+  if(isoAtlasMarkup) return isoAtlasMarkup;
   const river = 'M350 -15 C311 46 347 64 308 104 S252 165 280 220 S322 273 291 311 S252 365 275 403 S337 462 308 520';
   const parks = [
     'M130 118L166 105 193 118 201 149 188 179 154 189 128 167Z',
@@ -244,7 +276,7 @@ function cityAtlas() {
     [126,198,'Meridian Road','street'], [452,335,'Harbour Way','street'],
     [223,208,'N1','shield'], [392,141,'N4','shield'], [216,386,'N1','shield'],
   ];
-  return '<svg class="cityAtlas" viewBox="-2500 -2500 5000 5000" aria-hidden="true">' +
+  return isoAtlasMarkup='<svg class="cityAtlas" viewBox="-2500 -2500 5000 5000" aria-hidden="true">' +
     '<defs><mask id="atlasLand"><rect width="500" height="500" fill="white"/>' +
     '<path d="' + river + '" fill="none" stroke="black" stroke-width="16"/>' +
     '<path d="' + shore + '" fill="black"/>' +
@@ -256,7 +288,7 @@ function cityAtlas() {
     '<pattern id="atlasGrain" width="19" height="17" patternUnits="userSpaceOnUse">' +
     '<path d="M0 3l7 -2 4 5 8 -2v4l-8 3 -5 -4 -6 2zM2 13l5 -1 4 3 6 -1 -3 3H4z" fill="#ded0a9" opacity=".12"/>' +
     '<path d="M1 10l8 -2 9 2 -5 4 -3 -3 -8 2z" fill="#283923" opacity=".19"/></pattern></defs>' +
-    atlasRegion() + '<svg x="-250" y="-250" width="500" height="500" viewBox="0 0 500 500">' +
+    '<g transform="'+atlasProjection+'">'+atlasRegion() + '<svg x="-250" y="-250" width="500" height="500" viewBox="0 0 500 500">' +
     '<rect class="atlasLand" width="500" height="500"/>' +
     '<g class="atlasDistricts"><path d="M0 0H237L208 134 141 201 0 244Z"/><path d="M0 286L163 266 208 304 228 500H0Z"/><path d="M299 0H500V145L410 172 305 141Z"/><path d="M315 276L500 243V500H337L302 404Z"/></g>' +
     '<g class="atlasGreen">' + parks.map(path => '<path d="' + path + '"/>').join('') + '</g>' +
@@ -270,7 +302,7 @@ function cityAtlas() {
     '<g class="atlasExpress"><path d="' + express + '"/><path d="' + express + '"/></g>' +
     labels.map(([x,z,name,type,rotation=0]) => '<g class="atlasLabel atlas-' + type + '" transform="translate(' + x + ' ' + z + ') rotate(' + rotation + ')">' +
       (type === 'shield' ? '<rect x="-4.3" y="-3.4" width="8.6" height="6.8" rx="1.6"/>' : '') + '<text dy=".34em">' + name + '</text></g>').join('') +
-    '</svg>' + regionalRoads.artwork + '</svg>';
+    '</svg>' + regionalRoads.artwork + '</g>' + atlasSkyline() + '</svg>';
 }
 
 function atlasCanopy() {
@@ -335,21 +367,22 @@ function createCityPlan(viewport, view) {
   }, { passive: false, signal: events.signal });
   function fit(path) {
     if (!path?.points.length || !viewport.clientHeight) return;
-    const xs = path.points.map(p => p.x), zs = path.points.map(p => p.z);
+    const points=path.points.map(p=>atlasProject(p.x,p.z));
+    const xs=points.map(p=>p[0]), zs=points.map(p=>p[1]);
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...zs), bottom = Math.max(...zs);
     const factor = Math.min((viewport.clientWidth - 56) / Math.max(12, right - left),
       (viewport.clientHeight - 52) / Math.max(12, bottom - top));
     setZoom(Math.min(1.34, factor * regionalAtlas.size / regionalAtlas.pixels));
-    viewport.scrollTo(((left + right) / 2 / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
-      ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
+    viewport.scrollTo(((left + right) / 2 / regionalAtlas.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
+      ((top + bottom) / 2 / regionalAtlas.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
-  const trailLayer=layout.querySelector('.atlasRouteLayer');
+  const trailLayer=layout.querySelector('.atlasRouteLayer g');
   // Keep translating artwork out of the large road SVG so moving a marker
   // does not invalidate the route paint on mobile.
   const markerLayer=document.createElement('div');
   markerLayer.className='atlasMarchMarkers';
   markerLayer.setAttribute('aria-hidden','true');
-  trailLayer.after(markerLayer);
+  trailLayer.ownerSVGElement.after(markerLayer);
   const clockOffset=Date.now()-performance.now();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const trails=new Map();
@@ -363,7 +396,7 @@ function createCityPlan(viewport, view) {
       const {trail,path,marker}=entry;
       const progress=Math.max(0,Math.min(1,(now-trail.start)/Math.max(1,trail.end-trail.start)));
       const p=trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress;
-      const [x,z]=regionalRoads.sample(path,p);
+      const [x,z]=atlasProject(...regionalRoads.sample(path,p));
       const left=(x+half)*mapScale, top=(z+half)*mapScale;
       if(left===entry.left&&top===entry.top) continue;
       marker.style.transform=`translate3d(${left}px,${top}px,0)`;
@@ -408,6 +441,7 @@ function createCityPlan(viewport, view) {
     },
     focus(x, z) {
       if (zoom < .5) setZoom(1);
+      [x,z]=atlasProject(x,z);
       viewport.scrollTo((x / regionalAtlas.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
         (z / regionalAtlas.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
     },
