@@ -199,17 +199,25 @@ const atlasProjection = 'matrix(1 0 0 1 0 0)';
 function atlasProject(x,z) { return [x,z]; }
 let networkBoard;
 function cityAtlas() {
-  return networkBoard ||= `<svg class="cityAtlas packetTopology" viewBox="-2500 -2500 5000 5000" aria-hidden="true">
+  return networkBoard ||= `<svg class="cityAtlas whiteglassTerrain" viewBox="-2500 -2500 5000 5000" aria-hidden="true">
     <defs>
-      <pattern id="netPorts" width="95" height="95" patternUnits="userSpaceOnUse">
-        <path d="M1 8V1H8M87 1H94V8M94 87V94H87M8 94H1V87" fill="none" stroke="#18304d"/>
-        <circle cx="47" cy="47" r="2" fill="#2b4b65"/>
+      <linearGradient id="whiteglassSnow" x2="100%" y2="100%">
+        <stop stop-color="#8da8ce"/><stop offset=".5" stop-color="#b4ccdd"/><stop offset="1" stop-color="#6a98b9"/>
+      </linearGradient>
+      <g id="whiteglassPine">
+        <ellipse cx="2" cy="0" rx="10" ry="3" fill="#5a7598" opacity=".48"/>
+        <path d="M0-34 9-16 0-12-9-16Z M0-26 11-9 0-5-11-9Z M0-18 12-2 0 2-12-2Z" fill="#3e657b"/>
+        <path d="M0-34 6-22 0-19-6-22Z M-7-17 0-14 7-17 9-13 0-9-9-13Z M-9-8 0-4 9-8 11-4 0 0-11-4Z" fill="#c6e5ee"/>
+      </g>
+      <pattern id="whiteglassTiles" width="232" height="164" patternUnits="userSpaceOnUse">
+        <path d="M29 0l29 20-29 20L0 20ZM145 0l29 20-29 20-29-20ZM87 41l29 20-29 20-29-20ZM203 41l29 20-29 20-29-20ZM29 82l29 20-29 20-29-20ZM145 82l29 20-29 20-29-20ZM87 123l29 20-29 20-29-20ZM203 123l29 20-29 20-29-20Z" fill="#e1f3fb" opacity=".28"/>
+        <use href="#whiteglassPine" x="41" y="65"/>
+        <use href="#whiteglassPine" x="169" y="130"/>
+        <use href="#whiteglassPine" transform="translate(95 111) scale(.68)"/>
       </pattern>
-      <radialGradient id="netDepth"><stop stop-color="#112a3d"/><stop offset="1" stop-color="#070c19"/></radialGradient>
     </defs>
-    <rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#netDepth)"/>
-    <rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#netPorts)"/>
-    ${regionalRoads.artwork}
+    <rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#whiteglassSnow)"/>
+    <rect x="-2500" y="-2500" width="5000" height="5000" fill="url(#whiteglassTiles)"/>
   </svg>`;
 }
 
