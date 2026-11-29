@@ -346,7 +346,7 @@ function createCityPlan(viewport, view) {
   let frame=0, last=0, previewPath;
   function animate(time) {
     frame=0;
-    if(time-last>=32){
+    if(time-last>=0){
       last=time;
       const now=Date.now();
       for(const {trail,path,head,halo,vehicle} of trails.values()){
@@ -376,7 +376,7 @@ function createCityPlan(viewport, view) {
       trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
       const node=trailLayer.lastElementChild;
       node.insertAdjacentHTML('beforeend','<g class="atlasConvoy"><rect x="-13" y="-5" width="9" height="10" rx="2" fill="#172a35" stroke="var(--march-color)"/><rect x="-1" y="-6" width="13" height="12" rx="2" fill="#243d48" stroke="var(--march-color)"/><path d="M3 -3H9V3H3Z" fill="var(--march-color)"/><path d="M12 -4L17 -4M12 4L17 4" stroke="#eaffff" stroke-width="2"/></g>');
-      node.style.setProperty('--march-color',atlasFactionColors[trail.faction]||atlasFactionColors.independent);
+      node.style.setProperty('--march-color',({attack:'#ff626d',scout:'#bd8cff',gather:'#56e5a0',collect:'#56e5a0',gatherReturn:'#56e5a0',reinforce:'#63cfff',building:'#ff626d',reclaim:'#ffb65d'})[trail.activity]||atlasFactionColors[trail.faction]||atlasFactionColors.independent);
       node.dataset.faction=trail.faction;
       trails.set(trail.key,{trail,path,node,head:node.querySelector('.atlasTrailHead'),halo:node.querySelector('.atlasTrailHalo'),vehicle:node.querySelector('.atlasConvoy')});
     }
