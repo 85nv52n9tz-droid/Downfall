@@ -128,34 +128,20 @@ function createCityPlan(viewport, nodes, view) {
   }
   function paintAtlas() {
     const edge = cityStreets.half;
-    map.fillStyle = terrainView ? '#122923' : '#101f32';
-    map.fillRect(0, 0, canvas.width, canvas.height);
-    cityStreets.blocks((x, z, w, d, col, row) => {
-      const greener = (col * 11 + row * 7) % 15 < 4;
-      map.fillStyle = terrainView ? (greener ? '#234739' : '#1b352f') : (greener ? '#193343' : '#18283c');
-      map.fillRect(pin(x - w / 2 + 1), pin(z - d / 2 + 1), (w - 2) * scale, (d - 2) * scale);
+    map.fillStyle='#09151b';map.fillRect(0,0,canvas.width,canvas.height);
+    cityStreets.blocks((x,z,w,d,col,row)=>{
+      const px=pin(x-w/2+2),py=pin(z-d/2+2),ww=(w-4)*scale,hh=(d-4)*scale;
+      map.fillStyle=terrainView?'#142c2a':((col*11+row*7)%5===0?'#14262b':'#101e25');
+      map.fillRect(px,py,ww,hh);
+      map.strokeStyle='#24434a';map.lineWidth=.65;map.strokeRect(px,py,ww,hh);
+      if((col*7+row*13)%9===0){map.fillStyle='#25383d';map.fillRect(px+ww*.22,py+hh*.22,ww*.56,hh*.56);map.strokeStyle='#38565b';map.strokeRect(px+ww*.22,py+hh*.22,ww*.56,hh*.56);}
     });
-    if (terrainView) {
-      map.strokeStyle = '#599b6969';
-      for (const [x, z, radius] of [[-116, -93, 67], [124, 59, 61], [-75, 156, 48], [83, -148, 34]]) {
-        for (let step = 0; step < 6; step++) {
-          const r = (radius - step * 5) * scale;
-          map.beginPath();
-          map.ellipse(pin(x), pin(z), r, r * .58, x / 118, 0, Math.PI * 2);
-          map.stroke();
-        }
-      }
-    }
-    cityStreets.streets.forEach((street, i) => {
-      map.strokeStyle = cityStreets.arterial(i) ? (terrainView ? '#667f6c' : '#3f5877') :
-        (terrainView ? '#37584c' : '#2c415e');
-      map.lineWidth = cityStreets.arterial(i) ? 3.1 : 1.65;
-      trace(map, [{ x: -edge, z: street }, { x: edge, z: street }]);
-      trace(map, [{ x: street, z: -edge }, { x: street, z: edge }]);
+    cityStreets.streets.forEach((street,i)=>{
+      map.strokeStyle=cityStreets.arterial(i)?'#346b70':'#20383d';map.lineWidth=cityStreets.arterial(i)?2.5:.8;
+      trace(map,[{x:-edge,z:street},{x:edge,z:street}]);trace(map,[{x:street,z:-edge},{x:street,z:edge}]);
     });
-    map.strokeStyle = terrainView ? '#557967' : '#385777';
-    map.lineWidth = 1.35;
-    for (const node of nodes) trace(map, [cityStreets.entrance(node).driveway, node]);
+    map.fillStyle='#467d79';for(let i=0;i<cityStreets.streets.length;i+=4)for(let j=0;j<cityStreets.streets.length;j+=4){map.fillRect(pin(cityStreets.streets[i])-2,pin(cityStreets.streets[j])-2,4,4);}
+    map.strokeStyle='#34565a';map.lineWidth=1;for(const node of nodes)trace(map,[cityStreets.entrance(node).driveway,node]);
   }
 
   function draw(time) {
@@ -210,8 +196,8 @@ function createCityPlan(viewport, nodes, view) {
         anchorZ * layout.offsetHeight - viewport.clientHeight / 2);
   }
   function setZoom(value) {
-    zoom = Math.max(.072, Math.min(2.5, value));
-    viewport.style.setProperty('--plan-size', 3950 * zoom + 'px');
+    zoom = Math.max(.10, Math.min(2.5, value));
+    viewport.style.setProperty('--plan-size', 7200 * zoom + 'px');
   }
   let drag;
   viewport.addEventListener('pointerdown', event => {
@@ -240,7 +226,7 @@ function createCityPlan(viewport, nodes, view) {
     const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...zs), bottom = Math.max(...zs);
     const factor = Math.min((viewport.clientWidth - 56) / Math.max(12, right - left),
       (viewport.clientHeight - 52) / Math.max(12, bottom - top));
-    setZoom(Math.min(1.34, factor * cityStreets.size / 3950));
+    setZoom(Math.min(1.34, factor * cityStreets.size / 7200));
     viewport.scrollTo(((left + right) / 2 / cityStreets.size + .5) * layout.offsetWidth - viewport.clientWidth / 2,
       ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
