@@ -122,12 +122,19 @@ function cityAtlas() {
     '<path d="' + shore + '" fill="black"/>' +
     parks.map(path => '<path d="' + path + '" fill="black"/>').join('') + '</mask>' +
     '<pattern id="atlasContours" width="53" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">' +
-    '<path d="M0 6Q24 18 53 6M0 20Q24 32 53 20M0 34Q24 46 53 34" fill="none"/></pattern></defs>' +
+    '<path d="M0 6Q24 18 53 6M0 20Q24 32 53 20M0 34Q24 46 53 34" fill="none"/></pattern>' +
+    '<pattern id="atlasCanopy" width="27" height="23" patternUnits="userSpaceOnUse">' +
+    '<rect width="27" height="23" fill="#40573a"/>' + atlasCanopy() + '</pattern>' +
+    '<pattern id="atlasGrain" width="19" height="17" patternUnits="userSpaceOnUse">' +
+    '<path d="M0 3l7 -2 4 5 8 -2v4l-8 3 -5 -4 -6 2zM2 13l5 -1 4 3 6 -1 -3 3H4z" fill="#ded0a9" opacity=".12"/>' +
+    '<path d="M1 10l8 -2 9 2 -5 4 -3 -3 -8 2z" fill="#283923" opacity=".19"/></pattern></defs>' +
     '<rect class="atlasLand" width="500" height="500"/>' +
     '<g class="atlasDistricts"><path d="M0 0H237L208 134 141 201 0 244Z"/><path d="M0 286L163 266 208 304 228 500H0Z"/><path d="M299 0H500V145L410 172 305 141Z"/><path d="M315 276L500 243V500H337L302 404Z"/></g>' +
     '<g class="atlasGreen">' + parks.map(path => '<path d="' + path + '"/>').join('') + '</g>' +
     '<rect class="atlasContours" width="500" height="500" fill="url(#atlasContours)"/>' +
     '<path class="atlasWater" d="' + shore + '"/><path class="atlasRiver" d="' + river + '"/>' +
+    '<rect class="atlasSatelliteTexture" width="500" height="500" mask="url(#atlasLand)" fill="url(#atlasGrain)"/>' +
+    '<path class="atlasRiver atlasRiverDetail" d="' + river + '"/>' +
     '<g class="atlasLocalRoads" mask="url(#atlasLand)"><path d="' + grid + '"/></g>' +
     '<path class="atlasParkTrail" d="M139 130Q181 108 190 139T153 176Q134 158 139 130 M331 335Q349 298 369 315T372 354Q351 360 331 335 M64 349Q85 310 112 328T82 374"/>' +
     '<g class="atlasAvenues"><path d="' + avenues + '"/><path d="' + avenues + '"/></g>' +
@@ -135,6 +142,16 @@ function cityAtlas() {
     labels.map(([x,z,name,type,rotation=0]) => '<g class="atlasLabel atlas-' + type + '" transform="translate(' + x + ' ' + z + ') rotate(' + rotation + ')">' +
       (type === 'shield' ? '<rect x="-4.3" y="-3.4" width="8.6" height="6.8" rx="1.6"/>' : '') + '<text dy=".34em">' + name + '</text></g>').join('') +
     '</svg>';
+}
+
+function atlasCanopy() {
+  const colors = ['#2c432e', '#536c42', '#687b4d', '#375032', '#4b623d'];
+  return Array.from({length: 89}, (_, i) => {
+    const x = ((i * 137 + i * i * 11) % 270) / 10;
+    const y = ((i * 83 + i * i * 7) % 230) / 10;
+    const r = .55 + (i * 19 % 13) / 10;
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + colors[i % colors.length] + '"/>';
+  }).join('');
 }
 
 function createCityPlan(viewport, view) {
@@ -161,7 +178,7 @@ function createCityPlan(viewport, view) {
         anchorZ * layout.offsetHeight - viewport.clientHeight / 2);
   }
   function setZoom(value) {
-    zoom = Math.max(.10, Math.min(2.5, value));
+    zoom = Math.max(.45, Math.min(2.5, value));
     viewport.style.setProperty('--plan-size', 1350 * zoom + 'px');
     viewport.classList.toggle('atlasOverview', zoom < .6);
   }
@@ -199,7 +216,7 @@ function createCityPlan(viewport, view) {
   return {
     zoom: zoomPlan,
     fit,
-    terrain(value) { viewport.classList.toggle('atlasTerrain', value); },
+    layer(value) { viewport.dataset.layer = value; },
     dispose() { events.abort(); },
   };
 }

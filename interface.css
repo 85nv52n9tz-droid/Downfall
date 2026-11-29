@@ -1573,10 +1573,10 @@ body.networkFullscreen #rallyInvite:not([hidden]) { bottom: max(8px, env(safe-ar
 .atlasOverview .atlas-district text { font-size: 6px; }
 .atlasContours { visibility: hidden; }
 #atlasContours path { stroke: #738b62; stroke-width: .3; opacity: .46; }
-.atlasTerrain .atlasContours { visibility: visible; }
-.atlasTerrain .atlasLand { fill: #e2ebd9; }
-.atlasTerrain .atlasDistricts path { fill: #d7e2cd; }
-.atlasTerrain .atlasGreen { fill: #b4d1a5; }
+[data-layer="terrain"] .atlasContours { visibility: visible; }
+[data-layer="terrain"] .atlasLand { fill: #e2ebd9; }
+[data-layer="terrain"] .atlasDistricts path { fill: #d7e2cd; }
+[data-layer="terrain"] .atlasGreen { fill: #b4d1a5; }
 #app .atlasMap .worldTools { justify-content: space-between; }
 #app .atlasMap .worldTools button, #app .atlasMap .atlasControls button, .atlasNorth {
   background: #fbfcfa; color: #253c43; border: 1px solid #c5cfcc;
@@ -1594,3 +1594,44 @@ body.networkFullscreen #app .atlasMap .atlasControls button {
   box-shadow: 0 2px 8px #1c373625 !important; text-shadow: none !important;
 }
 body.networkFullscreen #app .atlasMap .gpsTerrain[aria-pressed="true"] { background: #d8e8d0 !important; }
+
+.atlasLayers { display: flex; gap: 3px; pointer-events: auto; }
+body.networkFullscreen #app .atlasMap .atlasLayers button { padding-inline: 6px; font-size: 10px; letter-spacing: 0; }
+body.networkFullscreen #app .atlasMap .atlasLayers button[aria-pressed="true"] {
+  background: #cde9e1 !important; color: #12483c !important; border-color: #70a995 !important;
+}
+.atlasSatelliteTexture, .atlasRiverDetail { display: none; }
+[data-layer="satellite"] .atlasSatelliteTexture, [data-layer="satellite"] .atlasRiverDetail { display: block; }
+[data-layer="satellite"] .atlasLand { fill: #747467; }
+[data-layer="satellite"] .atlasDistricts path { fill: #666c58; }
+[data-layer="satellite"] .atlasDistricts path:nth-child(even) { fill: #817c65; }
+[data-layer="satellite"] .atlasGreen { fill: url(#atlasCanopy); stroke: #374d34; }
+[data-layer="satellite"] .atlasWater { fill: #274c58; }
+[data-layer="satellite"] .atlasRiver { stroke: #4c716b; }
+[data-layer="satellite"] .atlasRiverDetail { stroke: #315564; stroke-width: 11; }
+[data-layer="satellite"] .atlasLocalRoads { stroke: #aaa793; stroke-width: .95; }
+[data-layer="satellite"] .atlasAvenues path:first-child { stroke: #484b42; }
+[data-layer="satellite"] .atlasAvenues path:last-child { stroke: #c9c3a9; }
+[data-layer="satellite"] .atlasExpress path:first-child { stroke: #605742; }
+[data-layer="satellite"] .atlasExpress path:last-child { stroke: #d5bb84; }
+[data-layer="satellite"] .atlasLabel text { fill: #f9f9ef; stroke: #293a36; }
+[data-layer="satellite"] .atlas-water text { fill: #d7f4ff; stroke: #315564; }
+.atlasMembers { position: absolute; inset: 0; pointer-events: none; }
+body.networkFullscreen #app .atlasMembers .atlasMember {
+  position: absolute; translate: -50% -50%; pointer-events: auto;
+  display: grid; place-items: center; width: 42px; height: 42px; min-height: 0 !important;
+  padding: 0; border: 0 !important; border-radius: 50%; background: none !important;
+  box-shadow: none !important; color: #fff !important;
+}
+.atlasMember span { display: grid; place-items: center; width: 26px; height: 26px; background: #117464; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 5px #102a3c72; }
+.atlasMember[aria-pressed="true"] span { background: #174aac; outline: 2px solid #a7ccff; }
+.atlasMemberInfo {
+  position: absolute; z-index: 6; left: 10px; bottom: 51px; right: 64px;
+  display: flex; gap: 10px; justify-content: space-between; align-items: center;
+  padding: 9px 10px; background: #fbfcfa; color: #253c43; border-radius: 9px;
+  border: 1px solid #c5cfcc; box-shadow: 0 2px 8px #1c373625;
+}
+.atlasMemberInfo[hidden] { display: none; }
+.atlasMemberInfo strong, .atlasMemberInfo small { display: block; }
+#app .atlasMemberInfo small { color: #3b6058; }
+body.networkFullscreen #app .atlasMemberInfo button { padding: 0 9px; color: #253c43 !important; background: #e3eeeb !important; }
