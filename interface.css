@@ -1739,3 +1739,16 @@ body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
   flex:1 1 100%; min-width:0; max-width:100%; min-height:40px;
   background:#edf4f2; color:#253c43; border:1px solid #a9bcb6; border-radius:6px; padding:5px;
 }
+
+/* Bot chassis share the roster artwork while the march owns their movement. */
+.atlasMarchBot :is(.chassisBody,.chassisCore,.chassisShadow,.chassisRole,.chassisRig) {
+  animation:none !important;
+}
+.atlasMarchBot { color:var(--glow); }
+.atlasMarchBot .chassisShell { fill:#172c3e; }
+.atlasMarchBot .chassisShadow { opacity:.35; }
+.atlasMarchTier {
+  text-anchor:middle; fill:#effaff; stroke:#101f2c; stroke-width:2px; paint-order:stroke;
+  font:700 8px system-ui,sans-serif;
+}
+.atlasOverview .atlasMarchBot { display:none; }

@@ -191,6 +191,27 @@ function atlasTrailMarkup(path,skin) {
     <circle class="atlasTrailHalo" r="7"/><circle class="atlasTrailHead" r="4"/></g>`;
 }
 
+const marchChassis = new Map();
+function atlasMarchVehicle(bots) {
+  if (!bots?.length) return '<g class="atlasConvoy"><g class="atlasMarchSprite"><circle r="7" fill="var(--march-color)" opacity=".35"/><circle r="3.5" fill="var(--march-color)"/></g></g>';
+  const figures = bots.map(({role,tier},index) => {
+    const key=role+':'+tier;
+    if(!marchChassis.has(key)) {
+      const source=tierArt(role,tier);
+      marchChassis.set(key,{art:source.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)?.[1]||'',
+        color:source.match(/--glow:(#[a-f\d]+)/i)?.[1]||'#91eaff'});
+    }
+    const {art,color}=marchChassis.get(key);
+    const x=index===0?0:index===1?-20:20, y=index===0?0:-3;
+    const size=index===0?36:28;
+    return `<g class="chassis atlasMarchBot" data-role="${role}" data-tier="${tier}" style="--glow:${color}" transform="translate(${x} ${y})">
+      <svg x="${-size/2}" y="${-size*1.12}" width="${size}" height="${size*1.25}" viewBox="0 0 120 150">${art}</svg>
+      <text class="atlasMarchTier" y="-1">T${tier}</text></g>`;
+  });
+  return '<g class="atlasConvoy"><g class="atlasMarchSprite"><ellipse rx="12" ry="4" fill="var(--march-color)" opacity=".5"/>'+
+    [...figures.slice(1),figures[0]].join('')+'</g></g>';
+}
+
 function atlasTrailPreview(skin) {
   return `<svg class="atlasTrailPreview" viewBox="0 0 180 74" aria-hidden="true">${atlasTrailMarkup({d:'M12 59H55L83 23H123L148 40H166'},skin).replaceAll('<circle','<circle cx="166" cy="40"')}</svg>`;
 }
@@ -324,15 +345,17 @@ function createCityPlan(viewport, view) {
   const trailLayer=layout.querySelector('.atlasRouteLayer');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const trails=new Map();
-  let frame=0, last=0, previewPath;
+  let frame=0, previewPath;
   function animate(time) {
     frame=0;
     const now=performance.timeOrigin+time;
-    for(const {trail,path,vehicle} of trails.values()){
+    for(const {trail,path,vehicle,sprite} of trails.values()){
       const progress=Math.max(0,Math.min(1,(now-trail.start)/Math.max(1,trail.end-trail.start)));
       const p=trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress;
       const [x,z]=regionalRoads.sample(path,p);
-      vehicle.style.transform='translate('+x+'px,'+z+'px)';
+      vehicle.setAttribute('transform',`translate(${x} ${z})`);
+      const scale=regionalAtlas.size/(regionalAtlas.pixels*zoom);
+      if(sprite.dataset.scale!==String(scale)){sprite.dataset.scale=String(scale);sprite.setAttribute('transform',`scale(${scale})`);}
     }
     if(trails.size&&!reduced) frame=requestAnimationFrame(animate);
   }
@@ -349,11 +372,11 @@ function createCityPlan(viewport, view) {
       const path=regionalRoads.route(trail.from.map(v=>v*regionalAtlas.unitScale),trail.to.map(v=>v*regionalAtlas.unitScale));
       trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
       const node=trailLayer.lastElementChild;
-      node.insertAdjacentHTML('beforeend',trail.heroArt?'<g class="atlasConvoy" style="will-change:transform"><ellipse rx="11" ry="4" fill="var(--march-color)" opacity=".28"/><g class="marchHeroFloat"><svg x="-15" y="-34" width="30" height="33" viewBox="0 0 120 130">'+trail.heroArt+'</svg></g></g>':'<g class="atlasConvoy" style="will-change:transform"><circle r="5" fill="var(--march-color)"/><circle r="9" fill="none" stroke="var(--march-color)" opacity=".5"/></g>');
+      node.insertAdjacentHTML('beforeend',atlasMarchVehicle(trail.bots));
       node.querySelectorAll('.atlasTrailHead,.atlasTrailHalo').forEach(el=>el.style.display='none');
       node.style.setProperty('--march-color',({attack:'#ff626d',scout:'#bd8cff',gather:'#56e5a0',collect:'#56e5a0',gatherReturn:'#56e5a0',reinforce:'#63cfff',building:'#ff626d',reclaim:'#ffb65d'})[trail.activity]||atlasFactionColors[trail.faction]||atlasFactionColors.independent);
       node.dataset.faction=trail.faction;
-      trails.set(trail.key,{trail,path,node,head:node.querySelector('.atlasTrailHead'),halo:node.querySelector('.atlasTrailHalo'),vehicle:node.querySelector('.atlasConvoy')});
+      trails.set(trail.key,{trail,path,node,vehicle:node.querySelector('.atlasConvoy'),sprite:node.querySelector('.atlasMarchSprite')});
     }
     viewport.dataset.light=(new Date().getHours()>=19||new Date().getHours()<6)?'night':'day';
     if(!frame){if(reduced)animate(performance.now());else frame=requestAnimationFrame(animate);}
