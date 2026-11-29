@@ -1752,3 +1752,8 @@ body.networkFullscreen #app .atlasMap :is(.atlasHQ,.atlasObjective) {
   font:700 8px system-ui,sans-serif;
 }
 .atlasOverview .atlasMarchBot { display:none; }
+
+.atlasMarchMarkers { position:absolute; inset:0; pointer-events:none; }
+.atlasMarchMarker { position:absolute; top:0; left:0; width:0; height:0; will-change:transform; }
+.atlasMarchMarker > svg { position:absolute; left:-40px; top:-44px; overflow:visible; }
+.atlasRouteLayer .atlasTrailEffect { animation:none; }

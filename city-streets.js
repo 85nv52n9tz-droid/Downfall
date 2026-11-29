@@ -287,7 +287,7 @@ function createCityPlan(viewport, view) {
   const layout = viewport.querySelector('.worldLabels');
   const events = new AbortController();
   const touchDistance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-  let pinch = 0, zoom = 1;
+  let pinch = 0, zoom = layout.offsetWidth / regionalAtlas.pixels;
   viewport.addEventListener('touchstart', event => {
     view.follow = false;
     if (event.touches.length === 2) pinch = touchDistance(event.touches);
@@ -343,19 +343,30 @@ function createCityPlan(viewport, view) {
       ((top + bottom) / 2 / cityStreets.size + .5) * layout.offsetHeight - viewport.clientHeight / 2);
   }
   const trailLayer=layout.querySelector('.atlasRouteLayer');
+  // Keep translating artwork out of the large road SVG so moving a marker
+  // does not invalidate the route paint on mobile.
+  const markerLayer=document.createElement('div');
+  markerLayer.className='atlasMarchMarkers';
+  markerLayer.setAttribute('aria-hidden','true');
+  trailLayer.after(markerLayer);
+  const clockOffset=Date.now()-performance.now();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const trails=new Map();
   let frame=0, previewPath;
   function animate(time) {
     frame=0;
-    const now=performance.timeOrigin+time;
-    for(const {trail,path,vehicle,sprite} of trails.values()){
+    const now=clockOffset+time;
+    const mapScale=regionalAtlas.pixels*zoom/regionalAtlas.size;
+    const half=regionalAtlas.size/2;
+    for(const entry of trails.values()){
+      const {trail,path,marker}=entry;
       const progress=Math.max(0,Math.min(1,(now-trail.start)/Math.max(1,trail.end-trail.start)));
       const p=trail.idle?1:trail.reverse?trail.fraction*(1-progress):progress;
       const [x,z]=regionalRoads.sample(path,p);
-      vehicle.setAttribute('transform',`translate(${x} ${z})`);
-      const scale=regionalAtlas.size/(regionalAtlas.pixels*zoom);
-      if(sprite.dataset.scale!==String(scale)){sprite.dataset.scale=String(scale);sprite.setAttribute('transform',`scale(${scale})`);}
+      const left=(x+half)*mapScale, top=(z+half)*mapScale;
+      if(left===entry.left&&top===entry.top) continue;
+      marker.style.transform=`translate3d(${left}px,${top}px,0)`;
+      entry.left=left; entry.top=top;
     }
     if(trails.size&&!reduced) frame=requestAnimationFrame(animate);
   }
@@ -366,20 +377,25 @@ function createCityPlan(viewport, view) {
       previewPath=preview;
     }
     const keys=new Set(next.map(trail=>trail.key));
-    for(const [key,entry] of trails) if(!keys.has(key)){entry.node.remove();trails.delete(key);}
+    for(const [key,entry] of trails) if(!keys.has(key)){entry.node.remove();entry.marker.remove();trails.delete(key);}
     for(const trail of next){
       if(trails.has(trail.key)){trails.get(trail.key).trail=trail;continue;}
       const path=regionalRoads.route(trail.from.map(v=>v*regionalAtlas.unitScale),trail.to.map(v=>v*regionalAtlas.unitScale));
       trailLayer.insertAdjacentHTML('beforeend',atlasTrailMarkup(path,trail.skin));
       const node=trailLayer.lastElementChild;
-      node.insertAdjacentHTML('beforeend',atlasMarchVehicle(trail.bots));
+      const marker=document.createElement('div');
+      marker.className='atlasMarchMarker';
+      marker.dataset.skin=trail.skin;
+      marker.innerHTML='<svg viewBox="-40 -44 80 50" width="80" height="50">'+atlasMarchVehicle(trail.bots)+'</svg>';
+      markerLayer.append(marker);
       node.querySelectorAll('.atlasTrailHead,.atlasTrailHalo').forEach(el=>el.style.display='none');
       node.style.setProperty('--march-color',({attack:'#ff626d',scout:'#bd8cff',gather:'#56e5a0',collect:'#56e5a0',gatherReturn:'#56e5a0',reinforce:'#63cfff',building:'#ff626d',reclaim:'#ffb65d'})[trail.activity]||atlasFactionColors[trail.faction]||atlasFactionColors.independent);
-      node.dataset.faction=trail.faction;
-      trails.set(trail.key,{trail,path,node,vehicle:node.querySelector('.atlasConvoy'),sprite:node.querySelector('.atlasMarchSprite')});
+      node.dataset.faction=marker.dataset.faction=trail.faction;
+      marker.style.setProperty('--march-color',node.style.getPropertyValue('--march-color'));
+      trails.set(trail.key,{trail,path,node,marker});
     }
     viewport.dataset.light=(new Date().getHours()>=19||new Date().getHours()<6)?'night':'day';
-    if(!frame){if(reduced)animate(performance.now());else frame=requestAnimationFrame(animate);}
+    if(!frame && trails.size) animate(performance.now());
   }
 
   return {
@@ -396,6 +412,6 @@ function createCityPlan(viewport, view) {
     },
     fit,
     layer(value) { viewport.dataset.layer = value; },
-    dispose() { events.abort(); cancelAnimationFrame(frame); },
+    dispose() { events.abort(); cancelAnimationFrame(frame); markerLayer.remove(); },
   };
 }
