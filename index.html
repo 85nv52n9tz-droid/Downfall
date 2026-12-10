@@ -5078,13 +5078,19 @@ function drawSectorBlock(col,row,origin){
  if(!gate)return;
  const x=origin.x+col*W*view.z,y=origin.y+row*H*view.z,w=W*view.z,h=H*view.z;
  ctx.save();
- ctx.strokeStyle='#a7adb348';ctx.lineWidth=1;ctx.setLineDash([5,5]);ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.setLineDash([]);
+ const city=mapLayer==='city'&&!prestigeMapReady;
+ if(!city){
+  ctx.strokeStyle='#a7adb348';ctx.lineWidth=1;ctx.setLineDash([5,5]);ctx.strokeRect(x+1,y+1,w-2,h-2);ctx.setLineDash([]);
+ }
  const left=Math.max(0,x),right=Math.min(view.width,x+w),top=Math.max(0,y),bottom=Math.min(view.height,y+h);
  if(right-left>94&&bottom-top>65){
   const cx=(left+right)/2,cy=(top+bottom)/2;
   ctx.font='bold 11px ui-monospace, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
   const label=mapLayer==='pvp'?'FRONTIER BOUNDARY':mapLayer==='city'?'HQ '+sectorRequirement(index)+' · LOCKED':save.alliance===null?'ALLIANCE ACCESS':'ALLIANCE '+(territorySites[index].step+1)+' · LOCKED';
   const wide=ctx.measureText(label).width+16;
+  if(city&&view.z>=.28){
+   ctx.fillStyle='#a4b9cf';ctx.fillText(sectorLabel(index,'city'),cx,cy-20);
+  }
   rect(ctx,cx-wide/2,cy-10,wide,20,'#18191ce8');ctx.fillStyle='#d5d8dc';ctx.fillText(label,cx,cy);
  }
  ctx.restore();
@@ -5158,59 +5164,121 @@ function tileAt(col,row){
  tileCache.set(index,tile);
  return tile;
 }
-const meridianArtwork=new Image();
-meridianArtwork.src='assets/port-meridian-districts.webp';
-const meridianFallback=new Image();
-meridianFallback.src='assets/breakwater-city.webp';
-const meridianLights=['#77f5ff','#ffc478','#77ffbb','#f38aff','#9ab7ff','#ff9fba'];
+const meridianLights=['#67aaca','#b89769','#6daa99','#9a7eae','#7899bd','#b58198'];
+const meridianBlocks=new Map();
 function meridianDistrictStyle(index){
  return (index%worldCols+Math.floor(index/worldCols)*5)%meridianLights.length;
 }
-function paintMeridianDistrict(index,x,y,w,h,locked){
- const style=meridianDistrictStyle(index);
- const image=meridianArtwork.naturalWidth?meridianArtwork:meridianFallback;
- const atlas=image===meridianArtwork;
- const width=image.naturalWidth/(atlas?2:1),height=image.naturalHeight/(atlas?3:1);
- if(width&&height){
-  // Crop each district slightly differently so repeated architectural styles have distinct blocks.
-  const dx=atlas?(style%2)*width:0,dy=atlas?Math.floor(style/2)*height:0;
-  const crop=.86,ox=(index*31%97)/97,oy=(index*53%89)/89;
-  ctx.save();
-  if(index%2){ctx.translate(x+w,0);ctx.scale(-1,1);}
-  ctx.drawImage(image,dx+width*(1-crop)*ox,dy+height*(1-crop)*oy,width*crop,height*crop,index%2?0:x,y,w,h);
-  ctx.restore();
- }else rect(ctx,x,y,w,h,'#121f36');
- if(locked)rect(ctx,x,y,w,h,'#080b1d66');
- ctx.strokeStyle=meridianLights[style]+(locked?'38':'7a');ctx.lineWidth=1;
- ctx.strokeRect(x+.5,y+.5,Math.max(0,w-1),Math.max(0,h-1));
+function meridianScenery(index){
+ if(meridianBlocks.has(index))return meridianBlocks.get(index);
+ const {anchor,lanes}=districtLayout(index,'city');
+ const style=meridianDistrictStyle(index),col=index%worldCols,row=Math.floor(index/worldCols);
+ const sites=[realmHome('city'),...(districtEndpoints.get('city-'+index)||[])]
+  .filter(site=>sectorIndex(site.x,site.y)===index)
+  .map(site=>[site.x-col*W,site.y-row*H]);
+ const segments=[...lanes,...sites.map(site=>districtSpur(anchor,site))]
+  .flatMap(line=>line.slice(1).map((point,i)=>[line[i],point]));
+ let state=137+index*7919;
+ const next=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+ const blocks=[];
+ for(let i=0;i<150&&blocks.length<23;i++){
+  const x=45+next()*(W-90),y=45+next()*(H-90);
+  const w=12+next()*(style===1?45:23),h=10+next()*(style===2?17:34);
+  const clearance=Math.hypot(w*.5,h*.5);
+  if(sites.some(([u,v])=>Math.hypot(x-u,y-v)<clearance+66))continue;
+  if(blocks.some(block=>Math.abs(x-block.x)<(w+block.w)*.5+13&&Math.abs(y-block.y)<(h+block.h)*.5+13))continue;
+  if(segments.some(([[ax,ay],[bx,by]])=>{
+   const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+   return Math.hypot(x-ax-t*dx,y-ay-t*dy)<clearance+22;
+  }))continue;
+  blocks.push({x,y,w,h});
+ }
+ meridianBlocks.set(index,blocks);
+ return blocks;
 }
-function drawTerrain(origin){
+function drawMeridianMap(origin,left,top,right,bottom,sites){
+ const scale=view.z,roads=[],access=[],junctions=[];
+ const visibleSites=new Map();
+ for(const site of sites){
+  const index=sectorIndex(site.x,site.y);
+  if(!visibleSites.has(index))visibleSites.set(index,[]);
+  visibleSites.get(index).push(site);
+ }
+ ctx.save();
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+  const index=row*worldCols+col,locked=sectorLock(index);
+  const {anchor,lanes}=districtLayout(index,'city');
+  const x=origin.x+col*W*scale,y=origin.y+row*H*scale;
+  const point=([u,v])=>[x+u*scale,y+v*scale];
+  const style=meridianDistrictStyle(index),color=meridianLights[style];
+  junctions.push({point:point(anchor),color,locked});
+  const glow=ctx.createRadialGradient(x+W*scale*.5,y+H*scale*.5,0,x+W*scale*.5,y+H*scale*.5,H*scale*.65);
+  glow.addColorStop(0,color+(locked?'23':'3c'));glow.addColorStop(1,color+'00');
+  rect(ctx,x,y,W*scale,H*scale,glow);
+  if(scale>=.24){
+   for(const block of meridianScenery(index)){
+    const [u,v]=point([block.x,block.y]),w=block.w*scale,h=block.h*scale;
+    rect(ctx,u-w/2+2,v-h/2+3,w,h,'#060c19');
+    const chamfer=Math.min(w,h)*(style%3===0?.27:.10);
+    const roof=[[u-w/2,v-h/2],[u+w/2-chamfer,v-h/2],[u+w/2,v-h/2+chamfer],[u+w/2,v+h/2],[u-w/2,v+h/2]];
+    path(ctx,roof,color+(locked?'21':'35'),true);
+    path(ctx,[...roof,roof[0]],color+(locked?'30':'57'),false,.75);
+    if(style%3===1&&w>9)path(ctx,[[u-w*.33,v],[u+w*.33,v]],color+'65',false,1);
+    if(style%3===2&&h>9)path(ctx,[[u,v-h*.32],[u,v+h*.32]],color+'65',false,1);
+    if(scale>=.33&&w>8)circle(ctx,u-w*.27,v+h*.20,1,color+'a3');
+   }
+  }
+  for(const lane of lanes)roads.push(lane.map(point));
+  for(const site of visibleSites.get(index)||[]){
+   const end=[site.x-col*W,site.y-row*H];
+   access.push(districtSpur(anchor,end).map(point));
+  }
+ }
+ // Draw streets in passes so adjoining districts share one continuous network.
+ for(const line of access)path(ctx,line,'#070e20',false,Math.max(3,scale*15));
+ for(const line of roads)path(ctx,line,'#577a96',false,Math.max(2.6,scale*21));
+ for(const line of roads)path(ctx,line,'#182a42',false,Math.max(1.5,scale*17));
+ for(const line of access)path(ctx,line,'#4d6988',false,Math.max(1,scale*6));
+ if(scale>=.27){
+  ctx.setLineDash([Math.max(3,scale*13),Math.max(4,scale*17)]);
+  for(const line of roads)path(ctx,line,'#88acc1a6',false,Math.max(.75,scale*2));
+  ctx.setLineDash([]);
+  for(const {point:[x,y],color,locked} of junctions){
+   const radius=Math.max(3,scale*8);
+   circle(ctx,x,y,radius+1,color+(locked?'60':'b0'));
+   circle(ctx,x,y,radius,'#182a42');
+   circle(ctx,x,y,Math.max(1.5,scale*2.5),color+(locked?'80':'ef'));
+  }
+ }
+ ctx.restore();
+}
+function drawTerrain(origin,sites){
  const left=Math.max(0,Math.floor(-origin.x/(W*view.z)));
  const top=Math.max(0,Math.floor(-origin.y/(H*view.z)));
  const right=Math.min(worldCols-1,Math.floor((view.width-origin.x)/(W*view.z)));
  const bottom=Math.min(worldRows-1,Math.floor((view.height-origin.y)/(H*view.z)));
- const schematic=(right-left+1)*(bottom-top+1)>20;
- for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
-  const i=row*worldCols+col,gate=sectorLock(i),x=origin.x+col*W*view.z,y=origin.y+row*H*view.z,w=W*view.z,h=H*view.z;
-  const cityInk=mapLayer==='city'?(prestigeMapReady?prestigePalettes:soloTierPalettes)[sectorRequirement(i,'city')-1-(prestigeMapReady?10:0)]:null;
-  if(mapLayer==='city'&&!prestigeMapReady){
-   paintMeridianDistrict(i,x,y,w,h,gate);
-   continue;
-  }
-  if(schematic){
-   rect(ctx,x+1,y+1,w-2,h-2,cityInk?cityInk[gate?0:1]:gate?'#282a30':mapLayer==='alliance'?'#30234b':'#16382c');
-   ctx.strokeStyle=cityInk?cityInk[2]+(gate?'48':'9c'):gate?'#393c43':mapLayer==='alliance'?'#6c5286':'#356951';ctx.lineWidth=.7;
-   ctx.strokeRect(x+2,y+2,w-4,h-4);
-   const layout=districtLayout(i,mapLayer);
-   for(const lane of layout.lanes)path(ctx,lane.map(([dx,dy])=>[x+dx*view.z,y+dy*view.z]),gate?'#67667483':layout.color[2]+'88',false,.74);
-  }else{
-   const tile=tileAt(col,row);
-   ctx.drawImage(gate&&!cityInk?greyTile(tile,i+realmOffset(mapLayer)*worldCols*worldRows):tile,x,y,w,h);
-  }
-  if(cityInk){
-   if(gate)rect(ctx,x,y,w,h,'#03060b65');
-   ctx.strokeStyle=cityInk[2]+(gate?'65':'be');ctx.lineWidth=1.5;
-   ctx.strokeRect(x+2,y+2,w-4,h-4);
+ if(mapLayer==='city'&&!prestigeMapReady)drawMeridianMap(origin,left,top,right,bottom,sites);
+ else{
+  const schematic=(right-left+1)*(bottom-top+1)>20;
+  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
+   const i=row*worldCols+col,gate=sectorLock(i),x=origin.x+col*W*view.z,y=origin.y+row*H*view.z,w=W*view.z,h=H*view.z;
+   const cityInk=mapLayer==='city'?(prestigeMapReady?prestigePalettes:soloTierPalettes)[sectorRequirement(i,'city')-1-(prestigeMapReady?10:0)]:null;
+   if(schematic){
+    rect(ctx,x+1,y+1,w-2,h-2,cityInk?cityInk[gate?0:1]:gate?'#282a30':mapLayer==='alliance'?'#30234b':'#16382c');
+    ctx.strokeStyle=cityInk?cityInk[2]+(gate?'48':'9c'):gate?'#393c43':mapLayer==='alliance'?'#6c5286':'#356951';ctx.lineWidth=.7;
+    ctx.strokeRect(x+2,y+2,w-4,h-4);
+    const layout=districtLayout(i,mapLayer);
+    for(const lane of layout.lanes)path(ctx,lane.map(([dx,dy])=>[x+dx*view.z,y+dy*view.z]),gate?'#67667483':layout.color[2]+'88',false,.74);
+   }else{
+    const tile=tileAt(col,row);
+    ctx.drawImage(gate&&!cityInk?greyTile(tile,i+realmOffset(mapLayer)*worldCols*worldRows):tile,x,y,w,h);
+   }
+   if(cityInk){
+    if(gate)rect(ctx,x,y,w,h,'#03060b65');
+    ctx.strokeStyle=cityInk[2]+(gate?'65':'be');ctx.lineWidth=1.5;
+    ctx.strokeRect(x+2,y+2,w-4,h-4);
+   }
   }
  }
  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++)drawSectorBlock(col,row,origin);
@@ -5579,8 +5647,8 @@ function mapSiteKind(site){
 }
 const markerColor={base:'#ffd189',gather:'#8be4e2',scout:'#9ff6b5',npc:'#dfb0ff',locked:'#9ea9b3',secured:'#b7fb7f',hostile:'#ffaf75'};
 const hqSize=()=>mapLayer==='city'?Math.min(view.z*103,125):clamp(view.z*126,view.z<.16?20:45,125);
-const structureSize=site=>mapLayer==='city'?Math.min(view.z*(site.cityBoss?104:site.base?103:90),115):site.cityBoss?clamp(view.z*136,33,137):site.boss||site.pvpEnemy?clamp(view.z*106,28,111):site.ally?clamp(view.z*71,23,78):site.facility==='solo'?clamp(view.z*91,view.z<.16?11:26,99):hqSize();
-const compactMarkerSize=()=>mapLayer==='city'?Math.min(view.z*65,39):view.z<.55?clamp(view.z*49,21,28):clamp(view.z*38,29,42);
+const structureSize=site=>mapLayer==='city'?Math.min(view.z*(site.cityBoss?(!prestigeMapReady?127:104):site.base?103:90),115):site.cityBoss?clamp(view.z*136,33,137):site.boss||site.pvpEnemy?clamp(view.z*106,28,111):site.ally?clamp(view.z*71,23,78):site.facility==='solo'?clamp(view.z*91,view.z<.16?11:26,99):hqSize();
+const compactMarkerSize=()=>mapLayer==='city'?Math.min(view.z*(prestigeMapReady?65:73),39):view.z<.55?clamp(view.z*49,21,28):clamp(view.z*38,29,42);
 const largeMapMarker=site=>site.base||site.facility||site.boss||site.ally||site.pvpEnemy;
 function markerTapDistance(site,p){
  const center=screenPoint(site),offset=largeMapMarker(site)?structureSize(site)*.35:0;
@@ -5719,11 +5787,12 @@ function renderMap(now){
   const wallTime=Date.now();followTrackedMarch(wallTime);
   const d=canvas.width/view.width;
   ctx.setTransform(d,0,0,d,0,0);
-  rect(ctx,0,0,view.width,view.height,'#071810');
+  const illustratedCity=mapLayer==='city'&&!prestigeMapReady;
+  rect(ctx,0,0,view.width,view.height,illustratedCity?'#101a2b':'#071810');
   const origin=screenPoint({x:0,y:0});
   if(mapLayer==='alliance'){drawDistrictTerritory(now,wallTime);updateMapStatus();requestAnimationFrame(renderMap);return;}
-  const illustratedCity=mapLayer==='city'&&!prestigeMapReady;
-  drawTerrain(origin);
+  const sites=[realmHome(mapLayer),...visibleNodes()];
+  drawTerrain(origin,sites);
   if(route){
    const from=screenPoint(player);
    const course=[[from.x,from.y],...route.map(point=>{const p=screenPoint(point);return[p.x,p.y];})];
@@ -5737,13 +5806,14 @@ function renderMap(now){
    }
   }
   const labels=[],activeTargets=new Set(save.marches.filter(m=>(m.layer||'city')===mapLayer).map(m=>m.id));
-  for(const site of [realmHome(mapLayer),...visibleNodes()]){
+  for(const site of sites){
    const scanning=save.autoScan?.current===site.id;
    if(!scanning&&view.z<.11&&!site.base&&site.facility!=='alliance'&&site.facility!=='solar'&&!site.rally&&!knownToolCache(site))continue;
    const p=screenPoint(site);
    if(p.x< -75||p.x>view.width+75||p.y< -42||p.y>view.height+(site.base||site.facility||site.boss||site.ally||site.pvpEnemy?110:42))continue;
    const kind=mapSiteKind(site);
    const color=site.facility==='solo'&&save.reclaimedBastions?.[site.id]?'#ff615e':site.facility==='solo'&&save.holdings[site.id]?'#91fb90':site.boss||site.pvpEnemy?(site.boss&&bossDefeated(site)?'#8f9399':bossColor(site)):site.ally?'#8ffbb8':site.base?hqActive().color:site.facility?facilityTypes[kind].color:markerColor[kind];
+   const enemy=illustratedCity&&(kind==='hostile'||kind==='npc'||kind==='boss'&&!bossDefeated(site));
    if(illustratedCity){
     const marker=largeMapMarker(site)?structureSize(site):compactMarkerSize();
     const shade=ctx.createRadialGradient(p.x,p.y-marker*.14,marker*.07,p.x,p.y-marker*.14,marker*.73);
@@ -5751,15 +5821,24 @@ function renderMap(now){
     circle(ctx,p.x,p.y-marker*.14,marker*.73,shade);
    }
    drawSiteMarker(site,p,kind,color,now,site===selected||activeTargets.has(site.id));
+   if(enemy&&view.z>=.25){
+    const size=largeMapMarker(site)?structureSize(site):compactMarkerSize();
+    const x=p.x+size*.40,y=p.y-size*(largeMapMarker(site)?.55:.36);
+    const diamond=[[x,y-7],[x+7,y],[x,y+7],[x-7,y]];
+    path(ctx,diamond,'#421b33',true);
+    path(ctx,[...diamond,diamond[0]],'#ff91a6',false,1.35);
+    path(ctx,[[x,y-3],[x,y+1]],'#fff0f3',false,1.5);
+    circle(ctx,x,y+3,1,'#fff0f3');
+   }
    const cache=knownToolCache(site);
    if(cache)drawToolCacheMarker(p,site,now);
    if(scanning||!cache&&soloNetwork(site))drawReconBadge(p,site,scanning,now);
    if(prismPatrolActive(site)||save.prismCaptures?.[site.id])drawPrismPatrolBadge(p,!prismPatrolActive(site));
-   if(p.x>=0&&p.x<=view.width&&(view.z>.55||site===selected||site.facility&&site.facility!=='solo'||site.base&&(illustratedCity||view.z<.12)||illustratedCity&&activeTargets.has(site.id)))labels.push({site,p,color});
+   if(p.x>=0&&p.x<=view.width&&(view.z>.55||site===selected||site.facility&&site.facility!=='solo'||site.base&&(illustratedCity||view.z<.12)||illustratedCity&&(activeTargets.has(site.id)||enemy&&view.z>=.36)))labels.push({site,p,color:enemy?'#ff91a6':color});
   }
   const occupied=[];
   ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;
-  labels.sort((a,b)=>Number(b.site===selected)-Number(a.site===selected)||Number(!!b.site.base)-Number(!!a.site.base)||Number(!!b.site.facility)-Number(!!a.site.facility));
+  labels.sort((a,b)=>Number(b.site===selected)-Number(a.site===selected)||Number(activeTargets.has(b.site.id))-Number(activeTargets.has(a.site.id))||Number(!!b.site.base)-Number(!!a.site.base)||Number(!!b.site.facility)-Number(!!a.site.facility));
   for(const {site,p,color} of labels){
    const name=site.pvpEnemy?site.name+' · HQ '+rivalGarrison(site,wallTime).rank:site.ally?site.name.replace(' Outpost',''):site.boss?site.name.replace(' Stronghold','')+' · Boss':site.stock&&layerOf(site)==='city'?site.name+' · Lv. '+soloNodeTier(site):site.base?(site.layer==='alliance'?'Outpost':'HQ · L'+level('core')):site.facility==='solo'&&view.width<550&&view.z<1?'Bastion · L'+site.level:site.name+(!site.stock?' · L'+site.level:'');
    const w=ctx.measureText(name).width+7,y=p.y+(largeMapMarker(site)?Math.max(23,structureSize(site)*.24):compactMarkerSize()*.65+9);
