@@ -5086,12 +5086,21 @@ function drawSectorBlock(col,row,origin){
  if(right-left>94&&bottom-top>65){
   const cx=(left+right)/2,cy=(top+bottom)/2;
   ctx.font='bold 11px ui-monospace, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  const label=mapLayer==='pvp'?'FRONTIER BOUNDARY':mapLayer==='city'?'HQ '+sectorRequirement(index)+' · LOCKED':save.alliance===null?'ALLIANCE ACCESS':'ALLIANCE '+(territorySites[index].step+1)+' · LOCKED';
-  const wide=ctx.measureText(label).width+16;
-  if(city&&view.z>=.28){
-   ctx.fillStyle='#a4b9cf';ctx.fillText(sectorLabel(index,'city'),cx,cy-20);
+  if(city){
+   const color='#c6acf7';
+   if(view.z>=.28){
+    ctx.fillStyle='#a4b9cf';ctx.fillText(sectorLabel(index,'city'),cx,cy-18);
+   }
+   ctx.beginPath();ctx.roundRect(cx-12,cy-11,24,22,5);
+   ctx.fillStyle='#10142de8';ctx.fill();ctx.strokeStyle='#a584d9b0';ctx.lineWidth=1;ctx.stroke();
+   ctx.beginPath();ctx.arc(cx,cy-2,3.6,Math.PI,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.stroke();
+   ctx.beginPath();ctx.roundRect(cx-5.5,cy-2,11,8,2);ctx.fillStyle=color;ctx.fill();
+   circle(ctx,cx,cy+1.6,1.2,'#32234d');
+  }else{
+   const label=mapLayer==='pvp'?'FRONTIER BOUNDARY':'HQ '+sectorRequirement(index)+' · LOCKED';
+   const wide=ctx.measureText(label).width+16;
+   rect(ctx,cx-wide/2,cy-10,wide,20,'#18191ce8');ctx.fillStyle='#d5d8dc';ctx.fillText(label,cx,cy);
   }
-  rect(ctx,cx-wide/2,cy-10,wide,20,'#18191ce8');ctx.fillStyle='#d5d8dc';ctx.fillText(label,cx,cy);
  }
  ctx.restore();
 }
@@ -5196,8 +5205,48 @@ function meridianScenery(index){
  meridianBlocks.set(index,blocks);
  return blocks;
 }
-function drawMeridianMap(origin,left,top,right,bottom,sites){
+function meridianBarrierEdges(left,top,right,bottom,isLocked){
+ const edges=[];
+ for(let row=Math.max(0,top-1);row<=bottom;row++)for(let col=Math.max(0,left-1);col<=right;col++){
+  const index=row*worldCols+col,locked=isLocked(index);
+  if(row>=top&&col<worldCols-1&&locked!==isLocked(index+1))
+   edges.push([index+'E',[(col+1)*W,row*H],[(col+1)*W,(row+1)*H]]);
+  if(col>=left&&row<worldRows-1&&locked!==isLocked(index+worldCols))
+   edges.push([index+'S',[col*W,(row+1)*H],[(col+1)*W,(row+1)*H]]);
+ }
+ return edges;
+}
+const meridianBarrierBirth=new Map();
+function drawMeridianBarriers(edges,origin,scale,now){
+ for(const [id,from,to] of edges){
+  if(!meridianBarrierBirth.has(id))meridianBarrierBirth.set(id,now);
+  const progress=reducedEffects.matches?1:clamp((now-meridianBarrierBirth.get(id))/720,0,1);
+  const rise=(1-Math.pow(1-progress,3))*clamp(scale*47,8,28);
+  const a=from.map((v,i)=>v*scale+(i?origin.y:origin.x));
+  const b=to.map((v,i)=>v*scale+(i?origin.y:origin.x));
+  const cap=([x,y])=>[x+rise*.34,y-rise];
+  const roofA=cap(a),roofB=cap(b);
+  path(ctx,[a,b],'#0a0c23',false,4.5);
+  path(ctx,[a,b,roofB,roofA],'#a365ef35',true);
+  path(ctx,[a,b],'#8c54c797',false,1.2);
+  path(ctx,[roofA,roofB],'#b587e82f',false,4);
+  path(ctx,[roofA,roofB],'#d5a7f4da',false,1.25);
+  const span=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const panels=Math.max(1,Math.round(span/25));
+  for(let i=0;i<=panels;i++){
+   const foot=pointOnLink(a,b,i/panels);
+   path(ctx,[foot,cap(foot)],'#dfaaff83',false,.8);
+  }
+ }
+}
+function drawMeridianMap(origin,left,top,right,bottom,sites,now){
  const scale=view.z,roads=[],access=[],junctions=[];
+ const seconds=reducedEffects.matches?0:now/1000;
+ const locks=new Map();
+ const isLocked=index=>{
+  if(!locks.has(index))locks.set(index,Boolean(sectorLock(index,'city')));
+  return locks.get(index);
+ };
  const visibleSites=new Map();
  for(const site of sites){
   const index=sectorIndex(site.x,site.y);
@@ -5207,14 +5256,15 @@ function drawMeridianMap(origin,left,top,right,bottom,sites){
  ctx.save();
  ctx.lineJoin='round';ctx.lineCap='round';
  for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
-  const index=row*worldCols+col,locked=sectorLock(index);
+  const index=row*worldCols+col,locked=isLocked(index);
   const {anchor,lanes}=districtLayout(index,'city');
   const x=origin.x+col*W*scale,y=origin.y+row*H*scale;
   const point=([u,v])=>[x+u*scale,y+v*scale];
   const style=meridianDistrictStyle(index),color=meridianLights[style];
   junctions.push({point:point(anchor),color,locked});
   const glow=ctx.createRadialGradient(x+W*scale*.5,y+H*scale*.5,0,x+W*scale*.5,y+H*scale*.5,H*scale*.65);
-  glow.addColorStop(0,color+(locked?'23':'3c'));glow.addColorStop(1,color+'00');
+  const pulse=Math.round((locked?31:51)+8*Math.sin(seconds*.85+index*.71));
+  glow.addColorStop(0,color+pulse.toString(16).padStart(2,'0'));glow.addColorStop(1,color+'00');
   rect(ctx,x,y,W*scale,H*scale,glow);
   if(scale>=.24){
    for(const block of meridianScenery(index)){
@@ -5226,23 +5276,27 @@ function drawMeridianMap(origin,left,top,right,bottom,sites){
     path(ctx,[...roof,roof[0]],color+(locked?'30':'57'),false,.75);
     if(style%3===1&&w>9)path(ctx,[[u-w*.33,v],[u+w*.33,v]],color+'65',false,1);
     if(style%3===2&&h>9)path(ctx,[[u,v-h*.32],[u,v+h*.32]],color+'65',false,1);
-    if(scale>=.33&&w>8)circle(ctx,u-w*.27,v+h*.20,1,color+'a3');
+    if(scale>=.33&&w>8){
+     const opacity=.47+.26*Math.sin(seconds*1.75+block.x*.043+block.y*.026);
+     ctx.globalAlpha=opacity;circle(ctx,u-w*.27,v+h*.20,1.3,color);ctx.globalAlpha=1;
+    }
    }
   }
-  for(const lane of lanes)roads.push(lane.map(point));
+  for(const lane of lanes)roads.push({line:lane.map(point),locked});
   for(const site of visibleSites.get(index)||[]){
    const end=[site.x-col*W,site.y-row*H];
    access.push(districtSpur(anchor,end).map(point));
   }
  }
- // Draw streets in passes so adjoining districts share one continuous network.
- for(const line of access)path(ctx,line,'#070e20',false,Math.max(3,scale*15));
- for(const line of roads)path(ctx,line,'#577a96',false,Math.max(2.6,scale*21));
- for(const line of roads)path(ctx,line,'#182a42',false,Math.max(1.5,scale*17));
- for(const line of access)path(ctx,line,'#4d6988',false,Math.max(1,scale*6));
- if(scale>=.27){
-  ctx.setLineDash([Math.max(3,scale*13),Math.max(4,scale*17)]);
-  for(const line of roads)path(ctx,line,'#88acc1a6',false,Math.max(.75,scale*2));
+ // The data lines trace the same geometry the simulation uses for marches.
+ for(const line of access)path(ctx,line,'#0a1529',false,Math.max(3,scale*13));
+ for(const {line} of roads)path(ctx,line,'#0b1429',false,Math.max(3.2,scale*18));
+ for(const {line,locked} of roads)path(ctx,line,locked?'#40516f':'#48788b',false,Math.max(1.25,scale*4));
+ for(const line of access)path(ctx,line,'#567c9e96',false,Math.max(.8,scale*2.6));
+ if(scale>=.24){
+  ctx.setLineDash([Math.max(3,scale*12),Math.max(12,scale*39)]);
+  ctx.lineDashOffset=-(seconds*20)%70;
+  for(const {line,locked} of roads)path(ctx,line,locked?'#939cc47d':'#99f6ffde',false,Math.max(1.1,scale*4));
   ctx.setLineDash([]);
   for(const {point:[x,y],color,locked} of junctions){
    const radius=Math.max(3,scale*8);
@@ -5251,14 +5305,15 @@ function drawMeridianMap(origin,left,top,right,bottom,sites){
    circle(ctx,x,y,Math.max(1.5,scale*2.5),color+(locked?'80':'ef'));
   }
  }
+ drawMeridianBarriers(meridianBarrierEdges(left,top,right,bottom,isLocked),origin,scale,now);
  ctx.restore();
 }
-function drawTerrain(origin,sites){
+function drawTerrain(origin,sites,now){
  const left=Math.max(0,Math.floor(-origin.x/(W*view.z)));
  const top=Math.max(0,Math.floor(-origin.y/(H*view.z)));
  const right=Math.min(worldCols-1,Math.floor((view.width-origin.x)/(W*view.z)));
  const bottom=Math.min(worldRows-1,Math.floor((view.height-origin.y)/(H*view.z)));
- if(mapLayer==='city'&&!prestigeMapReady)drawMeridianMap(origin,left,top,right,bottom,sites);
+ if(mapLayer==='city'&&!prestigeMapReady)drawMeridianMap(origin,left,top,right,bottom,sites,now);
  else{
   const schematic=(right-left+1)*(bottom-top+1)>20;
   for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
@@ -5547,7 +5602,8 @@ function setDestination(node){
 }
 function updateMapStatus(){
  const center=mapLayer==='alliance'?territoryDistrictAt(view.x,view.y):sectorIndex(view.x,view.y),district=mapLayer==='alliance'?territorySites[center].name:sectorLabel(center),gate=sectorLock(center);
- const text=gate?gate+' · Tap for intel':selected?(route?'En route to '+selected.name:(near(selected)?'At ':'Target: ')+selected.name):route?'Traveling · Tap to change route':'Drag to pan · Tap a node';
+ const meridian=mapLayer==='city'&&!prestigeMapReady;
+ const text=gate?(meridian?'District locked':gate)+' · Tap for intel':selected?(route?'En route to '+selected.name:(near(selected)?'At ':'Target: ')+selected.name):route?'Traveling · Tap to change route':'Drag to pan · Tap a node';
  $('world').dataset.realm=mapLayer;
  $('cityMap').setAttribute('aria-pressed',mapLayer==='city');$('allianceMap').setAttribute('aria-pressed',mapLayer==='alliance');$('pvpMap').setAttribute('aria-pressed',mapLayer==='pvp');
  $('frontierTools').hidden=mapLayer!=='pvp';
@@ -5555,7 +5611,7 @@ function updateMapStatus(){
  $('territoryMapTools').hidden=mapLayer!=='alliance';
  $('gridFieldShortcut').hidden=mapLayer!=='alliance';
  $('soloTerminalButton').hidden=mapLayer!=='city';
- const realm=mapLayer==='city'?(prestigeMapReady?'Obsidian Circuit':'Port Meridian')+' · HQ '+sectorRequirement(center):mapLayer==='pvp'?'Ember Frontier · PvP':'Violet Grid · Alliance';
+ const realm=mapLayer==='city'?(prestigeMapReady?'Obsidian Circuit · HQ '+sectorRequirement(center):'Port Meridian'):mapLayer==='pvp'?'Ember Frontier · PvP':'Violet Grid · Alliance';
  if(screen==='map')panelTitle(district,realm);
  if(mapLayer==='alliance'){
   const operation=save.territory?.job||save.territory?.field;
@@ -5792,7 +5848,7 @@ function renderMap(now){
   const origin=screenPoint({x:0,y:0});
   if(mapLayer==='alliance'){drawDistrictTerritory(now,wallTime);updateMapStatus();requestAnimationFrame(renderMap);return;}
   const sites=[realmHome(mapLayer),...visibleNodes()];
-  drawTerrain(origin,sites);
+  drawTerrain(origin,sites,now);
   if(route){
    const from=screenPoint(player);
    const course=[[from.x,from.y],...route.map(point=>{const p=screenPoint(point);return[p.x,p.y];})];
