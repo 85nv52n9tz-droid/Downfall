@@ -3584,6 +3584,23 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
  .campus-lot strong{font-size:11px;overflow-wrap:anywhere}
  .campus-lot span,.campus-lot small{font-size:9px;color:#c2d9ea}
  .campus-lot small{color:#95d9d4}
+ .campus-city{position:relative;aspect-ratio:3/2;background:#142235 url("assets/breakwater-city.webp") center/cover no-repeat}
+ #deck .campus-city .campus-marker{position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:2px;border:0;background:transparent;box-shadow:none;white-space:nowrap;min-height:36px}
+ .campus-marker::before{content:'';width:12px;height:12px;border:2px solid var(--map-color);border-radius:50%;background:#10182d;box-shadow:0 0 12px var(--map-color)}
+ .campus-marker strong,.campus-marker small{display:block}
+ .campus-marker strong{font-size:clamp(8px,2.15vw,13px);line-height:1.2}
+ .campus-marker small{font-size:9px;color:#d6e5f5;line-height:1.2}
+ .campus-marker span{background:#080e20ed;padding:3px 5px;border:1px solid var(--map-color);border-radius:4px;color:#f2f8ff;box-shadow:0 2px 8px #000a}
+ #deck .campus-marker:is(:hover,:focus-visible){z-index:1}
+ #deck .campus-marker:is(:hover,:focus-visible) span{background:var(--map-color);color:#091223}
+ #deck .campus-marker:is(:hover,:focus-visible) small{color:inherit}
+ .campus-expansion{padding:8px}
+ .campus-expansion>summary{cursor:pointer;padding:4px;color:#c2d9ea;font-size:12px}
+ .campus-expansion .campus-streets{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));background:none}
+ .campus-expansion .campus-streets::before,.campus-expansion .campus-streets::after{content:none}
+ #deck .campus-expansion .campus-lot{grid-area:auto}
+ @media(max-width:480px){.campus-marker small{display:none}}
+
  .prestige-mode .chassis-art[data-mk] img{filter:drop-shadow(0 6px 5px #0009)}
  @media(min-width:680px){.campus-streets{grid-auto-rows:minmax(108px,1fr);gap:16px}.campus-lot strong{font-size:13px}#deck .campus-lot img{height:61px}#deck .campus-lot[data-facility=core] img{height:70px}}
  #deck .hq-facility-detail .interior-stage{height:clamp(84px,17dvh,125px);min-height:0}
@@ -3594,6 +3611,19 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
  body:has(.hq-control-room,.hq-facility-detail) #gameNavigation button{min-height:35px;width:54px;border-radius:8px}
  body:has(.hq-control-room,.hq-facility-detail) #gameNavigation button::before{display:inline;font-size:17px;margin-right:2px}
  #deck:has(.hq-control-room,.hq-facility-detail) #content{padding-bottom:48px}
+ #deck:has(.hq-control-room) #content{height:100%;width:100%;display:flex;flex-direction:column}
+ #deck .hq-control-room{flex:1 0 auto;min-height:100%}
+ .hq-control-room .hq-campus{flex:1;display:flex;flex-direction:column}
+ .hq-control-room .hq-campus>header{flex:none}
+ .hq-control-room .campus-city{aspect-ratio:auto;flex:1;min-height:260px;background-size:100% 100%}
+ @media(orientation:portrait){
+  .hq-control-room .campus-city{background-image:url("assets/breakwater-city-portrait.webp")}
+  #deck .campus-city .campus-marker{left:var(--portrait-x);top:var(--portrait-y)}
+ }
+ @media(max-width:480px){
+  .hq-control-room .hq-campus>header{padding-block:5px}
+ }
+
  .facility-material{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px;color:#aaf7df;font-size:11px}
 .refinery-panel{max-width:640px;margin:auto;padding:12px;border:1px solid #687396;border-radius:16px;background:radial-gradient(ellipse at 55% 28%,#273a58,#121c32 58%,#111827);color:#ecf9ff}
 .refinery-panel h2,#refineryDialog h2{font:800 24px/1.05 'Rajdhani',system-ui;margin:0;color:#effbff}
@@ -5299,64 +5329,120 @@ function districtLayout(index,layer){
  return result;
 }
 function pointOnLink([x,y],[u,v],fraction){return [x+(u-x)*fraction,y+(v-y)*fraction];}
+// City blocks are scenery. The road graph and playable site coordinates stay authoritative.
+const cityArchitecture=[
+ {density:42,height:62,roof:'#344267',light:'#73f2ff'},
+ {density:28,height:91,roof:'#3d335a',light:'#e59cff'},
+ {density:52,height:40,roof:'#304d63',light:'#88ffd5'},
+ {density:34,height:70,roof:'#48395c',light:'#ff9ce7'},
+ {density:31,height:48,roof:'#49465e',light:'#ffd98f'},
+ {density:48,height:55,roof:'#293d64',light:'#93afff'}
+];
+function cityBuilding(g,x,y,w,d,h,roof,light,variant){
+ const ground=[[x-w,y],[x,y-d],[x+w,y],[x,y+d]];
+ const top=ground.map(([u,v])=>[u,v-h]);
+ path(g,ground.map(([u,v])=>[u+5,v+5]),'#030610ad',true);
+ path(g,[top[0],top[3],ground[3],ground[0]],'#131d38',true);
+ path(g,[top[3],top[2],ground[2],ground[3]],'#233053',true);
+ path(g,top,roof,true);
+ path(g,[...top,top[0]],light+'9a',false,1.25);
+ for(let level=8;level<h-3;level+=8){
+  const base=y+level-h;
+  path(g,[[x-w+4,base+1],[x-3,base+d-1]],light+'68',false,1.4);
+  path(g,[[x+4,base+d-1],[x+w-4,base+1]],'#a4c5ff52',false,1.4);
+ }
+ if(variant===0){
+  path(g,[[x,y-h+1],[x,y-h-12]],light,false,1.2);
+  circle(g,x,y-h-12,2,light);
+ }else if(variant===1){
+  path(g,[[x-w*.55,y-h],[x,y-h-d*.55],[x+w*.55,y-h],[x,y-h+d*.55]],light+'62',true);
+ }
+}
+function drawCityBlocks(g,sector,layout,endpoints){
+ const {style,lanes,anchor}=layout;
+ const {density,height,roof,light}=cityArchitecture[style];
+ const col=sector%worldCols,row=Math.floor(sector/worldCols);
+ const sites=endpoints.filter(node=>sectorIndex(node.x,node.y)===sector)
+  .map(node=>[node.x-col*W,node.y-row*H]);
+ const streets=[...lanes,...sites.map(point=>districtSpur(anchor,point))];
+ const segments=streets.flatMap(line=>line.slice(1).map((b,i)=>[line[i],b]));
+ const buildings=[];
+ for(let i=0;i<density*4&&buildings.length<density;i++){
+  const x=31+random()*(W-62),y=72+random()*(H-99),w=9+random()*14,d=w*.46,h=12+random()*height;
+  if(y-h-d<8||sites.some(([u,v])=>Math.abs(x-u)<w+59&&y>v-32&&y-h<v+36))continue;
+  if(buildings.some(b=>Math.abs(b.x-x)<b.w+w+3&&Math.abs(b.y-y)<b.d+d+8))continue;
+  if(segments.some(([[ax,ay],[bx,by]])=>{
+   const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1),0,1);
+   return Math.hypot(x-ax-t*dx,y-ay-t*dy)<w+13;
+  }))continue;
+  buildings.push({x,y,w,d,h,variant:Math.floor(random()*3)});
+ }
+ buildings.sort((a,b)=>a.y-b.y);
+ for(const {x,y,w,d,h,variant} of buildings)cityBuilding(g,x,y,w,d,h,roof,light,variant);
+}
 function districtTerrain(g,sector,layer){
- const {anchor,lanes,style,color:[dark,light,signal,metal]}=districtLayout(sector,layer);
+ const layout=districtLayout(sector,layer);
+ const {anchor,lanes,style,color:[dark,light,signal,metal]}=layout;
  const [cx,cy]=anchor,bg=g.createRadialGradient(cx,cy,20,cx,cy,W*.8);
  bg.addColorStop(0,light);bg.addColorStop(1,dark);rect(g,0,0,W,H,bg);
  const rim=g.createLinearGradient(0,0,0,H);
  rim.addColorStop(0,'#030710a6');rim.addColorStop(.15,'#03071000');rim.addColorStop(.84,'#03071000');rim.addColorStop(1,'#030710a6');
  rect(g,0,0,W,H,rim);
  drawHardwareSilkscreen(g,sector,signal,metal);
- const panelCount=style%3+2;
- for(let i=0;i<panelCount;i++){
-  const x=random()*W,y=random()*H,w=140+random()*235,h=44+random()*160,clip=13+random()*30;
-  const frame=[[x-w/2+clip,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2-clip],[x+w/2-clip,y+h/2],[x-w/2,y+h/2],[x-w/2,y-h/2+clip]];
-  path(g,frame.map(([u,v])=>[u+8,v+9]),'#01071148',true);
-  path(g,frame,metal+'19',true);
-  path(g,[...frame,frame[0]],signal+'40',false,1.8);
-  for(let j=0;j<5;j++)path(g,[[x-w/2+clip+j*9,y-h/2+7],[x-w/2+clip+5+j*9,y-h/2+7]],signal+'64',false,2);
- }
- const accents=layer==='alliance'?['#94daff','#c48aff']:['#baffcf','#ffcb6c'];
- for(let n=0;n<85;n++){
-  const x=random()*W,y=random()*H,l=5+random()*20;
-  path(g,[[x,y],[x+l,y],[x+l+5,y+5]],metal+'19');
- }
- const count=[5,2,10,4,8,3][style];
- for(let n=0;n<count;n++){
-  const x=60+random()*(W-120),y=60+random()*(H-120);
-  const size=(style===1?85:style===2?25:51)+random()*31;
-  if(Math.hypot(x-cx,y-cy)<100)continue;
-  const accent=accents[n%2];
-  g.save();g.translate(x,y);g.rotate((random()-.5)*1.2);
-  if(style===0||style===4){
-   const sides=style===0?6:4;
-   const vertices=Array.from({length:sides},(_,i)=>[Math.cos(i*2*Math.PI/sides)*size,Math.sin(i*2*Math.PI/sides)*size*.62]);
-   path(g,vertices.map(([u,v])=>[u+8,v+15]),'#02080e',true);
-   path(g,vertices,dark,true);
-   path(g,[...vertices,vertices[0]],metal+'a0',false,2);
-   for(let j=0;j<sides;j++){
-    const [u,v]=vertices[j];
-    path(g,[[u*.8,v*.8],[u*.5,v*.5],[0,0]],signal+'55',false,2);
-   }
-   circle(g,0,0,size*.19,accent+'48');
-  }else if(style===1||style===3){
-   g.lineWidth=2;
-   for(let r=1;r<=4;r++){
-    g.strokeStyle=(r%2?signal:metal)+'6f';
-    g.beginPath();g.ellipse(0,0,r*size/4,r*size*.64/4,0,r*.65,r*.65+4.9);g.stroke();
-   }
-   circle(g,0,4,size*.22,'#020914');circle(g,0,0,size*.19,accent+'a0');
-  }else{
-   const z=style===5?19:9;
-   for(let j=0;j<(style===5?6:3);j++){
-    const u=-size/2+j*13,v=(j%2)*11;
-    rect(g,u+4,v+5,10,z+9,'#020813');
-    rect(g,u,v,10,z,metal+'9c');
-    rect(g,u+1,v+2,8,z-2,dark);
-    rect(g,u+2,v+2,6,2,accent);
-   }
+ const endpoints=layer==='alliance'?[]:[realmHome(layer),...(districtEndpoints.get(layer+'-'+sector)||[])];
+ if(layer==='city'&&!prestigeMapReady)drawCityBlocks(g,sector,layout,endpoints);
+ else{
+  const panelCount=style%3+2;
+  for(let i=0;i<panelCount;i++){
+   const x=random()*W,y=random()*H,w=140+random()*235,h=44+random()*160,clip=13+random()*30;
+   const frame=[[x-w/2+clip,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2-clip],[x+w/2-clip,y+h/2],[x-w/2,y+h/2],[x-w/2,y-h/2+clip]];
+   path(g,frame.map(([u,v])=>[u+8,v+9]),'#01071148',true);
+   path(g,frame,metal+'19',true);
+   path(g,[...frame,frame[0]],signal+'40',false,1.8);
+   for(let j=0;j<5;j++)path(g,[[x-w/2+clip+j*9,y-h/2+7],[x-w/2+clip+5+j*9,y-h/2+7]],signal+'64',false,2);
   }
-  g.restore();
+  const accents=layer==='alliance'?['#94daff','#c48aff']:['#baffcf','#ffcb6c'];
+  for(let n=0;n<85;n++){
+   const x=random()*W,y=random()*H,l=5+random()*20;
+   path(g,[[x,y],[x+l,y],[x+l+5,y+5]],metal+'19');
+  }
+  const count=[5,2,10,4,8,3][style];
+  for(let n=0;n<count;n++){
+   const x=60+random()*(W-120),y=60+random()*(H-120);
+   const size=(style===1?85:style===2?25:51)+random()*31;
+   if(Math.hypot(x-cx,y-cy)<100)continue;
+   const accent=accents[n%2];
+   g.save();g.translate(x,y);g.rotate((random()-.5)*1.2);
+   if(style===0||style===4){
+    const sides=style===0?6:4;
+    const vertices=Array.from({length:sides},(_,i)=>[Math.cos(i*2*Math.PI/sides)*size,Math.sin(i*2*Math.PI/sides)*size*.62]);
+    path(g,vertices.map(([u,v])=>[u+8,v+15]),'#02080e',true);
+    path(g,vertices,dark,true);
+    path(g,[...vertices,vertices[0]],metal+'a0',false,2);
+    for(let j=0;j<sides;j++){
+     const [u,v]=vertices[j];
+     path(g,[[u*.8,v*.8],[u*.5,v*.5],[0,0]],signal+'55',false,2);
+    }
+    circle(g,0,0,size*.19,accent+'48');
+   }else if(style===1||style===3){
+    g.lineWidth=2;
+    for(let r=1;r<=4;r++){
+     g.strokeStyle=(r%2?signal:metal)+'6f';
+     g.beginPath();g.ellipse(0,0,r*size/4,r*size*.64/4,0,r*.65,r*.65+4.9);g.stroke();
+    }
+    circle(g,0,4,size*.22,'#020914');circle(g,0,0,size*.19,accent+'a0');
+   }else{
+    const z=style===5?19:9;
+    for(let j=0;j<(style===5?6:3);j++){
+     const u=-size/2+j*13,v=(j%2)*11;
+     rect(g,u+4,v+5,10,z+9,'#020813');
+     rect(g,u,v,10,z,metal+'9c');
+     rect(g,u+1,v+2,8,z-2,dark);
+     rect(g,u+2,v+2,6,2,accent);
+    }
+   }
+   g.restore();
+  }
  }
  for(const line of lanes){
   path(g,line,'#030b15e0',false,13);
@@ -5373,7 +5459,6 @@ function districtTerrain(g,sector,layer){
   }
  }
  const localCol=sector%worldCols,localRow=Math.floor(sector/worldCols);
- const endpoints=layer==='alliance'?[]:[realmHome(layer),...(districtEndpoints.get(layer+'-'+sector)||[])];
  for(const node of endpoints){
   if(sectorIndex(node.x,node.y)!==sector||gatherSiteDepleted(node)||!soloGatherVisible(node))continue;
   const end=[node.x-localCol*W,node.y-localRow*H],spur=districtSpur([cx,cy],end);
@@ -5708,6 +5793,7 @@ function renderMap(now){
    const style=m.reinforce?escortRoute:activeRouteStyle(m.haul?'gather':'attack');
    const tint=trail.id==='classic'?style.color:wallTime>=m.depart?trail.returning:trail.color;
    drawFlowingRoute(m,wallTime,style,wallTime>=m.depart,trail);
+   if(mapLayer==='city'&&!prestigeMapReady)drawCityMarch(m,wallTime,tint);
    if(p.x>=-45&&p.y>=-45&&p.x<=view.width+45&&p.y<=view.height+45){
    drawMarchEffect(p,tint,trail,now,m,wallTime);
    if(m.haul&&wallTime>=m.arrive&&wallTime<m.depart)drawMiningStream(p,m,now,wallTime);
@@ -6265,23 +6351,31 @@ $('hqStatusContent').onclick=e=>{
  else if(d.openGearGoal!==undefined){$('hqStatusDialog').close();manageExtra(d);}
 };
 const campusBuildings=[
- ['salvage','Parts',1,1],['server','Data',2,1],['cells','Cells',3,1],
- ['lab','Research',1,2],['core','Headquarters',2,2],['bunks','Crew capacity',3,2],
- ['synapse','Virus production',1,3],['yard','Virus training',2,3],['loom','Resource output',3,3],
- ['aegis','Combat upgrades',1,4],['dynamo','Power capacity',3,4]
+ ['salvage','Parts',23,37,'#b8f178',23,41],['server','Data',47,23,'#f89bff',48,34],['cells','Cells',74,35,'#77f5ff',76,39],
+ ['lab','Research',20,64,'#c397ff',20,52],['core','Headquarters',49,51,'#ffe58c',50,46],['bunks','Crew capacity',80,60,'#82ffc9',79,52],
+ ['yard','Virus training',48,77,'#ffb378',50,61]
 ];
+const campusExpansion=[
+ ['synapse','Virus production'],['loom','Resource output'],['aegis','Combat upgrades'],['dynamo','Power capacity']
+];
+function campusFacility(id,role,x,y,color,portraitX,portraitY){
+ const f=facilities.find(building=>building.id===id);
+ if(!f)return '';
+ const job=constructionProject(id),rank=level(id),locked=level('core')<(f.hq||1);
+ const status=job?'<time data-clock="'+job.end+'">'+queueClock(job)+'</time>':
+  rank?'Lv. '+rank:locked?'Unlocks at HQ '+f.hq:'Ready to build';
+ const attributes=' data-facility="'+id+'" data-prestige-lot="'+Boolean(f.hq)+'" data-locked="'+locked+'" aria-label="'+f.name+' details"';
+ if(color){
+  return '<button class="campus-marker"'+attributes+' style="--map-x:'+x+'%;--map-y:'+y+'%;--portrait-x:'+portraitX+'%;--portrait-y:'+portraitY+'%;--map-color:'+color+'"><span><strong>'+f.name+'</strong><small>'+status+'</small></span></button>';
+ }
+ return '<button class="campus-lot"'+attributes+'>'+hardwareArt(id)+'<strong>'+f.name+'</strong><span>'+role+'</span><small>'+status+'</small></button>';
+}
 function facilityButtons(){
  const heading=save.prestige?'Obsidian campus':'Breakwater campus';
- const legend=save.prestige?'<small class="campus-prestige-key">Prestige facilities</small>':'';
- return '<section class="hq-campus" aria-label="'+heading+'"><header><h2>'+heading+'</h2>'+legend+'</header><div class="campus-streets">'+
- campusBuildings.map(([id,role,column,row])=>{
-  const f=facilities.find(building=>building.id===id);
-  if(!f)return '';
-  const job=constructionProject(id),rank=level(id),locked=level('core')<(f.hq||1);
-  const status=job?'<time data-clock="'+job.end+'">'+queueClock(job)+'</time>':
-   rank?'Lv. '+rank:locked?'Unlocks at HQ '+f.hq:'Ready to build';
-  return '<button class="campus-lot" data-facility="'+id+'" data-prestige-lot="'+Boolean(f.hq)+'" data-locked="'+locked+'" aria-label="'+f.name+' details" style="--lot-col:'+column+';--lot-row:'+row+'">'+hardwareArt(id)+'<strong>'+f.name+'</strong><span>'+role+'</span><small>'+status+'</small></button>';
- }).join('')+'</div></section>';
+ const expansion=save.prestige?'<details class="campus-expansion"><summary>Prestige facilities</summary><div class="campus-streets">'+
+  campusExpansion.map(building=>campusFacility(...building)).join('')+'</div></details>':'';
+ return '<section class="hq-campus" aria-label="'+heading+'"><header><h2>'+heading+'</h2></header><div class="campus-city">'+
+  campusBuildings.map(building=>campusFacility(...building)).join('')+'</div>'+expansion+'</section>';
 }
 function renderFacilityInterior(f){
  const action=f.id==='core'?'<button data-open-cosmetics="hq">HQ skins</button>':f.id==='yard'?'<button data-menu="yard">Payload compilation</button>':f.id==='lab'?'<button data-menu="research">Research</button>':'';
@@ -7337,6 +7431,30 @@ function drawFlowingRoute(march,now,style,reverse=false,skin=null){
    drawOperationGlyph(x,y,angle,accent?5.5:5,glyph);ctx.restore();
   }
  }
+}
+function drawCityMarch(march,now,tint){
+ const arrival=now>=march.arrive&&now<march.depart;
+ const reduced=reducedEffects.matches;
+ if(arrival){
+  const progress=(now-march.arrive)/1800;
+  if(progress>=1)return;
+  const p=screenPoint(march.stops.at(-1)),radius=reduced?12:8+progress*27;
+  ctx.save();ctx.globalAlpha=reduced?.65:1-progress;
+  ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();
+  ctx.ellipse(p.x,p.y,radius,radius*.45,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  return;
+ }
+ if(reduced)return;
+ const returning=now>=march.depart;
+ const p=screenPoint(marchPosition(march,now));
+ const tail=screenPoint(marchPosition(march,Math.max(returning?march.depart:march.start,now-360)));
+ const ahead=screenPoint(marchPosition(march,Math.min(returning?march.end:march.arrive,now+170)));
+ const angle=Math.atan2(ahead.y-tail.y,ahead.x-tail.x);
+ ctx.save();ctx.shadowColor=tint;ctx.shadowBlur=11;
+ path(ctx,[[tail.x,tail.y],[p.x,p.y]],tint+'a8',false,3);
+ ctx.translate(p.x,p.y);ctx.rotate(angle);
+ path(ctx,[[13,0],[-7,-7],[-3,0],[-7,7]],tint,true);
+ ctx.restore();
 }
 function cosmeticOwned(item){return !item.price||save.cosmetics.includes(item.id);}
 function openCosmetics(type){
