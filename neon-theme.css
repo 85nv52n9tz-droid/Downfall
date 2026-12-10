@@ -1,0 +1,79 @@
+:root {
+  --bg: #090d20;
+  --panel: #121b37;
+  --line: #344568;
+  --ink: #edf4ff;
+  --muted: #afc3e0;
+  --aqua: #80efff;
+  --amber: #ffd18c;
+  --neon-violet: #d99aff;
+  --neon-surface: linear-gradient(145deg,#192545,#0c1126 76%);
+}
+body { font-family: "Barlow",system-ui,sans-serif; }
+body :is(button,input,select,textarea) { font-family: inherit; }
+body :is(h1,h2,h3,.area-title) { font-family: "Space Grotesk",system-ui,sans-serif; letter-spacing: -.025em; }
+body :is(.eyebrow,.area-caption,.tag) { color: var(--aqua); }
+body :is(.hud-unit b,time) { font-variant-numeric: tabular-nums; }
+body :focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+
+#world[data-realm=city]::after { background: none; }
+#topHud.section-heading {
+  border-bottom-color: #76deff99;
+  box-shadow: 0 2px 14px #529dff43;
+  background: linear-gradient(105deg,#17294d,#121634 65%,#301d43);
+}
+#topHud.section-heading::before {
+  background: linear-gradient(95deg,#4de4ff36,transparent 52%,#ce66ff32);
+}
+#topHud .area-title { font-family: "Space Grotesk",system-ui,sans-serif; letter-spacing: -.025em; color: var(--ink); text-shadow: 0 0 13px #81d8ff80; }
+#topHud .area-caption { font-family: "Barlow",system-ui,sans-serif; color: #baddf5; }
+#topHud .hud > :is(div,button) {
+  border-color: #657fc58f;
+  background: var(--neon-surface);
+}
+#topHud .hud > :is(div,button) b { color: #cbf8ff; }
+#topHud .hud #premiumHud { border-color: var(--neon-violet); }
+#topHud .hud #packExchangeShortcut { border-color: var(--amber); }
+
+#homeLauncher #nav, #navSubmenu, #gameNavigation button {
+  background-color: #0a1025f5;
+  border-color: #6db6e694;
+}
+#homeLauncher #nav button, #navSubmenu button {
+  background: linear-gradient(155deg,color-mix(in srgb,var(--nav-ink,var(--accent,var(--aqua))) 20%,#161d38),#0c1126 78%);
+  border-color: color-mix(in srgb,var(--nav-ink,var(--accent,var(--aqua))) 55%,#262c49);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 #b3bbff24;
+}
+#homeLauncher #nav button[aria-current], #navSubmenu button[aria-current] {
+  background: linear-gradient(155deg,#244b68,#172446 75%);
+  border-color: var(--aqua);
+  color: #d8fcff;
+  box-shadow: inset 0 0 10px #6defff35,0 0 9px #6defff50;
+}
+#gameNavigation button, #world .map-overlay :is(button,.map-box,.map-status) {
+  color: var(--ink);
+  background: #101930f2;
+  border-color: #76dfff8c;
+  box-shadow: inset 0 0 8px #79aeff20;
+}
+#world .map-overlay button[aria-pressed=true] { color: var(--aqua); border-color: var(--aqua); }
+#deck { background-color: var(--bg); }
+#deck :is(.card,.hq-campus,.hq-quick-status button,.queue,.metric,.crew), body dialog {
+  background-color: var(--panel);
+  border-color: #638bc28a;
+  color: var(--ink);
+}
+#deck :is(.card,.hq-quick-status button), body dialog { background-image: var(--neon-surface); }
+#deck .hq-campus > header { background: linear-gradient(110deg,#173453,#232047); }
+#deck .hq-campus h2, body dialog h2 { color: #ebf9ff; text-shadow: 0 0 12px #6dbeff66; }
+#deck :is(.hero,.base-hero,.field-banner,.future-banner,.field-region-banner,.event-cover,.alliance-panel-banner,.dispatch-banner,.prestige-banner,.hero-dossier-banner) {
+  background-color: #171b37;
+  border-color: #9da0ebaa;
+  box-shadow: inset 0 1px 0 #a6ceff2b,0 0 14px #8679ff30;
+}
+#navSubmenu .nav-menu-head, #deck :is(.hero,.base-hero,.dispatch-banner,.prestige-banner) {
+  background-image: linear-gradient(110deg,#173453,#171c39 60%,#35204c);
+}
+#deck button.primary, body dialog button.primary { background: #173b59; border-color: #77e9ff; color: #e6fbff; }
+#toast { background-color: #131932f5; border-color: var(--neon-violet); color: var(--ink); }
