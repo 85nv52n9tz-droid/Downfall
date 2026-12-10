@@ -3499,7 +3499,7 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
 }
 #deck .vip-skin-showcase .march-preview-representative img{width:87%;height:80%}
 #deck .vip-skin-showcase .shield-schematic{display:none}
-#deck .vip-skin-showcase .vip-route-sample{position:absolute;inset:auto 4% 4%;width:92%;min-height:18px;background:none;border:0;pointer-events:none}
+#deck .vip-skin-showcase .vip-route-sample{position:absolute;inset:8% 4%;width:92%;min-height:46px;pointer-events:none}
 #deck .vip-skin-showcase .vip-route-sample span{font-size:14px}
 #deck .vip-skin-showcase .preview-skin-stage.scene-playing img{visibility:hidden}
 #deck #content .vip-shop-list .cosmetic-card .vip-product-kicker{color:var(--skin-color)}
@@ -5713,13 +5713,14 @@ function meridianLandmark(site){
  if(site.stock)return 'gather';
  return site.scout||site.ally||site.facility?'':'attack';
 }
-const meridianLandmarkAtlas=new Image(),meridianBossAtlas=new Image();
+const meridianLandmarkAtlas=new Image(),meridianBossAtlas=new Image(),meridianHydraArt=new Image();
 meridianLandmarkAtlas.src='assets/meridian-landmarks.webp';
 meridianBossAtlas.src='assets/meridian-bosses.webp';
+meridianHydraArt.src='assets/meridian-hydra.webp';
 function meridianLandmarkArt(site,type){
  if(type==='boss'){
   const rank=Math.max(1,Math.min(10,site.level));
-  return rank===1?[meridianLandmarkAtlas,6]:[meridianBossAtlas,rank-2];
+  return rank===1?[meridianHydraArt,-1]:[meridianBossAtlas,rank-2];
  }
  if(type==='gather')return [meridianLandmarkAtlas,0];
  if(type==='income')return [meridianLandmarkAtlas,1+(site.kind===1?1:0)];
@@ -5816,17 +5817,22 @@ function drawPrismPatrolBadge(p,secured){
 function drawMeridianLandmark(site,p,type,kind,active){
  const [image,index]=meridianLandmarkArt(site,type);
  if(!image.naturalWidth)return false;
- const w=image.naturalWidth/3,h=image.naturalHeight/3,size=structureSize(site);
+ const columns=index<0?1:3,cell=Math.max(0,index);
+ const w=image.naturalWidth/columns,h=image.naturalHeight/columns,size=structureSize(site);
  const color=type==='gather'?'#83eeb5':type==='income'?'#ffda8b':type==='boss'?bossColor(site):'#ff9a8e';
  const dimmed=kind==='secured'||kind==='locked'||type==='boss'&&bossDefeated(site);
  ctx.save();
  const ground=p.y-1;
- ctx.beginPath();ctx.ellipse(p.x,ground,size*.34,size*.11,0,0,Math.PI*2);
- ctx.fillStyle='#071225';ctx.fill();
- ctx.strokeStyle=color+(active?'ee':'85');ctx.lineWidth=active?1.8:1;ctx.stroke();
+ if(type==='boss'){
+  path(ctx,[[p.x-size*.32,ground],[p.x,ground-size*.09],[p.x+size*.32,ground],[p.x,ground+size*.09]],'#071225',true);
+ }else{
+  ctx.beginPath();ctx.ellipse(p.x,ground,size*.34,size*.11,0,0,Math.PI*2);
+  ctx.fillStyle='#071225';ctx.fill();
+  ctx.strokeStyle=color+(active?'ee':'85');ctx.lineWidth=active?1.8:1;ctx.stroke();
+ }
  ctx.globalCompositeOperation='screen';
  ctx.globalAlpha=dimmed?.47:1;
- ctx.drawImage(image,index%3*w,Math.floor(index/3)*h,w,h,p.x-size*.5,p.y-size*.9,size,size);
+ ctx.drawImage(image,cell%columns*w,Math.floor(cell/columns)*h,w,h,p.x-size*.5,p.y-size*.9,size,size);
  ctx.restore();
  if(type==='income'){
   const reclaimed=save.reclaimedBastions?.[site.id];
@@ -5917,13 +5923,12 @@ function renderMap(now){
   if(route){
    const from=screenPoint(player);
    const course=[[from.x,from.y],...route.map(point=>{const p=screenPoint(point);return[p.x,p.y];})];
-   ctx.setLineDash([5,5]);path(ctx,course,'#ffd86dcc',false,1.8);ctx.setLineDash([]);
+   drawCyberverseTrail(ctx,course,'#ffd86d',reducedEffects.matches?0:-now/24,'travel');
    for(let i=1;i<course.length;i++){
     const [a,b]=[course[i-1],course[i]];
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<25)continue;
     const [x,y]=pointOnLink(a,b,.67);
-    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
-    path(ctx,[[-5,-4],[1,0],[-5,4]],'#ffe38c',false,2);ctx.restore();
+    drawCyberverseLink(ctx,x,y,Math.atan2(b[1]-a[1],b[0]-a[0]),5,{color:'#ffe38c',shape:'chevron'});
    }
   }
   const labels=[],activeTargets=new Set(save.marches.filter(m=>(m.layer||'city')===mapLayer).map(m=>m.id));
@@ -7321,10 +7326,10 @@ hqSkins.push(
  {id:'exchange-ember',artId:'ember',name:'Ember Refinery',exchange:true,globe:true,min:0,price:170,cores:7,art:3,color:'#ff885f',desc:'A furnace-red foundry crowned by a radiant shard.'}
 );
 const extraTrails=[
- {id:'jade-wing',name:'FPGA Skimmer',min:2,price:20,art:4,fx:1,color:'#a5ff79',returning:'#c8ffc4',desc:'A scanning pulse follows the march.'},
- {id:'stormbyte',name:'Clock Surge',min:4,price:36,art:5,fx:2,color:'#6bc7ff',returning:'#9aebff',desc:'Blue sparks arc along the route.'},
- {id:'rift-wake',name:'Cipher Relay',min:7,price:65,art:6,fx:3,color:'#e49cff',returning:'#f2c3ff',desc:'Orbiting shards and a violet afterimage.'},
- {id:'solar-comet',name:'Thermal Cache',min:10,price:95,art:7,fx:4,color:'#ffc76a',returning:'#fff0a7',desc:'A bright comet tail and traveling solar bursts.'}
+ {craft:true,id:'jade-wing',name:'FPGA Skimmer',min:2,price:20,art:4,fx:1,color:'#a5ff79',returning:'#c8ffc4',desc:'A scanning pulse follows the march.'},
+ {craft:true,id:'stormbyte',name:'Clock Surge',min:4,price:36,art:5,fx:2,color:'#6bc7ff',returning:'#9aebff',desc:'Blue sparks arc along the route.'},
+ {craft:true,id:'rift-wake',name:'Cipher Relay',min:7,price:65,art:6,fx:3,color:'#e49cff',returning:'#f2c3ff',desc:'Orbiting shards and a violet afterimage.'},
+ {craft:true,id:'solar-comet',name:'Thermal Cache',min:10,price:95,art:7,fx:4,color:'#ffc76a',returning:'#fff0a7',desc:'A bright comet tail and traveling solar bursts.'}
 ];
 let cosmeticPage='supplies';
 const reducedEffects=matchMedia('(prefers-reduced-motion: reduce)');
@@ -7605,24 +7610,33 @@ const skinTrails={
  'jade-wing':['chevron',30],stormbyte:['bolt',31],'rift-wake':['prism',36],'solar-comet':['prism',43],'exchange-boreal':['hex',33],'exchange-phantom':['prism',35],'exchange-comet':['bolt',30],'exchange-spectral':['hex',36]
 };
 const escortRoute={color:'#a6ffad',shape:'hex',mode:'escort'};
+function drawCyberverseTrail(g,points,color,offset,mode){
+ const dash=mode==='gather'?6:10,gap=mode==='gather'?8:7;
+ g.save();g.lineCap='round';g.lineJoin='round';
+ path(g,points,'#080b1cdd',false,7);
+ path(g,points,color+'45',false,4.6);
+ path(g,points,'#36435e',false,2.4);
+ g.setLineDash([dash,gap]);g.lineDashOffset=offset%(dash+gap);
+ path(g,points,color+'e8',false,1.9);
+ g.restore();
+}
+function drawCyberverseLink(g,x,y,angle,size,style){
+ const color=style.color;
+ g.save();g.translate(x,y);g.rotate(angle);
+ const hull=[[-size,-size*.38],[-size*.48,-size*.68],[size*.66,-size*.55],[size,0],[size*.66,size*.55],[-size*.48,size*.68],[-size,size*.38]];
+ path(g,hull,'#202740',true);
+ path(g,[...hull,hull[0]],color+'ad',false,1);
+ path(g,[[-size*.7,size*.38],[size*.42,size*.31]],color,false,1.1);
+ drawOperationGlyph(0,0,0,size*.48,style,g);
+ g.restore();
+}
 function drawFlowingRoute(march,now,style,reverse=false,skin=null){
  const moving=!reducedEffects.matches,direction=reverse?-1:1;
  const skinTrail=skinTrails[skin?.id],spacing=skinTrail?.[1]||34;
  const points=march.stops.map(screenPoint);
- if(skin?.id==='classic'&&march.bots){const i=leadBot(march);style={...style,color:bots[i].color,shape:['packet','hex','diamond','bolt','prism'][i]};}
- const trace=style.color;
- const glow=skinTrail?skin.color:trace;
+ const glow=skinTrail?(reverse?skin.returning:skin.color):style.color;
  const line=points.map(({x,y})=>[x,y]);
- ctx.save();
- if(mapLayer==='city'&&!prestigeMapReady){
-  ctx.lineJoin='round';ctx.lineCap='round';
-  path(ctx,line,'#080d22dc',false,7);
- }
- path(ctx,line,glow+'4c',false,5);
- ctx.setLineDash(style.mode==='gather'?[4,5]:[10,5]);
- ctx.lineDashOffset=moving?-direction*(now%1500)/20:0;
- path(ctx,line,trace+'d9',false,2.25);
- ctx.restore();
+ drawCyberverseTrail(ctx,line,style.color,moving?-direction*now/20:0,style.mode);
  const stagger=style.mode==='gather'?spacing*.5:style.mode==='escort'?spacing*.25:0;
  const flow=moving?((direction*now*.032+stagger)%spacing+spacing)%spacing:spacing/2;
  let traveled=0;
@@ -7638,7 +7652,7 @@ function drawFlowingRoute(march,now,style,reverse=false,skin=null){
    const glyph=accent?{shape:skinTrail[0],color:glow}:style;
    const angle=Math.atan2(dy,dx)+(reverse?Math.PI:0);
    ctx.save();ctx.shadowBlur=6;ctx.shadowColor=glyph.color;
-   drawOperationGlyph(x,y,angle,accent?5.5:5,glyph);ctx.restore();
+   drawCyberverseLink(ctx,x,y,angle,accent?6.1:5.6,glyph);ctx.restore();
   }
  }
 }
@@ -7650,8 +7664,10 @@ function drawCityMarch(march,now,tint){
   if(progress>=1)return;
   const p=screenPoint(march.stops.at(-1)),radius=reduced?12:8+progress*27;
   ctx.save();ctx.globalAlpha=reduced?.65:1-progress;
-  ctx.strokeStyle=tint;ctx.lineWidth=2;ctx.beginPath();
-  ctx.ellipse(p.x,p.y,radius,radius*.45,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  for(const direction of [-1,1]){
+   drawCyberverseLink(ctx,p.x+direction*radius,p.y,direction===1?0:Math.PI,5,{color:tint,shape:'chevron'});
+  }
+  ctx.restore();
   return;
  }
  if(reduced)return;
@@ -7662,8 +7678,7 @@ function drawCityMarch(march,now,tint){
  const angle=Math.atan2(ahead.y-tail.y,ahead.x-tail.x);
  ctx.save();ctx.shadowColor=tint;ctx.shadowBlur=11;
  path(ctx,[[tail.x,tail.y],[p.x,p.y]],tint+'a8',false,3);
- ctx.translate(p.x,p.y);ctx.rotate(angle);
- path(ctx,[[13,0],[-7,-7],[-3,0],[-7,7]],tint,true);
+ drawCyberverseLink(ctx,p.x,p.y,angle,7,{color:tint,shape:'chevron'});
  ctx.restore();
 }
 function cosmeticOwned(item){return !item.price||save.cosmetics.includes(item.id);}
@@ -7676,6 +7691,7 @@ function hqActive(){
 function cosmeticPath(item){
  if(item.id==='cyberverse')return 'assets/vip-skins/cyberverse.jpg';
  if(item.globe)return 'assets/hq-globes/'+item.id+'.webp';
+ if(item.craft)return 'assets/meridian-marches/'+item.id+'.webp';
  if(item.exchange)return 'assets/exchange/'+item.artId+'.webp';
  return 'assets/vip-skins/'+item.id+'.webp';
 }
@@ -7686,12 +7702,12 @@ function marchSkinPreview(item){
  const glyphs={packet:'□',bolt:'ϟ',diamond:'◇',hex:'⬡',chevron:'»',prism:'✦'};
  const glyph=glyphs[skinTrails[item.id]?.[0]||'chevron'];
  const ship=cosmeticArt(item);
- return '<div class="march-cosmetic-preview" data-preview-stage aria-hidden="true"><div class="march-preview-representative">'+ship+(item.id!=='classic'?'<div class="route-preview" data-route-shape="'+(item.shape||skinTrails[item.id]?.[0]||'packet')+'" style="--effect:'+item.color+'"><span>'+glyph+'</span></div>':'')+'</div><canvas class="action-canvas"></canvas></div>';
+ return '<div class="march-cosmetic-preview" data-preview-stage aria-hidden="true"><div class="march-preview-representative">'+ship+'<div class="route-preview" data-route-shape="'+(item.shape||skinTrails[item.id]?.[0]||'packet')+'" style="--effect:'+item.color+'"><span>'+glyph+'</span></div>'+'</div><canvas class="action-canvas"></canvas></div>';
 }
 function cosmeticCard(item,kind){
  const owned=cosmeticOwned(item),qualified=vipTier()>=item.min;
  const active=(kind==='hq'?hqActive():kind==='shields'?shieldSkin():kind==='operator'?operatorSkinActive():kind==='routes'?activeRouteStyle(item.mode):trailActive()).id===item.id;
- const visual=kind==='hq'||kind==='shields'?skinPreviewArt(item,kind):kind==='marches'?marchSkinPreview(item):cosmeticArt(item);
+ const visual=kind==='routes'?'':kind==='hq'||kind==='shields'?skinPreviewArt(item,kind):kind==='marches'?marchSkinPreview(item):cosmeticArt(item);
  const routeSample=kind==='routes'?'<div class="route-preview vip-route-sample" data-route-shape="'+item.shape+'" style="--effect:'+item.color+'" aria-hidden="true"><span>'+item.glyph+'</span></div>':'';
  const applicable=!item.operator||item.operator===save.classId;
  let action=active?'Equipped':owned?(applicable?'Equip':'Owned · '+classes.find(c=>c.id===item.operator).name):qualified?'Unlock · '+item.price+' marks':'Requires VIP '+item.min;
@@ -7834,75 +7850,25 @@ function leadBot(march){
  const counts=march.bots||{};
  return bots.reduce((lead,bot,i)=>(counts[bot.id]||0)>(counts[bots[lead].id]||0)?i:lead,0);
 }
-function drawSkinSignature(g,skin,size,phase,animated){
- const color=skin.color,s=animated?phase:0,shape=skinTrails[skin.id]?.[0]||'diamond';
- g.save();g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=10;g.lineWidth=2;
- if(shape==='bolt'){
-  for(let strand=0;strand<2;strand++){
-   const points=Array.from({length:8},(_,i)=>{
-    const u=i/7,x=-size*.86+u*size*1.55,wiggle=Math.sin(u*11+s*9+strand*Math.PI);
-    return [x,wiggle*size*(.12+.16*Math.sin(u*Math.PI))];
-   });
-   path(g,points,color+'d5',false,2.3);path(g,points,'#e4f7ffae',false,.85);
-  }
- }else if(shape==='prism'&&skin.id!=='solar-comet'||shape==='diamond'){
-  for(let i=0;i<5;i++){
-   const angle=i*Math.PI*2/5+s*4,r=size*(.33+.09*Math.sin(s*3+i));
-   drawOperationGlyph(Math.cos(angle)*r,Math.sin(angle)*r*.72,angle,3.8,{shape,color},g);
-  }
- }else{
-  for(let i=0;i<3;i++){
-   const beat=(s*.9+i/3)%1,r=size*(.18+beat*.48);
-   g.strokeStyle=color+Math.round(210*(1-beat)+30).toString(16).padStart(2,'0');
-   g.beginPath();g.ellipse(-beat*size*.48,0,r,r*.46,0,s*3+i,s*3+i+4.6);g.stroke();
-  }
-  if(skin.id==='solar-comet'){
-   for(let i=0;i<6;i++){
-    const f=(s*1.8+i/6)%1,side=i%2?1:-1,x=-size*(.25+f*.88),y=side*f*size*(.13+i*.025);
-    path(g,[[x+7,y*.65],[x,y]],color+'bf',false,2);
-   }
-  }
- }
- g.restore();
-}
-
-function drawMarchSkin(g,p,angle,t,skin,animate=true){
- const color=skin.color,fx=skin.fx,art=skinSprites.get(skin.id);
- const phase=animate?t:0,style=skinTrails[skin.id]?.[0]||'diamond';
- const size=art?51+fx*2:40+fx*2;
+function drawMarchSkin(g,p,angle,t,skin,animate=true,tint=skin.color){
+ const art=skinSprites.get(skin.id),style=skinTrails[skin.id]?.[0]||'chevron';
+ const size=44+skin.fx*3,phase=animate?t:0;
  g.save();g.translate(p.x,p.y);g.rotate(angle);
- g.shadowColor=color;g.shadowBlur=9;
- drawSkinSignature(g,skin,size,phase,animate);
- const tail=18+fx*4,spread=4+fx;
- for(let i=0;i<3;i++){
-  const points=Array.from({length:7},(_,n)=>{
-   const x=-n*tail/6,y=(i-1)*spread*(n/6)+Math.sin(n*1.13+phase*13+i)*n*.35;
-   return [x,y];
-  });
-  path(g,points,color+(i===1?'b8':'52'),false,i===1?2.1:1.05);
+ const length=size*.71,offset=-phase*34;
+ for(let lane=-1;lane<=1;lane++){
+  drawCyberverseTrail(g,[[-length,0],[-size*.4,lane*size*.12],[-size*.12,lane*size*.12]],tint,offset+lane*3,'gather');
  }
  if(art){
-  const width=art.width,height=art.height,scale=(size+(animate?Math.sin(phase*7)*3:0))/Math.max(width,height);
-  g.save();g.rotate(Math.PI/4+Math.sin(phase*6)*.055);
-  g.drawImage(art,-width*scale/2,-height*scale/2,width*scale,height*scale);g.restore();
- }else{
-  const r=size*.22,osc=animate?Math.sin(phase*8)*2.6:0;
-  drawOperationGlyph(0,0,0,r+osc,{shape:style,color},g);
-  const lead=r*.8;
-  path(g,[[-lead,-lead],[lead*.7,0],[-lead,lead]],color+'dc',false,1.8);
- }
- const particles=2+fx;
- for(let i=0;i<particles;i++){
-  const wave=(phase*(.83+i*.075)+i/particles)%1;
-  const a=i*2.399+phase*(fx+1),x=Math.cos(a)*size*.23-tail*wave*.62,y=Math.sin(a)*size*.28*wave;
-  if(fx>=3)drawOperationGlyph(x,y,a,1.8+2*wave,{shape:style,color},g);
-  else circle(g,x,y,1.3+1.4*wave,color+'cc');
- }
- if(fx>=3){
-  const a=phase*5;
-  g.strokeStyle=color+'a9';g.lineWidth=1.4;
-  g.beginPath();g.ellipse(0,0,size*.39,size*.2,.24,a,a+4.4);g.stroke();
-  if(fx>=4){g.beginPath();g.ellipse(0,0,size*.49,size*.24,-.55,-a,-a+3.3);g.stroke();}
+  const scale=size/Math.max(art.width,art.height);
+  g.save();g.globalCompositeOperation='screen';
+  g.drawImage(art,-art.width*scale/2,-art.height*scale/2,art.width*scale,art.height*scale);g.restore();
+ }else drawCyberverseLink(g,0,0,0,size*.26,{shape:style,color:tint});
+ if(skin.fx>=2){
+  const orbit=phase*1.8;
+  for(let i=0;i<3;i++){
+   const a=orbit+i*2*Math.PI/3;
+   drawCyberverseLink(g,Math.cos(a)*size*.41,Math.sin(a)*size*.23,a+Math.PI/2,3.1,{color:tint,shape:style});
+  }
  }
  g.restore();
 }
@@ -7912,20 +7878,17 @@ function drawMarchSkinPreview(g,w,h,t,skin){
  const points=Array.from({length:15},(_,i)=>[x0+(x1-x0)*i/14,curve(i/14)]);
  const progress=.11+.78*t,x=x0+(x1-x0)*progress,y=curve(progress);
  g.fillStyle='#071923';g.fillRect(0,0,w,h);
- path(g,points,skin.color+'35',false,5);
- g.save();g.setLineDash([4,5]);g.lineDashOffset=-t*42;path(g,points,skin.color+'c4',false,1.4);g.restore();
+ drawCyberverseTrail(g,points,skin.color,reducedEffects.matches?0:-t*42,'preview');
  for(let i=1;i<=3;i++){
   const u=progress-i*.07;if(u<0)continue;
-  drawOperationGlyph(x0+(x1-x0)*u,curve(u),0,3,{shape:skinTrails[skin.id]?.[0]||'chevron',color:skin.color},g);
+  drawCyberverseLink(g,x0+(x1-x0)*u,curve(u),0,5,{shape:skinTrails[skin.id]?.[0]||'chevron',color:skin.color});
  }
  const heading=Math.atan2(curve(progress+.012)-curve(progress),.012*(x1-x0));
- if(skin.id!=='classic'){
+ if(!reducedEffects.matches){
   const wake=Array.from({length:7},(_,i)=>{const u=Math.max(0,progress-(6-i)*.035);return [x0+(x1-x0)*u,curve(u)];});
   drawSkinWake(g,wake,skin);
  }
- if(skin.id==='classic'){
-  drawVirusFrame(g,0,x,y,48,t);
- }else drawMarchSkin(g,{x,y},heading,t*3.8,skin);
+ drawMarchSkin(g,{x,y},heading,t*3.8,skin,!reducedEffects.matches);
 }
 
 function drawMarchEffect(p,tint,trail,now,march,current=Date.now()){
@@ -7936,7 +7899,7 @@ function drawMarchEffect(p,tint,trail,now,march,current=Date.now()){
  const angle=Math.atan2(to.y-from.y,to.x-from.x),model=leadBot(march);
  if(trail.id==='classic')tint=bots[model].color;
  const animate=!reducedEffects.matches,t=now/1000;
- if(trail.id!=='classic'){
+ if(trail.id!=='classic'||skinSprites.has(trail.id)){
   if(animate&&current<=end){
    const wake=Array.from({length:7},(_,i)=>{
     const point=screenPoint(locate(march,Math.max(start,sample-(6-i)*125)));
@@ -7944,8 +7907,8 @@ function drawMarchEffect(p,tint,trail,now,march,current=Date.now()){
    });
    drawSkinWake(ctx,wake,trail);
   }
-  const skinTime=Math.max(0,(current-march.start)/1000)*(animate?1:.55);
-  drawMarchSkin(ctx,p,angle,skinTime,trail,true);return;
+  const skinTime=Math.max(0,(current-march.start)/1000);
+  drawMarchSkin(ctx,p,angle,skinTime,trail,animate,tint);return;
  }
  const kind=march.reinforce?'escort':march.haul?'gather':'attack';
  const unit=marchBotAssets[model],vehicle=marchVehicles.get(kind);
@@ -7970,15 +7933,15 @@ function drawMarchEffect(p,tint,trail,now,march,current=Date.now()){
 const vipMax=10;
 const vipTier=()=>Math.min(vipMax,Math.floor(save.vipXP/75));
 const vipTrails=[
- {id:'classic',name:'Virus Signature',min:0,color:'#ffd27b',returning:'#9af0ab',fx:0,desc:'An amber drone with a compact virus signature.'},
- {id:'mint',name:'Disk Reader',min:2,color:'#67ffaf',returning:'#9af0ab',fx:1,desc:'A mint-lit disk that leaves a trail of data packets.'},
- {id:'arc',name:'Pulse Router',min:5,color:'#67e9ff',returning:'#b9f9ff',fx:2,desc:'A split-wing craft with an electric-blue wake.'},
- {id:'violet',name:'Encrypted Cache',min:8,color:'#e199ff',returning:'#ffe0fc',fx:3,desc:'An amethyst courier with a segmented hull.'},
- {id:'crown',name:'Wafer Courier',min:10,color:'#ffbb55',returning:'#ffe8a0',fx:4,desc:'A gold wafer carrier with a hexagonal trail.'},
- {id:'exchange-comet',artId:'comet',name:'Glacier Comet',exchange:true,min:0,price:120,cores:4,fx:2,color:'#8fdfff',returning:'#d2f2ff',desc:'A crystalline interceptor with a blue wake.'},
- {id:'exchange-boreal',artId:'boreal',name:'Boreal Dredger',exchange:true,min:0,price:185,cores:5,fx:1,color:'#83ffaf',returning:'#bdffce',desc:'An emerald drillcraft built for long mining runs.'},
- {id:'exchange-phantom',artId:'phantom',name:'Phantom Vector',exchange:true,min:0,price:195,cores:6,fx:3,color:'#ff91dc',returning:'#ffd4ed',desc:'A stealth craft with swept fins and a magenta pulse engine.'},
- {id:'exchange-spectral',artId:'spectral',name:'Spectral Runner',exchange:true,min:0,price:150,cores:5,fx:4,color:'#ffbd76',returning:'#fff0bf',desc:'An amber hoverbike that leaves a ringed afterimage.'},
+ {craft:true,id:'classic',name:'Virus Signature',min:0,color:'#ffd27b',returning:'#9af0ab',fx:0,desc:'An amber drone with a compact virus signature.'},
+ {craft:true,id:'mint',name:'Disk Reader',min:2,color:'#67ffaf',returning:'#9af0ab',fx:1,desc:'A mint-lit disk that leaves a trail of data packets.'},
+ {craft:true,id:'arc',name:'Pulse Router',min:5,color:'#67e9ff',returning:'#b9f9ff',fx:2,desc:'A split-wing craft with an electric-blue wake.'},
+ {craft:true,id:'violet',name:'Encrypted Cache',min:8,color:'#e199ff',returning:'#ffe0fc',fx:3,desc:'An amethyst courier with a segmented hull.'},
+ {craft:true,id:'crown',name:'Wafer Courier',min:10,color:'#ffbb55',returning:'#ffe8a0',fx:4,desc:'A gold wafer carrier with a hexagonal trail.'},
+ {craft:true,id:'exchange-comet',artId:'comet',name:'Glacier Comet',exchange:true,min:0,price:120,cores:4,fx:2,color:'#8fdfff',returning:'#d2f2ff',desc:'A crystalline interceptor with a blue wake.'},
+ {craft:true,id:'exchange-boreal',artId:'boreal',name:'Boreal Dredger',exchange:true,min:0,price:185,cores:5,fx:1,color:'#83ffaf',returning:'#bdffce',desc:'An emerald drillcraft built for long mining runs.'},
+ {craft:true,id:'exchange-phantom',artId:'phantom',name:'Phantom Vector',exchange:true,min:0,price:195,cores:6,fx:3,color:'#ff91dc',returning:'#ffd4ed',desc:'A stealth craft with swept fins and a magenta pulse engine.'},
+ {craft:true,id:'exchange-spectral',artId:'spectral',name:'Spectral Runner',exchange:true,min:0,price:150,cores:5,fx:4,color:'#ffbd76',returning:'#fff0bf',desc:'An amber hoverbike that leaves a ringed afterimage.'},
  ...extraTrails
 ];
 const trailActive=()=>vipTrails.find(t=>t.id===save.trail&&t.min<=vipTier()&&cosmeticOwned(t))||vipTrails[0];
@@ -9625,8 +9588,13 @@ function drawSkinWake(g,points,skin){
  paint.addColorStop(0,skin.color+'00');paint.addColorStop(.45,skin.color+'55');paint.addColorStop(1,skin.color+'e0');
  g.save();g.lineCap='round';g.lineJoin='round';g.shadowColor=skin.color;g.shadowBlur=9;
  path(g,points,paint,false,4.8);
- path(g,points,skin.color+'57',false,1.4);
- for(let i=2;i<points.length-1;i+=2)circle(g,points[i][0],points[i][1],1+i*.15,skin.color+'aa');
+ path(g,points,'#252d49',false,2.7);
+ path(g,points,paint,false,1.25);
+ for(let i=2;i<points.length-1;i+=2){
+  const [x,y]=points[i],next=points[i+1];
+  if(Math.hypot(next[0]-x,next[1]-y)>3)
+   drawCyberverseLink(g,x,y,Math.atan2(next[1]-y,next[0]-x),2.8,{color:skin.color,shape:skinTrails[skin.id]?.[0]||'chevron'});
+ }
  g.restore();
 }
 
