@@ -3801,6 +3801,7 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
 
 </style>
 <link rel="stylesheet" href="neon-theme.css">
+<script src="cyberverse-hq.js"></script>
 </head>
 <body class="world-open">
 <div id="gameNavigation" aria-label="Game navigation" hidden><button id="gameBack" aria-label="Back">Back</button></div>
@@ -4680,7 +4681,9 @@ function updateHqDisplays(now){
  if(!sprite?.width||!sprite.height)return;
  const g=canvas.getContext('2d'),{width:w,height:h}=canvas;
  g.clearRect(0,0,w,h);
- drawHqDeployment(g,sprite,w/2,h*.56,Math.min(h*.73,w*.64),hqMotionPhase(now),(skin.art??-1)+1,skin.color);
+ if(skin.id==='cyberverse'&&skinSprites.has(skin.id)){
+  drawCyberverseHq(g,sprite,w/2,h*.49,Math.min(h*.95,w*.87),reducedEffects.matches?0:now/1000);
+ }else drawHqDeployment(g,sprite,w/2,h*.56,Math.min(h*.73,w*.64),hqMotionPhase(now),(skin.art??-1)+1,skin.color);
 }
 function drawActionScene(g,w,h,t,m){
  if(m.type==='march'){drawMarchSkinPreview(g,w,h,t,m.entry);return;}
@@ -4717,6 +4720,10 @@ function drawActionScene(g,w,h,t,m){
   if(open>.02){
    g.save();g.globalAlpha=open;drawNanoShield({x,y:y+size*.34},size*(.86+open*.32),m.entry,t*6200,g);g.restore();
   }
+  return;
+ }
+ if(m.entry?.id==='cyberverse'&&skinSprites.has('cyberverse')){
+  drawCyberverseHq(g,skinSprites.get('cyberverse'),w/2,h*.50,Math.min(w*.93,h*.93),reducedEffects.matches?0:t*6.2);
   return;
  }
  if(m.key==='core'||m.type==='skin'){
@@ -4808,7 +4815,7 @@ function playStageMove(button){
  const tier=bot?Number(stage.dataset.tier)||1:1;
  const sprite=bot?stage.querySelector('.bot-portrait img'):id==='core'?activeHqImage(hqActive()):hardwareSprites.get(id)||mapSprites.get(buildingIcons[id]);
  if(!sprite?.width)return;
- runActionScene(canvas,button,{type:bot?'bot':'facility',key:id,color:move.color,sprite,tier,style:key==='core'?(hqActive().art??-1)+1:bot?id%3:0});
+ runActionScene(canvas,button,{type:bot?'bot':'facility',key:id,color:move.color,sprite,tier,style:key==='core'?(hqActive().art??-1)+1:bot?id%3:0,entry:key==='core'?hqActive():null});
 }
 let yardPreviewPending=false;
 function playYardPreview(stage){
@@ -5809,6 +5816,12 @@ function drawSiteMarker(site,p,kind,color,now,active){
  ctx.save();
  if(site.base||site.facility||site.boss||site.ally||site.pvpEnemy){
   const size=structureSize(site);
+  if(skin?.id==='cyberverse'&&skinSprites.has(skin.id)){
+   drawCyberverseHq(ctx,skinSprites.get(skin.id),p.x,p.y-size*.43,size,reducedEffects.matches?0:now/1000);
+   if(layerOf(site)==='pvp'&&shieldActive())drawNanoShield(p,size,shieldSkin(),now);
+   ctx.restore();
+   return;
+  }
   ctx.fillStyle='#061813dc';ctx.beginPath();ctx.ellipse(p.x,p.y-2,size*.46,size*.17,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=color+'72';ctx.lineWidth=1.4;
   for(const scale of [1,.78]){
@@ -7250,6 +7263,7 @@ const shopGoods=[
 ];
 const hqSkins=[
  {id:'standard',name:'Breakwater Mainframe',min:0,art:null,fx:0,color:'#ffd189',desc:'The standard Breakwater processor stack.'},
+ {id:'cyberverse',name:'Cyberverse',min:0,art:null,fx:0,color:'#ed9cff',desc:'A globe-enclosed city with a live, segmented orbital ring.'},
  {id:'jade',name:'Greenstack Server',min:1,price:18,art:0,fx:0,color:'#97f794',desc:'Emerald boards and stacked memory banks.'},
  {id:'aurora',name:'Neural Glass',min:3,price:42,art:1,fx:1,color:'#77f6ff',desc:'A glass neural core with a pulsing readout.'},
  {id:'rift',name:'Violet Hypervisor',min:6,price:68,art:2,fx:2,color:'#e096ff',desc:'Virtual memory fragments orbit a suspended server.'},
@@ -7615,6 +7629,7 @@ function hqActive(){
  return hqSkins.find(s=>s.id===save.hqSkin&&cosmeticOwned(s)&&s.min<=vipTier())||hqSkins[0];
 }
 function cosmeticPath(item){
+ if(item.id==='cyberverse')return 'assets/vip-skins/cyberverse.jpg';
  if(item.exchange)return 'assets/exchange/'+item.artId+'.webp';
  return 'assets/vip-skins/'+item.id+'.webp';
 }
@@ -13885,6 +13900,12 @@ $('premiumHud').onclick=()=>{
  if(ready.length){premiumPage='earn';premiumTier=ready[0].min;switchScreen('premium');}
  else openMainTab('premium');
 };
+const hqSkinLink=new URL(location.href);
+if(hqSkinLink.searchParams.get('hq-skin')==='cyberverse'){
+ save.hqSkin='cyberverse';
+ hqSkinLink.searchParams.delete('hq-skin');
+ history.replaceState(history.state,'',hqSkinLink);
+}
 initializeHqMilestone();
 const previousStamp=save.stamp;
 const firstCompletion=progressTo(Date.now());
