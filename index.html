@@ -3584,23 +3584,6 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
  .campus-lot strong{font-size:11px;overflow-wrap:anywhere}
  .campus-lot span,.campus-lot small{font-size:9px;color:#c2d9ea}
  .campus-lot small{color:#95d9d4}
- .campus-city{position:relative;aspect-ratio:3/2;background:#142235 url("assets/breakwater-city.webp") center/cover no-repeat}
- #deck .campus-city .campus-marker{position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:2px;border:0;background:transparent;box-shadow:none;white-space:nowrap;min-height:36px}
- .campus-marker::before{content:'';width:12px;height:12px;border:2px solid var(--map-color);border-radius:50%;background:#10182d;box-shadow:0 0 12px var(--map-color)}
- .campus-marker strong,.campus-marker small{display:block}
- .campus-marker strong{font-size:clamp(8px,2.15vw,13px);line-height:1.2}
- .campus-marker small{font-size:9px;color:#d6e5f5;line-height:1.2}
- .campus-marker span{background:#080e20ed;padding:3px 5px;border:1px solid var(--map-color);border-radius:4px;color:#f2f8ff;box-shadow:0 2px 8px #000a}
- #deck .campus-marker:is(:hover,:focus-visible){z-index:1}
- #deck .campus-marker:is(:hover,:focus-visible) span{background:var(--map-color);color:#091223}
- #deck .campus-marker:is(:hover,:focus-visible) small{color:inherit}
- .campus-expansion{padding:8px}
- .campus-expansion>summary{cursor:pointer;padding:4px;color:#c2d9ea;font-size:12px}
- .campus-expansion .campus-streets{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));background:none}
- .campus-expansion .campus-streets::before,.campus-expansion .campus-streets::after{content:none}
- #deck .campus-expansion .campus-lot{grid-area:auto}
- @media(max-width:480px){.campus-marker small{display:none}}
-
  .prestige-mode .chassis-art[data-mk] img{filter:drop-shadow(0 6px 5px #0009)}
  @media(min-width:680px){.campus-streets{grid-auto-rows:minmax(108px,1fr);gap:16px}.campus-lot strong{font-size:13px}#deck .campus-lot img{height:61px}#deck .campus-lot[data-facility=core] img{height:70px}}
  #deck .hq-facility-detail .interior-stage{height:clamp(84px,17dvh,125px);min-height:0}
@@ -3611,18 +3594,11 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
  body:has(.hq-control-room,.hq-facility-detail) #gameNavigation button{min-height:35px;width:54px;border-radius:8px}
  body:has(.hq-control-room,.hq-facility-detail) #gameNavigation button::before{display:inline;font-size:17px;margin-right:2px}
  #deck:has(.hq-control-room,.hq-facility-detail) #content{padding-bottom:48px}
- #deck:has(.hq-control-room) #content{height:100%;width:100%;display:flex;flex-direction:column}
- #deck .hq-control-room{flex:1 0 auto;min-height:100%}
- .hq-control-room .hq-campus{flex:1;display:flex;flex-direction:column}
- .hq-control-room .hq-campus>header{flex:none}
- .hq-control-room .campus-city{aspect-ratio:auto;flex:1;min-height:260px;background-size:100% 100%}
- @media(orientation:portrait){
-  .hq-control-room .campus-city{background-image:url("assets/breakwater-city-portrait.webp")}
-  #deck .campus-city .campus-marker{left:var(--portrait-x);top:var(--portrait-y)}
- }
- @media(max-width:480px){
-  .hq-control-room .hq-campus>header{padding-block:5px}
- }
+ .hq-equipped{display:grid;grid-template-columns:minmax(100px,1fr) minmax(105px,1fr);align-items:center;gap:10px;padding:6px 12px;border:1px solid #735b99;border-radius:12px;background:radial-gradient(ellipse at 25% 45%,#352455,#111831 72%)}
+ .hq-equipped .hq-live-model{display:block;width:100%;height:clamp(112px,22vw,155px);object-fit:contain}
+ .hq-equipped h2{margin:2px 0 7px;font-size:clamp(15px,4vw,22px)}
+ .hq-equipped small{color:#d2bcf4}
+ #deck .hq-equipped button{min-height:34px;padding:4px 10px}
 
  .facility-material{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:6px;color:#aaf7df;font-size:11px}
 .refinery-panel{max-width:640px;margin:auto;padding:12px;border:1px solid #687396;border-radius:16px;background:radial-gradient(ellipse at 55% 28%,#273a58,#121c32 58%,#111827);color:#ecf9ff}
@@ -4589,7 +4565,7 @@ function render(){
  if(screen==='hideout'){
   panelTitle(save.prestige?'Obsidian HQ':hideout.name,'Lv. '+level('core')+' · '+powerUsed()+'/'+powerCap()+' power · '+troopCount()+'/'+troopCap()+' bots');
   const f=facilities.find(item=>item.id===facilitySelected);
-  content.innerHTML=f?activeBoosts('defense','construction')+renderFacilityInterior(f):'<section class="hq-overview hq-control-room">'+prestigeBanner()+activeBoosts('defense','construction','training','march')+hqQuickStatus()+facilityButtons()+'</section>';
+  content.innerHTML=f?activeBoosts('defense','construction')+renderFacilityInterior(f):'<section class="hq-overview hq-control-room">'+prestigeBanner()+activeBoosts('defense','construction','training','march')+hqQuickStatus()+equippedHqCard()+facilityButtons()+'</section>';
   if($('hqStatusDialog').open)renderHqStatus();
   enteringFacility=false;
  }
@@ -4681,8 +4657,8 @@ function updateHqDisplays(now){
  if(!sprite?.width||!sprite.height)return;
  const g=canvas.getContext('2d'),{width:w,height:h}=canvas;
  g.clearRect(0,0,w,h);
- if(skin.id==='cyberverse'&&skinSprites.has(skin.id)){
-  drawCyberverseHq(g,sprite,w/2,h*.49,Math.min(h*.95,w*.87),reducedEffects.matches?0:now/1000);
+ if(skin.globe&&skinSprites.has(skin.id)){
+  drawCyberverseHq(g,sprite,w/2,h*.49,Math.min(h*.95,w*.87),reducedEffects.matches?0:now/1000,skin.id==='cyberverse'?null:skin.color);
  }else drawHqDeployment(g,sprite,w/2,h*.56,Math.min(h*.73,w*.64),hqMotionPhase(now),(skin.art??-1)+1,skin.color);
 }
 function drawActionScene(g,w,h,t,m){
@@ -4722,8 +4698,8 @@ function drawActionScene(g,w,h,t,m){
   }
   return;
  }
- if(m.entry?.id==='cyberverse'&&skinSprites.has('cyberverse')){
-  drawCyberverseHq(g,skinSprites.get('cyberverse'),w/2,h*.50,Math.min(w*.93,h*.93),reducedEffects.matches?0:t*6.2);
+ if(m.entry?.globe&&skinSprites.has(m.entry.id)){
+  drawCyberverseHq(g,skinSprites.get(m.entry.id),w/2,h*.50,Math.min(w*.93,h*.93),reducedEffects.matches?0:t*6.2,m.entry.id==='cyberverse'?null:m.entry.color);
   return;
  }
  if(m.key==='core'||m.type==='skin'){
@@ -4805,7 +4781,7 @@ function stageActionArt(name){
  return '<canvas class="action-canvas" aria-hidden="true"></canvas><span class="stage-action-name">'+name+'</span>';
 }
 function activeHqImage(skin){
- return (save.prestige&&skin.id==='standard'?prestigeSprites.hq:null)||skinSprites.get(skin.id)||hardwareSprites.get('core')||mapSprites.get(markerIndices.base);
+ return skinSprites.get(skin.id)||(save.prestige&&skin.id==='standard'?prestigeSprites.hq:null)||hardwareSprites.get('core')||mapSprites.get(markerIndices.base);
 }
 function playStageMove(button){
  const stage=button.closest('.bot-stage,.interior-stage'),canvas=stage?.querySelector('.action-canvas');
@@ -5816,8 +5792,8 @@ function drawSiteMarker(site,p,kind,color,now,active){
  ctx.save();
  if(site.base||site.facility||site.boss||site.ally||site.pvpEnemy){
   const size=structureSize(site);
-  if(skin?.id==='cyberverse'&&skinSprites.has(skin.id)){
-   drawCyberverseHq(ctx,skinSprites.get(skin.id),p.x,p.y-size*.43,size,reducedEffects.matches?0:now/1000);
+  if(skin?.globe&&skinSprites.has(skin.id)){
+   drawCyberverseHq(ctx,skinSprites.get(skin.id),p.x,p.y-size*.43,size,reducedEffects.matches?0:now/1000,skin.id==='cyberverse'?null:skin.color);
    if(layerOf(site)==='pvp'&&shieldActive())drawNanoShield(p,size,shieldSkin(),now);
    ctx.restore();
    return;
@@ -5972,10 +5948,11 @@ function renderMap(now){
     ctx.beginPath();ctx.arc(center.x,center.y,scanPulse.range*view.z*t,0,Math.PI*2);ctx.stroke();
    }
   }
-  const p=screenPoint(player);
-  const cursorColor=illustratedCity?'#a9edff':'#a3ff60';
-  circle(ctx,p.x,p.y,13,cursorColor+'55');circle(ctx,p.x,p.y,8,'#0b1a21');
-  path(ctx,[[p.x,p.y-6],[p.x+6,p.y],[p.x,p.y+6],[p.x-6,p.y]],cursorColor,true);
+  if(!illustratedCity||route?.length){
+   const p=screenPoint(player),cursorColor=illustratedCity?'#ffe38c':'#a3ff60';
+   if(!illustratedCity){circle(ctx,p.x,p.y,13,cursorColor+'55');circle(ctx,p.x,p.y,8,'#0b1a21');}
+   path(ctx,[[p.x,p.y-6],[p.x+6,p.y],[p.x,p.y+6],[p.x-6,p.y]],cursorColor,true);
+  }
   updateMapStatus();
  }
  requestAnimationFrame(renderMap);
@@ -6511,31 +6488,28 @@ $('hqStatusContent').onclick=e=>{
  else if(d.openGearGoal!==undefined){$('hqStatusDialog').close();manageExtra(d);}
 };
 const campusBuildings=[
- ['salvage','Parts',23,37,'#b8f178',23,41],['server','Data',47,23,'#f89bff',48,34],['cells','Cells',74,35,'#77f5ff',76,39],
- ['lab','Research',20,64,'#c397ff',20,52],['core','Headquarters',49,51,'#ffe58c',50,46],['bunks','Crew capacity',80,60,'#82ffc9',79,52],
- ['yard','Virus training',48,77,'#ffb378',50,61]
+ ['salvage','Parts',1,1],['server','Data',2,1],['cells','Cells',3,1],
+ ['lab','Research',1,2],['core','Headquarters',2,2],['bunks','Crew capacity',3,2],
+ ['synapse','Virus production',1,3],['yard','Virus training',2,3],['loom','Resource output',3,3],
+ ['aegis','Combat upgrades',1,4],['dynamo','Power capacity',3,4]
 ];
-const campusExpansion=[
- ['synapse','Virus production'],['loom','Resource output'],['aegis','Combat upgrades'],['dynamo','Power capacity']
-];
-function campusFacility(id,role,x,y,color,portraitX,portraitY){
- const f=facilities.find(building=>building.id===id);
- if(!f)return '';
- const job=constructionProject(id),rank=level(id),locked=level('core')<(f.hq||1);
- const status=job?'<time data-clock="'+job.end+'">'+queueClock(job)+'</time>':
-  rank?'Lv. '+rank:locked?'Unlocks at HQ '+f.hq:'Ready to build';
- const attributes=' data-facility="'+id+'" data-prestige-lot="'+Boolean(f.hq)+'" data-locked="'+locked+'" aria-label="'+f.name+' details"';
- if(color){
-  return '<button class="campus-marker"'+attributes+' style="--map-x:'+x+'%;--map-y:'+y+'%;--portrait-x:'+portraitX+'%;--portrait-y:'+portraitY+'%;--map-color:'+color+'"><span><strong>'+f.name+'</strong><small>'+status+'</small></span></button>';
- }
- return '<button class="campus-lot"'+attributes+'>'+hardwareArt(id)+'<strong>'+f.name+'</strong><span>'+role+'</span><small>'+status+'</small></button>';
+function equippedHqCard(){
+ const skin=hqActive();
+ return '<section class="hq-equipped" aria-label="Equipped HQ skin"><canvas class="hq-live-model" width="360" height="240" aria-hidden="true"></canvas>'+
+  '<div><small>Equipped HQ skin</small><h2>'+skin.name+'</h2><button data-open-cosmetics="hq">HQ Skins</button></div></section>';
 }
 function facilityButtons(){
  const heading=save.prestige?'Obsidian campus':'Breakwater campus';
- const expansion=save.prestige?'<details class="campus-expansion"><summary>Prestige facilities</summary><div class="campus-streets">'+
-  campusExpansion.map(building=>campusFacility(...building)).join('')+'</div></details>':'';
- return '<section class="hq-campus" aria-label="'+heading+'"><header><h2>'+heading+'</h2></header><div class="campus-city">'+
-  campusBuildings.map(building=>campusFacility(...building)).join('')+'</div>'+expansion+'</section>';
+ const legend=save.prestige?'<small class="campus-prestige-key">Prestige facilities</small>':'';
+ return '<section class="hq-campus" aria-label="'+heading+'"><header><h2>'+heading+'</h2>'+legend+'</header><div class="campus-streets">'+
+ campusBuildings.map(([id,role,column,row])=>{
+  const f=facilities.find(building=>building.id===id);
+  if(!f)return '';
+  const job=constructionProject(id),rank=level(id),locked=level('core')<(f.hq||1);
+  const status=job?'<time data-clock="'+job.end+'">'+queueClock(job)+'</time>':
+   rank?'Lv. '+rank:locked?'Unlocks at HQ '+f.hq:'Ready to build';
+  return '<button class="campus-lot" data-facility="'+id+'" data-prestige-lot="'+Boolean(f.hq)+'" data-locked="'+locked+'" aria-label="'+f.name+' details" style="--lot-col:'+column+';--lot-row:'+row+'">'+hardwareArt(id)+'<strong>'+f.name+'</strong><span>'+role+'</span><small>'+status+'</small></button>';
+ }).join('')+'</div></section>';
 }
 function renderFacilityInterior(f){
  const action=f.id==='core'?'<button data-open-cosmetics="hq">HQ skins</button>':f.id==='yard'?'<button data-menu="yard">Payload compilation</button>':f.id==='lab'?'<button data-menu="research">Research</button>':'';
@@ -7262,18 +7236,18 @@ const shopGoods=[
  ...rigs.map((r,i)=>({id:'chip'+i,name:r.item,desc:'Equipment for '+r.name,price:28+i*3}))
 ];
 const hqSkins=[
- {id:'standard',name:'Breakwater Mainframe',min:0,art:null,fx:0,color:'#ffd189',desc:'The standard Breakwater processor stack.'},
- {id:'cyberverse',name:'Cyberverse',min:0,art:null,fx:0,color:'#ed9cff',desc:'A globe-enclosed city with a live, segmented orbital ring.'},
- {id:'jade',name:'Greenstack Server',min:1,price:18,art:0,fx:0,color:'#97f794',desc:'Emerald boards and stacked memory banks.'},
- {id:'aurora',name:'Neural Glass',min:3,price:42,art:1,fx:1,color:'#77f6ff',desc:'A glass neural core with a pulsing readout.'},
- {id:'rift',name:'Violet Hypervisor',min:6,price:68,art:2,fx:2,color:'#e096ff',desc:'Virtual memory fragments orbit a suspended server.'},
- {id:'solar-throne',name:'Gold Kernel Array',min:10,price:110,art:3,fx:3,color:'#ffd074',desc:'Gold wafer rings rotate around the command kernel.'}
+ {id:'standard',name:'Breakwater Mainframe',globe:true,min:0,art:null,fx:0,color:'#ffd189',desc:'The standard Breakwater processor stack.'},
+ {id:'cyberverse',name:'Cyberverse',globe:true,min:0,art:null,fx:0,color:'#ed9cff',desc:'A globe-enclosed city with a live, segmented orbital ring.'},
+ {id:'jade',name:'Greenstack Server',globe:true,min:1,price:18,art:0,fx:0,color:'#97f794',desc:'Emerald boards and stacked memory banks.'},
+ {id:'aurora',name:'Neural Glass',globe:true,min:3,price:42,art:1,fx:1,color:'#77f6ff',desc:'A glass neural core with a pulsing readout.'},
+ {id:'rift',name:'Violet Hypervisor',globe:true,min:6,price:68,art:2,fx:2,color:'#e096ff',desc:'Virtual memory fragments orbit a suspended server.'},
+ {id:'solar-throne',name:'Gold Kernel Array',globe:true,min:10,price:110,art:3,fx:3,color:'#ffd074',desc:'Gold wafer rings rotate around the command kernel.'}
 ];
 hqSkins.push(
- {id:'exchange-aurora',artId:'aurora',name:'Aurora Citadel',exchange:true,min:0,price:145,cores:5,art:1,color:'#82ffed',desc:'A glass spire wrapped in a luminous conductor ring.'},
- {id:'exchange-forge',artId:'forge',name:'Twin Gantry Works',exchange:true,min:0,price:160,cores:4,art:2,color:'#ffa374',desc:'Copper assembly gantries surround a furnace-lit fabrication tower.'},
- {id:'exchange-lens',artId:'lens',name:'Parallax Observatory',exchange:true,min:0,price:180,cores:5,art:1,color:'#aaaaff',desc:'A suspended optical core calibrates newly fitted gear.'},
- {id:'exchange-ember',artId:'ember',name:'Ember Refinery',exchange:true,min:0,price:170,cores:7,art:3,color:'#ff885f',desc:'A furnace-red foundry crowned by a radiant shard.'}
+ {id:'exchange-aurora',artId:'aurora',name:'Aurora Citadel',exchange:true,globe:true,min:0,price:145,cores:5,art:1,color:'#82ffed',desc:'A glass spire wrapped in a luminous conductor ring.'},
+ {id:'exchange-forge',artId:'forge',name:'Twin Gantry Works',exchange:true,globe:true,min:0,price:160,cores:4,art:2,color:'#ffa374',desc:'Copper assembly gantries surround a furnace-lit fabrication tower.'},
+ {id:'exchange-lens',artId:'lens',name:'Parallax Observatory',exchange:true,globe:true,min:0,price:180,cores:5,art:1,color:'#aaaaff',desc:'A suspended optical core calibrates newly fitted gear.'},
+ {id:'exchange-ember',artId:'ember',name:'Ember Refinery',exchange:true,globe:true,min:0,price:170,cores:7,art:3,color:'#ff885f',desc:'A furnace-red foundry crowned by a radiant shard.'}
 );
 const extraTrails=[
  {id:'jade-wing',name:'FPGA Skimmer',min:2,price:20,art:4,fx:1,color:'#a5ff79',returning:'#c8ffc4',desc:'A scanning pulse follows the march.'},
@@ -7630,6 +7604,7 @@ function hqActive(){
 }
 function cosmeticPath(item){
  if(item.id==='cyberverse')return 'assets/vip-skins/cyberverse.jpg';
+ if(item.globe)return 'assets/hq-globes/'+item.id+'.webp';
  if(item.exchange)return 'assets/exchange/'+item.artId+'.webp';
  return 'assets/vip-skins/'+item.id+'.webp';
 }
