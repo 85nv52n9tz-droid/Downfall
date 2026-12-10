@@ -5425,7 +5425,7 @@ function release(e){
  const p=mapPoint(relative(e)),sector=sectorIndex(p.x,p.y);
  const tapPoint=relative(e);
  if(mapLayer==='alliance'){openTerritoryDistrict(territoryDistrictAt(p.x,p.y),tapPoint);return;}
- const available=visibleNodes();
+ const available=mapVisibleSites();
  const node=[realmHome(mapLayer),...available].filter(n=>mapSiteHit(n,tapPoint))
   .sort((a,b)=>markerTapDistance(a,tapPoint)-markerTapDistance(b,tapPoint))[0];
  if(node){
@@ -5706,19 +5706,47 @@ function mapSiteKind(site){
 }
 const markerColor={base:'#ffd189',gather:'#8be4e2',scout:'#9ff6b5',npc:'#dfb0ff',locked:'#9ea9b3',secured:'#b7fb7f',hostile:'#ffaf75'};
 const hqSize=()=>mapLayer==='city'?Math.min(view.z*103,125):clamp(view.z*126,view.z<.16?20:45,125);
-const structureSize=site=>mapLayer==='city'&&!prestigeMapReady&&site.base?Math.min(view.z*151,155):
- mapLayer==='city'?Math.min(view.z*(site.cityBoss?(!prestigeMapReady?127:104):site.base?103:90),115):site.cityBoss?clamp(view.z*136,33,137):site.boss||site.pvpEnemy?clamp(view.z*106,28,111):site.ally?clamp(view.z*71,23,78):site.facility==='solo'?clamp(view.z*91,view.z<.16?11:26,99):hqSize();
+function meridianLandmark(site){
+ if(mapLayer!=='city'||prestigeMapReady||site.base)return '';
+ if(site.cityBoss)return 'boss';
+ if(site.facility==='solo')return 'income';
+ if(site.stock)return 'gather';
+ return site.scout||site.ally||site.facility?'':'attack';
+}
+const meridianLandmarkAtlas=new Image(),meridianBossAtlas=new Image();
+meridianLandmarkAtlas.src='assets/meridian-landmarks.webp';
+meridianBossAtlas.src='assets/meridian-bosses.webp';
+function meridianLandmarkArt(site,type){
+ if(type==='boss'){
+  const rank=Math.max(1,Math.min(10,site.level));
+  return rank===1?[meridianLandmarkAtlas,6]:[meridianBossAtlas,rank-2];
+ }
+ if(type==='gather')return [meridianLandmarkAtlas,0];
+ if(type==='income')return [meridianLandmarkAtlas,1+(site.kind===1?1:0)];
+ return [meridianLandmarkAtlas,3+(site.kind||0)%3];
+}
+function structureSize(site){
+ if(mapLayer==='city'&&!prestigeMapReady){
+  if(site.base)return Math.min(view.z*192,195);
+  const type=meridianLandmark(site);
+  if(type==='boss')return Math.min(view.z*179,180);
+  if(type==='income')return Math.min(view.z*120,125);
+  if(type)return Math.min(view.z*92,91);
+ }
+ return mapLayer==='city'?Math.min(view.z*(site.cityBoss?104:site.base?103:90),115):site.cityBoss?clamp(view.z*136,33,137):site.boss||site.pvpEnemy?clamp(view.z*106,28,111):site.ally?clamp(view.z*71,23,78):site.facility==='solo'?clamp(view.z*91,view.z<.16?11:26,99):hqSize();
+}
 const compactMarkerSize=()=>mapLayer==='city'?Math.min(view.z*(prestigeMapReady?65:73),39):view.z<.55?clamp(view.z*49,21,28):clamp(view.z*38,29,42);
-const largeMapMarker=site=>site.base||site.facility||site.boss||site.ally||site.pvpEnemy;
+const largeMapMarker=site=>site.base||site.facility||site.boss||site.ally||site.pvpEnemy||!!meridianLandmark(site);
 function markerTapDistance(site,p){
  const center=screenPoint(site),offset=largeMapMarker(site)?structureSize(site)*.35:0;
  return Math.hypot(p.x-center.x,p.y-center.y+offset);
 }
 function mapSiteHit(site,p){
  const center=screenPoint(site);
- if(site.base||site.facility||site.boss||site.ally||site.pvpEnemy){
-  const size=structureSize(site);
-  return Math.abs(p.x-center.x)<size*.43&&p.y>center.y-size*.88&&p.y<center.y+12;
+ if(largeMapMarker(site)){
+  const size=structureSize(site),landmark=meridianLandmark(site);
+  const reach=landmark==='gather' ? .82 : landmark ? .9 : .88;
+  return Math.abs(p.x-center.x)<(landmark?Math.max(11,size*.43):size*.43)&&p.y>center.y-size*reach&&p.y<center.y+12;
  }
  return Math.hypot(p.x-center.x,p.y-center.y)<Math.max(15,compactMarkerSize()*.62);
 }
@@ -5785,7 +5813,34 @@ function drawPrismPatrolBadge(p,secured){
  path(ctx,[[x,y-9],[x+8,y-2],[x+5,y+7],[x-5,y+7],[x-8,y-2],[x,y-9]],ink,false,1.4);
  path(ctx,secured?[[x-4,y],[x-1,y+3],[x+4,y-3]]:[[x,y-5],[x+3,y],[x,y+4],[x-3,y],[x,y-5]],ink,false,1.6);
 }
+function drawMeridianLandmark(site,p,type,kind,active){
+ const [image,index]=meridianLandmarkArt(site,type);
+ if(!image.naturalWidth)return false;
+ const w=image.naturalWidth/3,h=image.naturalHeight/3,size=structureSize(site);
+ const color=type==='gather'?'#83eeb5':type==='income'?'#ffda8b':type==='boss'?bossColor(site):'#ff9a8e';
+ const dimmed=kind==='secured'||kind==='locked'||type==='boss'&&bossDefeated(site);
+ ctx.save();
+ const ground=p.y-1;
+ ctx.beginPath();ctx.ellipse(p.x,ground,size*.34,size*.11,0,0,Math.PI*2);
+ ctx.fillStyle='#071225';ctx.fill();
+ ctx.strokeStyle=color+(active?'ee':'85');ctx.lineWidth=active?1.8:1;ctx.stroke();
+ ctx.globalCompositeOperation='screen';
+ ctx.globalAlpha=dimmed?.47:1;
+ ctx.drawImage(image,index%3*w,Math.floor(index/3)*h,w,h,p.x-size*.5,p.y-size*.9,size,size);
+ ctx.restore();
+ if(type==='income'){
+  const reclaimed=save.reclaimedBastions?.[site.id];
+  const status=reclaimed?'#ff615e':holdStatus(site)?(bastionWindow(save.holdings[site.id])?'#ffc36e':'#baff8a'):null;
+  if(status){
+   circle(ctx,p.x+size*.34,p.y-5,5,'#071612');
+   circle(ctx,p.x+size*.34,p.y-5,3,status);
+  }
+ }
+ return true;
+}
 function drawSiteMarker(site,p,kind,color,now,active){
+ const landmark=meridianLandmark(site);
+ if(landmark&&drawMeridianLandmark(site,p,landmark,kind,active))return;
  const skin=site.base?hqActive():null;
  const network=soloNetwork(site);
  const sprite=prestigeMapReady&&layerOf(site)==='city'?(prestigeSprites[site.base?'hq':site.boss?'boss':site.stock?'mine':'network']||activeHqImage(hqActive())):skin?activeHqImage(skin):network&&!site.boss?hardwareSprites.get(network.hardware):site.boss||site.pvpEnemy?mapSprites.get(40+site.model):site.ally?mapSprites.get(markerIndices.base):mapSprites.get(site.facility?20+facilityTypes[kind].art:markerIndices[kind]);
@@ -5857,7 +5912,7 @@ function renderMap(now){
   rect(ctx,0,0,view.width,view.height,illustratedCity?'#101a2b':'#071810');
   const origin=screenPoint({x:0,y:0});
   if(mapLayer==='alliance'){drawDistrictTerritory(now,wallTime);updateMapStatus();requestAnimationFrame(renderMap);return;}
-  const sites=[realmHome(mapLayer),...visibleNodes()];
+  const sites=[realmHome(mapLayer),...mapVisibleSites()];
   drawTerrain(origin,sites,now);
   if(route){
    const from=screenPoint(player);
@@ -5873,7 +5928,7 @@ function renderMap(now){
   }
   const labels=[],activeTargets=new Set(save.marches.filter(m=>(m.layer||'city')===mapLayer).map(m=>m.id));
   for(const site of sites){
-   const scanning=save.autoScan?.current===site.id;
+   const scanning=Boolean(site.id&&save.autoScan?.current===site.id);
    if(!scanning&&view.z<.11&&!site.base&&site.facility!=='alliance'&&site.facility!=='solar'&&!site.rally&&!knownToolCache(site))continue;
    const p=screenPoint(site);
    if(p.x< -75||p.x>view.width+75||p.y< -42||p.y>view.height+(site.base?structureSize(site):largeMapMarker(site)?110:42))continue;
@@ -5898,9 +5953,9 @@ function renderMap(now){
    }
    const cache=knownToolCache(site);
    if(cache)drawToolCacheMarker(p,site,now);
-   if(scanning||!cache&&soloNetwork(site))drawReconBadge(p,site,scanning,now);
+   if(scanning||!cache&&soloNetwork(site)&&(!illustratedCity||targetScan(nodeScanKey(site))))drawReconBadge(p,site,scanning,now);
    if(prismPatrolActive(site)||save.prismCaptures?.[site.id])drawPrismPatrolBadge(p,!prismPatrolActive(site));
-   if(p.x>=0&&p.x<=view.width&&(view.z>.55||site===selected||site.facility&&site.facility!=='solo'||site.base&&(illustratedCity||view.z<.12)||illustratedCity&&(activeTargets.has(site.id)||enemy&&view.z>=.36)))labels.push({site,p,color:enemy?'#ff91a6':color});
+   if(p.x>=0&&p.x<=view.width&&(view.z>.55||site===selected||site.facility&&site.facility!=='solo'||site.base&&(illustratedCity||view.z<.12)||illustratedCity&&(site.facility==='solo'||activeTargets.has(site.id)||enemy&&view.z>=.36)))labels.push({site,p,color:enemy?'#ff91a6':color});
   }
   const occupied=[];
   ctx.font='700 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;
@@ -7224,6 +7279,22 @@ function scan(){
 }
 const soloGatherVisible=n=>layerOf(n)!=='city'||!n.stock||save.soloSurvey?.includes(n.id);
 const visibleNodes=()=>nodes.filter(n=>soloGatherVisible(n)&&!gatherSiteDepleted(n)&&(!n.ally||Boolean(memberAtSite(n)))&&layerOf(n)===mapLayer&&!sectorLock(sectorIndex(n.x,n.y),mapLayer)&&(!(n.npc||n.scanOnly)||save.discovered.includes(n.id)));
+function mapVisibleSites(){
+ const available=visibleNodes();
+ if(mapLayer!=='city'||prestigeMapReady||view.z>=homeZoom()*1.65)return available;
+ const limits={gather:2,attack:3,income:1,boss:1},counts=new Map();
+ const important=new Set(save.marches.filter(m=>(m.layer||'city')==='city').map(m=>m.id));
+ const prioritized=site=>site===selected||important.has(site.id)||save.autoScan?.current===site.id;
+ const priority=site=>prioritized(site)?0:site.facility==='solo'&&holdStatus(site)?1:mapSiteKind(site)==='secured'?3:2;
+ return available.sort((a,b)=>priority(a)-priority(b)).filter(site=>{
+  const type=meridianLandmark(site);
+  if(!type)return true;
+  const key=sectorIndex(site.x,site.y)+':'+type,count=counts.get(key)||0;
+  if(count>=limits[type]&&!prioritized(site))return false;
+  counts.set(key,count+1);
+  return true;
+ });
+}
 const playerScore=()=>save.xp+Object.keys(save.cleared).length*75+level('core')*100+save.rig.reduce((a,b)=>a+b,0)*30;
 const menus=[['missions','▤','Missions'],['marches','⇄','Marches'],['alliance','⬡','Alliance'],['ranks','⌇','Rankings'],['inventory','▦','Inventory'],['shop','◇','Shop'],['vip','✦','VIP'],['premium','◆','Prism Exchange'],['mail','✉','Mail']];
 function pageRows(list,per,renderRow){
