@@ -103,3 +103,105 @@ body :focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
   box-shadow: inset 0 -2px 0 color-mix(in srgb,currentColor 60%,transparent);
 }
 .march-cosmetic-preview .cosmetic-model { mix-blend-mode: screen; }
+
+/* Shared Cyberverse surfaces and artwork for the game's navigation and panels. */
+:root {
+  --cyber-scene: url("assets/cyberverse-ui/deck.webp");
+  --cyber-edge: #948af3;
+  --cyber-plate: linear-gradient(135deg,#283456ed,#141c38f5 52%,#2b2044ed);
+  --cyber-glass: linear-gradient(106deg,#101a37fa 8%,#141c39db 61%,#331e4cb0);
+}
+body #deck {
+  background-image: var(--cyber-glass),var(--cyber-scene);
+  background-position: center;
+  background-size: cover;
+}
+body.vip-screen #deck {
+  background-image: linear-gradient(118deg,#171529f7,#251b37c2 65%,#42264999),var(--cyber-scene);
+}
+body #deck:has(.premium-wallet), body #deck:has(.prism-wallet) {
+  background-image: linear-gradient(115deg,#11192bf0,#311c4faa),var(--cyber-scene);
+}
+body #topHud.section-heading, #navSubmenu .nav-menu-head {
+  background: var(--cyber-glass),var(--cyber-scene) right 42% / cover;
+}
+#deck :is(.hero,.field-banner,.future-banner,.field-region-banner,.alliance-panel-banner,.dispatch-banner,.prestige-banner,.vip-lounge-head,.vip-collection-title) {
+  background: var(--cyber-glass),var(--cyber-scene) right 45% / cover;
+  border: 1px solid var(--cyber-edge);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 #b9e3ff38,0 4px 22px #21174d52;
+}
+#deck .vip-collection-title { padding: 9px; }
+body dialog {
+  background: linear-gradient(128deg,#111c38f4,#171b36e8 68%,#362653d9),var(--cyber-scene) right top / cover;
+  border-color: #a18de9;
+  box-shadow: inset 0 2px 0 #b9ddff3f,inset 0 0 34px #8b68df25,0 16px 60px #050816c9,0 0 18px #785fe95c;
+}
+body dialog::backdrop { background: #070923c4; backdrop-filter: blur(4px); }
+#deck :is(.card,.cosmetic-card,.vip-product,.vip-tier,.vip-featured-product,.compact-row,.hq-equipped,.hq-quick-status button) {
+  background-image: var(--cyber-plate);
+  border-color: #8675bf9c;
+  box-shadow: inset 0 1px 0 #a6caff30;
+}
+body #navSubmenu, #deck :is(.vip-shop-nav,.segmented,.shop-sections) {
+  background: var(--cyber-plate);
+  border-color: #756cae;
+}
+body :is(#deck,dialog) button:not(:disabled):is([aria-pressed=true],[aria-current],.primary) {
+  border-color: #95dfff;
+  box-shadow: inset 0 0 11px #78bffb3e,0 0 6px #a484fb45;
+}
+body :is(#deck,dialog) :is(h1,h2) { color: #f2f5ff; text-shadow: 0 0 12px #92baff45; }
+
+#homeLauncher #nav { background: linear-gradient(95deg,#141c38,#211938,#101b32); }
+#homeLauncher #nav > button[data-screen="map"] { --cyber-icon: url("assets/cyberverse-ui/nav-map.webp"); }
+#homeLauncher #nav > button[data-nav-group="hq"] { --cyber-icon: url("assets/cyberverse-ui/nav-hq.webp"); }
+#homeLauncher #nav > button[data-nav-group="command"] { --cyber-icon: url("assets/cyberverse-ui/nav-ops.webp"); }
+#homeLauncher #nav > button[data-screen="operator"] { --cyber-icon: url("assets/cyberverse-ui/nav-profile.webp"); }
+#homeLauncher #nav > button[data-screen="heroes"] { --cyber-icon: url("assets/cyberverse-ui/nav-units.webp"); }
+#homeLauncher #nav > button[data-screen="vip"] { --cyber-icon: url("assets/cyberverse-ui/nav-vip.webp"); }
+#homeLauncher #nav > button[data-screen="infection"] { --cyber-icon: url("assets/cyberverse-ui/nav-nano.webp"); }
+#homeLauncher #nav > button[data-screen="championship"] { --cyber-icon: url("assets/cyberverse-ui/nav-champ.webp"); }
+#homeLauncher #nav > button[data-screen="sectors"] { --cyber-icon: url("assets/cyberverse-ui/nav-sectors.webp"); }
+#homeLauncher #nav > button[data-screen="events"] { --cyber-icon: url("assets/cyberverse-ui/nav-events.webp"); }
+#homeLauncher #nav > button:not([data-screen="alliance"]) > :first-child { visibility: hidden; }
+#homeLauncher #nav > button:not([data-screen="alliance"])::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 2px 3px 17px;
+  background: var(--cyber-icon) center / contain no-repeat;
+  mix-blend-mode: screen;
+}
+#homeLauncher #nav > button:not([data-screen="alliance"]) .nav-count { z-index: 2; }
+.cyber-gear-icon {
+  display: inline-block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex: none;
+  mix-blend-mode: screen;
+}
+#topHud .heading-emblem,.bot-portrait img,#premiumHudIcon,#packExchangeShortcut img { mix-blend-mode: screen; }
+#deck :is(.vip-lounge-head,.vip-collection-title) {
+  background: var(--cyber-glass),url("assets/cyberverse-ui/vip-banner.webp") right 10px center / auto 105% no-repeat,var(--cyber-scene) right center / cover;
+}
+#deck :is(.premium-balance,.vip-rank-feature,.vip-unlocks,.vip-lounge-progress,.event-cover:not(.event-featured)) {
+  background: var(--cyber-glass),var(--cyber-scene) right 40% / cover;
+  border: 1px solid #a48ad7;
+  border-radius: 13px;
+  box-shadow: inset 0 1px 0 #b4dfff40,0 7px 20px #100a2a70;
+}
+#deck :is(.premium-product,.vip-perk-grid>div,.vip-rank-track>button) {
+  background: var(--cyber-plate);
+  border-color: #7b70b8b0;
+}
+#deck :is(.premium-art,.hardware-model,.cyber-gear-icon) { mix-blend-mode: screen; }
+#deck .vip-crest-stage {
+  background: radial-gradient(ellipse at center,#74529a48,transparent 70%);
+}
+#homeLauncher #nav .vip-nav-emblem i:not([hidden]) { visibility: visible; z-index: 3; }
+body :is(#navSubmenu,#gameNavigation button) {
+  border-color: #9d92e9;
+  box-shadow: inset 0 1px 0 #99cfff44,0 0 12px #6e54c952;
+}
