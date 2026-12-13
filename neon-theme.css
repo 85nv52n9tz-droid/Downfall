@@ -242,3 +242,71 @@ body img[src$="/cyberverse.jpg"] { mix-blend-mode: screen; }
 #deck .hero-dossier-banner {
   background: linear-gradient(110deg,color-mix(in srgb,var(--hero-ink) 28%,#1b2040),#111830 75%),var(--cyber-scene) right center / cover;
 }
+
+/* Research uses the full game area, with the selected upgrade always in view. */
+#deck:has(.research-console) #content { width:100%; max-width:none; height:100%; padding:8px 9px 44px 42px; }
+.research-console {
+  height:100%; min-height:380px; display:grid; grid-template-rows:auto auto minmax(150px,1fr) auto;
+  gap:8px; color:#f0f3ff;
+}
+.research-overview,.research-details {
+  display:flex; align-items:center; gap:9px; border:1px solid #8781c1;
+  border-radius:12px; padding:8px 12px; background:var(--cyber-glass),var(--cyber-scene) right center / cover;
+}
+.research-overview { justify-content:space-between; }
+.research-overview h2,.research-details h2 { margin:0; font-size:clamp(16px,4vw,23px); }
+.research-overview p,.research-details p { margin:3px 0; }
+.research-overview p,.research-details small { color:#b8c9e8; }
+.research-queue { display:grid; text-align:right; color:#c5f5ff; }
+.research-tabs {
+  position:static; inset:auto; padding:0; height:auto; display:grid; gap:4px;
+  grid-template-columns:repeat(5,minmax(0,1fr)); background:none; border:0; z-index:auto;
+}
+.research-tabs button {
+  min-width:0; min-height:31px; padding:2px; font:700 clamp(9px,2.4vw,13px)/1.1 "Space Grotesk",system-ui;
+  color:var(--tree-ink); border:1px solid color-mix(in srgb,var(--tree-ink) 48%,#142044);
+  background:#141c3a; border-radius:7px;
+}
+.research-tabs button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--tree-ink) 25%,#141c3a); color:#fff; border-color:var(--tree-ink);
+}
+.research-world {
+  min-height:0; overflow:auto; overscroll-behavior:contain;
+  border:1px solid #655b93; border-radius:12px;
+  background:radial-gradient(ellipse at 50% 3%,#403274ab,transparent 65%),#0d142bdb;
+}
+.research-grid { min-width:690px; display:grid; grid-template-columns:repeat(5,minmax(128px,1fr)); gap:7px; padding:10px; }
+.research-branch { position:relative; display:flex; flex-direction:column; align-items:stretch; gap:9px; }
+.research-branch::before {
+  content:""; position:absolute; top:36px; bottom:22px; left:23px;
+  border-left:2px solid var(--tree-ink); box-shadow:0 0 10px var(--tree-ink);
+  opacity:.6; pointer-events:none;
+}
+.research-branch header {
+  display:flex; gap:4px; align-items:center; position:relative; height:auto; background:none; border:0; padding:0 4px;
+}
+.research-branch header img { width:42px; height:42px; object-fit:contain; }
+.research-branch h3 { margin:0; font-size:14px; color:var(--tree-ink); }
+#deck .research-branch .research-node {
+  position:relative; display:flex; align-items:center; min-height:52px; padding:4px; gap:4px; text-align:left;
+  border:1px solid color-mix(in srgb,var(--tree-ink) 52%,#17203c);
+  border-radius:8px 13px 13px 8px; background:linear-gradient(140deg,#212c50,#141a34);
+  font-size:12px; color:#f0f5ff;
+}
+#deck .research-node img { width:42px; height:42px; object-fit:contain; flex:none; }
+.research-node small { display:block; color:#b3c5e6; font-size:10px; }
+#deck .research-node[data-state=locked] img { filter:saturate(.45) brightness(.7); }
+#deck .research-node[data-state=complete] small { color:var(--tree-ink); }
+#deck .research-node[data-state=running] { box-shadow:inset 0 0 12px var(--tree-ink); }
+#deck .research-node[aria-pressed=true] { border-color:var(--tree-ink); box-shadow:0 0 8px color-mix(in srgb,var(--tree-ink) 45%,transparent); }
+.research-details { align-items:flex-start; border-color:var(--tree-ink); }
+.research-details>img { width:clamp(56px,16vw,95px); height:clamp(56px,16vw,95px); object-fit:contain; flex:none; }
+.research-details small { display:block; font-size:11px; }
+.research-details .research-gate { color:#ffceaa; }
+.research-details .actions { margin-top:5px; display:flex; gap:5px; }
+#deck .research-details button { min-height:34px; padding:4px 8px; }
+@media(max-width:470px) {
+  #deck:has(.research-console) #content { padding-left:8px; }
+  body:has(.research-console) #gameNavigation { top:auto; bottom:5px; transform:none; }
+  .research-details { padding:7px; font-size:12px; }
+}
