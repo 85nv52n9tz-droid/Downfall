@@ -352,3 +352,31 @@ body.vip-screen #deck,body.nano-screen #deck { top:var(--head); }
   #topHud .hud { gap:1px; }
   #topHud .hud > div { padding-inline:2px; }
 }
+
+/* Compact research nodes share one continuously connected diagram. */
+.research-world { background:radial-gradient(ellipse at 50% 8%,#273956,#0c1428 65%); }
+.research-network { width:100%; height:100%; min-height:430px; position:relative; isolation:isolate; }
+.research-wires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.research-wires path { fill:none; stroke-width:2.2px; vector-effect:non-scaling-stroke; opacity:.8; filter:drop-shadow(0 0 4px currentColor); }
+.research-wires .line-locked { opacity:.43; }
+.research-root {
+  position:absolute; left:50%; top:6.2%; transform:translate(-50%,-50%);
+  display:flex; gap:5px; align-items:center; padding:3px 9px 3px 4px;
+  border:1px solid #a8c6fa; border-radius:8px; background:#1c2d4b; color:#edf6ff; white-space:nowrap;
+}
+.research-root img { width:34px; height:34px; object-fit:contain; mix-blend-mode:screen; }
+#deck .research-network .research-node {
+  position:absolute; left:var(--node-x); top:var(--node-y); transform:translate(-50%,-50%);
+  width:17.5%; max-width:180px; min-height:48px; padding:4px; gap:4px;
+  display:flex; align-items:center; text-align:left; line-height:1.13;
+  border:1px solid color-mix(in srgb,var(--tree-ink) 58%,#101d38); border-radius:8px;
+  background:linear-gradient(155deg,#263d58,#0c162d 80%); color:#edf6ff;
+}
+#deck .research-network .research-node[aria-pressed=true] { border-color:var(--tree-ink); box-shadow:0 0 11px color-mix(in srgb,var(--tree-ink) 43%,transparent); }
+#deck .research-network .research-node>img { width:clamp(23px,4.8vw,42px); height:clamp(23px,4.8vw,42px); object-fit:contain; flex:none; }
+.research-network .research-node strong { display:block; font-size:clamp(9px,1.35vw,13px); }
+.research-network .research-node small { display:block; margin-top:2px; font-size:clamp(8px,1vw,10px); }
+@media(max-width:600px) {
+  #deck .research-network .research-node { flex-direction:column; gap:1px; text-align:center; padding:3px 1px; }
+  #deck .research-network .research-node>img { width:26px; height:26px; }
+}
