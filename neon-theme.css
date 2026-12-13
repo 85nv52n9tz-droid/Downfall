@@ -380,3 +380,30 @@ body.vip-screen #deck,body.nano-screen #deck { top:var(--head); }
   #deck .research-network .research-node { flex-direction:column; gap:1px; text-align:center; padding:3px 1px; }
   #deck .research-network .research-node>img { width:26px; height:26px; }
 }
+
+#deck .research-art {
+  position:relative; display:inline-grid; place-items:center; flex:none; isolation:isolate;
+  width:clamp(26px,4.8vw,48px); height:clamp(26px,4.8vw,48px);
+}
+#deck .research-details > .research-art { width:clamp(60px,17vw,100px); height:clamp(60px,17vw,100px); }
+#deck .research-art img { width:95%; height:95%; object-fit:contain; }
+#deck .research-art[data-grade]:not([data-grade="0"]) img {
+  filter:hue-rotate(var(--rank-hue)) saturate(1.27) brightness(1.1) drop-shadow(0 0 4px var(--tree-ink));
+}
+.research-art[data-grade]:not([data-grade="0"])::before {
+  content:""; position:absolute; z-index:-1; inset:2px; border:1px solid var(--tree-ink);
+  border-radius:8px; background:radial-gradient(ellipse,color-mix(in srgb,var(--tree-ink) 28%,#253047),transparent 72%);
+}
+.research-art[data-grade="2"]::before { border-style:double; border-width:3px; }
+.research-art[data-grade="3"]::before { box-shadow:inset 0 0 6px var(--tree-ink); transform:rotate(8deg); }
+.research-art[data-grade="4"]::before { box-shadow:0 0 7px var(--tree-ink),inset 0 0 8px var(--tree-ink); border-color:#ffe3a1; transform:rotate(13deg); }
+.research-rank-current { color:#a5f7d7; }
+.research-rank-next { color:#d3e7ff; }
+#deck .operator-loadout-stage .hero-loadout-slot { min-width:0; min-height:0; overflow:hidden; padding:5px 3px; }
+#deck .operator-loadout-stage .hero-loadout-slot .chassis-art {
+  display:grid; place-items:center; overflow:hidden; width:100%; min-width:0; height:clamp(32px,10vw,56px);
+}
+#deck .operator-loadout-stage .hero-loadout-slot .chassis-art img {
+  width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; object-position:center; transform:none;
+}
+#deck .operator-loadout-stage .hero-loadout-slot strong,#deck .operator-loadout-stage .hero-loadout-slot small { max-width:100%; overflow-wrap:anywhere; }
