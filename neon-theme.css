@@ -421,3 +421,7 @@ body.vip-screen #deck,body.nano-screen #deck { top:var(--head); }
 #deck .operator-loadout-stage .visual-stage > .full-class {
   position:absolute; inset:0; width:100%; height:100%; object-fit:contain;
 }
+
+/* These renderings use black as the matte for their light and reflections. */
+#deck .vip-skin-showcase :is(.preview-skin-stage,.march-cosmetic-preview) { isolation:auto; }
+#deck .vip-skin-showcase .luminous-model { mix-blend-mode:screen; filter:none; }
