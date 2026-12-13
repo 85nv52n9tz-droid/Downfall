@@ -310,3 +310,45 @@ body img[src$="/cyberverse.jpg"] { mix-blend-mode: screen; }
   body:has(.research-console) #gameNavigation { top:auto; bottom:5px; transform:none; }
   .research-details { padding:7px; font-size:12px; }
 }
+
+#homeLauncher #nav { grid-template-columns: repeat(7,minmax(0,1fr)); }
+#homeLauncher #nav > button { font-size:clamp(8px,2.35vw,12px); }
+#topHud #hudProfile {
+  position:relative; display:grid; place-items:center; flex:none; width:48px; height:48px;
+  min-height:0; padding:1px; border:1px solid #a3b6ff; border-radius:14px 5px 14px 5px;
+  background:radial-gradient(ellipse at 55% 32%,#443a83,#12233e 73%);
+  box-shadow:inset 0 0 8px #776cdb7d,0 0 9px #85baff55;
+}
+#topHud #hudProfile img { width:35px; height:34px; object-fit:contain; pointer-events:none; }
+#topHud #hudProfile span { font-size:8px; line-height:1; color:#e0edff; }
+#topHud .hud-wordmark {
+  display:block; font:700 8px/1.05 "Space Grotesk",system-ui;
+  color:#afd8ff; text-transform:uppercase; letter-spacing:.16em;
+}
+#topHud #hudVip {
+  position:relative; min-width:33px; min-height:37px; display:grid; place-items:center;
+  flex:none; padding:2px 3px; border:1px solid #e5b681; border-radius:8px;
+  background:linear-gradient(150deg,#49315a,#17192e); color:#ffdcaa;
+  font-size:8px; line-height:1;
+}
+#topHud #hudVip .vip-nav-emblem { width:24px; height:24px; position:relative; display:grid; place-items:center; }
+#topHud #hudVip img { width:23px; height:23px; object-fit:contain; mix-blend-mode:screen; }
+#topHud #hudVip i { position:absolute; width:6px; height:6px; right:0; top:0; border-radius:50%; background:#ffe498; box-shadow:0 0 5px #fff5aa; }
+#topHud :is(#hudProfile,#hudVip)[aria-current=page] { border-color:#98eeff; box-shadow:0 0 10px #80e5ff77; }
+.vip-screen #topHud, .nano-screen #topHud { display:flex; }
+body.vip-screen #deck,body.nano-screen #deck { top:var(--head); }
+#topHud[data-section=mail] .hud { display:flex; }
+#topHud[data-section=mail] .hud > :not(#hudVip) { display:none; }
+@media(max-width:630px) {
+  #topHud .area-identity > #areaEmblem { display:none; }
+  #topHud.section-heading { gap:3px; }
+  #topHud .area-type { flex:1 1 auto; min-width:0; }
+  #topHud .area-title,#topHud .area-caption { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #topHud #hudProfile { width:clamp(36px,11vw,48px); height:44px; }
+  #topHud #hudProfile img { width:31px; height:30px; }
+}
+@media(max-width:355px) {
+  #topHud #hudVip { min-width:26px; }
+  #topHud .hud { gap:1px; }
+  #topHud .hud > div { padding-inline:2px; }
+}

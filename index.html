@@ -3781,7 +3781,7 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
 </head>
 <body class="world-open">
 <div id="gameNavigation" aria-label="Game navigation" hidden><button id="gameBack" aria-label="Back">Back</button></div>
-<header id="topHud" class="section-heading" data-section="map"><div class="area-identity"><img id="areaEmblem" class="heading-emblem" alt=""><div class="area-type"><h1 id="areaTitle" class="area-title">Central Meridian</h1><small id="areaCaption" class="area-caption">Port Meridian</small></div></div><div class="hud" aria-label="Resources"><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:100.0%;--art-y:0.0%"></span><b id="parts"></b></div><span>Parts</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:0.0%;--art-y:33.333333333333336%"></span><b id="data"></b></div><span>Data</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:33.333333333333336%;--art-y:33.333333333333336%"></span><b id="cells"></b></div><span>Cells</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated nav-art material-art" style="--art-x:33.333333333333336%;--art-y:66.66666666666667%"></span><b id="rank"></b></div><span>Rep</span></div><button id="premiumHud" aria-label="Open Prism Cores and Premium Shop" title="Premium Shop"><span class="premium-hud-line"><img id="premiumHudIcon" class="premium-art" alt=""><b id="prismBalance">0</b></span><span class="prism-label">Cores</span><span id="prismAlert" class="prism-alert" hidden></span></button><button id="packExchangeShortcut" aria-label="Open Meridian Exchange"><img src="assets/cyberverse-ui/packs.webp" alt=""><span>Packs</span></button></div></header>
+<header id="topHud" class="section-heading" data-section="map"><div class="area-identity"><button id="hudProfile" class="hud-profile" data-screen="operator" aria-label="Operator profile" title="Operator profile"><img src="assets/cyberverse-ui/profile-command.webp" alt=""><span>Profile</span></button><img id="areaEmblem" class="heading-emblem" alt=""><div class="area-type"><small class="hud-wordmark">Downfall</small><h1 id="areaTitle" class="area-title">Central Meridian</h1><small id="areaCaption" class="area-caption">Port Meridian</small></div></div><div class="hud" aria-label="Resources"><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:100.0%;--art-y:0.0%"></span><b id="parts"></b></div><span>Parts</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:0.0%;--art-y:33.333333333333336%"></span><b id="data"></b></div><span>Data</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated system-art material-art" style="--art-x:33.333333333333336%;--art-y:33.333333333333336%"></span><b id="cells"></b></div><span>Cells</span></div><div><div class="hud-unit"><span aria-hidden="true" class="art illustrated nav-art material-art" style="--art-x:33.333333333333336%;--art-y:66.66666666666667%"></span><b id="rank"></b></div><span>Rep</span></div><button id="premiumHud" aria-label="Open Prism Cores and Premium Shop" title="Premium Shop"><span class="premium-hud-line"><img id="premiumHudIcon" class="premium-art" alt=""><b id="prismBalance">0</b></span><span class="prism-label">Cores</span><span id="prismAlert" class="prism-alert" hidden></span></button><button id="packExchangeShortcut" aria-label="Open Meridian Exchange"><img src="assets/cyberverse-ui/packs.webp" alt=""><span>Packs</span></button><button id="hudVip" class="hud-vip" data-screen="vip" title="VIP" ><span class="vip-nav-emblem"><img id="vipNavCrest" alt=""><i aria-hidden="true" hidden></i></span><span>VIP</span></button></div></header>
 <main id="world" data-realm="city" aria-labelledby="areaTitle">
 
 <canvas id="map" tabindex="0" aria-label="Port Meridian map. Drag to pan, tap to travel, or open a named location from the Signals screen. Arrow keys pan."></canvas>
@@ -3789,7 +3789,7 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
 </main>
 <dialog id="refineryDialog" aria-labelledby="refineryDialogTitle"></dialog>
 <main id="deck" class="deck" aria-labelledby="areaTitle" hidden><div id="content"></div></main>
-<section id="homeLauncher" aria-label="Map navigation"><nav id="nav" aria-label="Game areas"><button data-screen="map" title="Map" aria-current="page"><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:0.0%;--art-y:0.0%"></span><span>Map</span></button><button data-nav-group="hq" aria-controls="navSubmenu" aria-expanded="false" title="HQ menu" ><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:33.333333333333336%;--art-y:0.0%"></span><span>HQ</span></button><button hidden data-screen="alliance" title="Alliance" ><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:66.66666666666667%;--art-y:66.66666666666667%"></span><span>Alliance</span></button><button data-nav-group="command" aria-controls="navSubmenu" aria-expanded="false" title="Ops menu"><span aria-hidden="true" class="art illustrated facility-art" style="--art-x:50%;--art-y:100%"></span><span>Ops</span><i id="navOpsBadge" hidden></i></button><button data-screen="operator" title="Profile" ><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:0.0%;--art-y:66.66666666666667%"></span><span>Profile</span></button><button data-screen="heroes" title="Data units"><span aria-hidden="true">✦</span><span>Data units</span></button><button data-screen="vip" title="VIP" ><span class="vip-nav-emblem"><img id="vipNavCrest" alt=""><i aria-hidden="true" hidden></i></span><span>VIP</span></button><button data-screen="infection" title="Nano Infection"><span class="infection-nav-icon" aria-hidden="true"><img id="nanoNavIcon" alt=""></span><span>Nano</span></button><button data-screen="championship" class="champ-nav" title="Solo Championships" aria-label="Solo Championships"><img src="assets/championship/crest.webp" alt=""><span>Champ</span></button><button data-screen="sectors" title="Solo Sectors"><img class="nav-art" src="assets/sectors/logo.webp" alt=""><span>Sectors</span></button><button data-screen="events" class="events-nav" title="Events"><img class="event-nav-emblem" src="assets/events/emblems/nav.webp" alt=""><span>Events</span></button></nav></section><div id="navBackdrop" hidden></div><section id="navSubmenu" aria-label="Game shortcuts" hidden></section>
+<section id="homeLauncher" aria-label="Map navigation"><nav id="nav" aria-label="Game areas"><button data-screen="map" title="Map" aria-current="page"><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:0.0%;--art-y:0.0%"></span><span>Map</span></button><button data-nav-group="hq" aria-controls="navSubmenu" aria-expanded="false" title="HQ menu" ><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:33.333333333333336%;--art-y:0.0%"></span><span>HQ</span></button><button data-nav-group="command" aria-controls="navSubmenu" aria-expanded="false" title="Ops menu"><span aria-hidden="true" class="art illustrated facility-art" style="--art-x:50%;--art-y:100%"></span><span>Ops</span><i id="navOpsBadge" hidden></i></button><button data-screen="heroes" title="Data units"><span aria-hidden="true">✦</span><span>Data units</span></button><button data-screen="infection" title="Nano Infection"><span class="infection-nav-icon" aria-hidden="true"><img id="nanoNavIcon" alt=""></span><span>Nano</span></button><button data-screen="events" class="events-nav" title="Events"><img class="event-nav-emblem" src="assets/events/emblems/nav.webp" alt=""><span>Events</span></button><button data-screen="championship" class="champ-nav" title="Solo Championships" aria-label="Solo Championships"><img src="assets/championship/crest.webp" alt=""><span>Champ</span></button><button hidden data-screen="alliance" title="Alliance" ><span aria-hidden="true" class="art illustrated nav-art " style="--art-x:66.66666666666667%;--art-y:66.66666666666667%"></span><span>Alliance</span></button></nav></section><div id="navBackdrop" hidden></div><section id="navSubmenu" aria-label="Game shortcuts" hidden></section>
 <dialog id="fieldIntro" class="field-intro" aria-labelledby="fieldIntroTitle"></dialog>
 <dialog id="vipRevealDialog" aria-labelledby="vipRevealTitle"><div id="vipRevealContent"></div></dialog>
 <dialog id="heroRallyDialog" aria-labelledby="heroRallyTitle"></dialog>
@@ -4421,8 +4421,8 @@ function openMainTab(next){
  switchScreen(next);
 }
 const navGroups={
- hq:{title:'HQ Command',theme:'hideout',sections:[['Base',[['hideout','HQ'],['yard','Viruses'],['refinery','Refinery'],['research','Research'],['classes','Classes'],['future','Future']]]]},
- command:{title:'Operations',theme:'missions',sections:[['Field',[['marches','Marches'],['sectors','Sectors'],['missions','Daily'],['mail','Mail'],['signals','Nodes']]],['Supply',[['shop','Shop'],['inventory','Items'],['premium','Prism']]]]}
+ hq:{title:'HQ Command',theme:'hideout',sections:[['Command',[['hideout','HQ'],['research','Research'],['yard','Viruses'],['sectors','Sectors']]],['Development',[['refinery','Refinery'],['classes','Classes'],['future','Future']]]]},
+ command:{title:'Operations',theme:'missions',sections:[['Field',[['marches','Marches'],['missions','Daily'],['signals','Nodes'],['mail','Mail']]],['Supply',[['shop','Shop'],['inventory','Items'],['premium','Prism']]]]}
 };
 let navGroup=null,navDailyCount=0,navMailCount=0;
 function closeNavGroup(restore=false){
@@ -4434,7 +4434,7 @@ function closeNavGroup(restore=false){
  if(restore)trigger?.focus();
 }
 function refreshMainNav(){
- for(const b of $('nav').querySelectorAll('button')){
+ for(const b of document.querySelectorAll('#nav button,#hudProfile,#hudVip')){
   const group=navGroups[b.dataset.navGroup];
   const active=group?group.sections.some(([,items])=>items.some(([id])=>id===screen)):b.dataset.screen===screen||(b.dataset.screen==='operator'&&screen==='classes');
   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -4477,6 +4477,7 @@ $('nav').onclick=e=>{
  if(b.dataset.navGroup)showNavGroup(b.dataset.navGroup);
  else if(b.dataset.screen){closeNavGroup();openMainTab(b.dataset.screen);}
 };
+for(const id of ['hudProfile','hudVip'])$(id).onclick=()=>{closeNavGroup();openMainTab($(id).dataset.screen);};
 $('navSubmenu').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.closeNav!==undefined){closeNavGroup(true);return;}
@@ -4677,24 +4678,23 @@ function drawActionScene(g,w,h,t,m){
  glow.addColorStop(0,color+'33');glow.addColorStop(1,'#081522');
  g.fillStyle=glow;g.fillRect(0,0,w,h);
  const ground=y+size*.42;
- g.strokeStyle=color+'53';g.lineWidth=1;
- g.beginPath();g.ellipse(x,ground,w*.34,h*.13,0,0,Math.PI*2);g.stroke();
- for(let i=0;i<7;i++)path(g,[[w*i/7,ground+h*.15],[x+(i-3)*unit*.05,ground-h*.12]],color+'21');
+ drawEnergyPulse(g,x,ground,0,color,w*.35,h*.105,.26);
+ const stagePhase=reducedEffects.matches?0:t*Math.PI*2;
+ for(let i=0;i<7;i++){
+  const orbit=stagePhase+i*Math.PI*2/7;
+  drawEnergyPulse(g,x+Math.cos(orbit)*w*.30,ground+Math.sin(orbit)*h*.08,orbit+Math.PI/2,color,6,2.4,.27+.20*(1+Math.sin(orbit)));
+ }
  if(m.type==='bot'){
   const phase=reducedEffects.matches?0:t;
   const diameter=Math.min(w*.75,h*.84);
-  g.save();
-  g.strokeStyle=color+'62';
-  g.setLineDash([3,6]);
-  g.lineDashOffset=-phase*36;
-  g.beginPath();g.ellipse(x,ground,w*.30,h*.12,0,0,Math.PI*2);g.stroke();
-  g.restore();
   if(m.tier>1||save.prestige){
    const wave=Math.sin(phase*Math.PI*2),pulse=Math.sin(phase*Math.PI)**2;
    const drift=m.key===0?wave*16:m.key===2?wave*25:0;
    const lift=m.key===1?pulse*13:m.key===2?pulse*24:wave*6;
    const zoom=m.key===1?1+.12*pulse:1;
+   g.save();g.globalCompositeOperation='screen';
    sceneSprite(g,m.sprite,x+drift,y-lift,diameter*zoom,diameter*zoom,wave*(m.key===2?.18:.07),1);
+   g.restore();
   }
   else drawVirusFrame(g,m.key,x,y,diameter,phase);
   return;
@@ -5364,7 +5364,7 @@ function drawTerrain(origin,sites,now){
 const view={x:player.x,y:player.y,z:1,width:1,height:1};
 let homeFraming=false;
 function mapVerticalRatio(){return mapLayer==='alliance'?W/(2*H):1;}
-function homeZoom(){return .875*Math.min(view.width/W,view.height/(H*mapVerticalRatio()));}
+function homeZoom(){return (mapLayer==='city'&&!prestigeMapReady ? .99 : .875)*Math.min(view.width/W,view.height/(H*mapVerticalRatio()));}
 function alignMapHome(){
  const home=realmHome(mapLayer);
  view.z=homeZoom();
@@ -5445,7 +5445,7 @@ function release(e){
  const p=mapPoint(relative(e)),sector=sectorIndex(p.x,p.y);
  const tapPoint=relative(e);
  if(mapLayer==='alliance'){openTerritoryDistrict(territoryDistrictAt(p.x,p.y),tapPoint);return;}
- const available=mapVisibleSites();
+ const available=visibleNodes();
  const node=[realmHome(mapLayer),...available].filter(n=>mapSiteHit(n,tapPoint))
   .sort((a,b)=>markerTapDistance(a,tapPoint)-markerTapDistance(b,tapPoint))[0];
  if(node){
@@ -5761,7 +5761,7 @@ function structureSize(site){
   const type=meridianLandmark(site);
   if(type==='boss')return Math.min(view.z*179,180);
   if(type==='income')return Math.min(view.z*120,125);
-  if(type)return Math.min(view.z*92,91);
+  if(type)return Math.min(view.z*79,82);
  }
  return mapLayer==='city'?Math.min(view.z*(site.cityBoss?104:site.base?103:90),115):site.cityBoss?clamp(view.z*136,33,137):site.boss||site.pvpEnemy?clamp(view.z*106,28,111):site.ally?clamp(view.z*71,23,78):site.facility==='solo'?clamp(view.z*91,view.z<.16?11:26,99):hqSize();
 }
@@ -5860,7 +5860,7 @@ function drawMeridianLandmark(site,p,type,kind,active){
   ctx.strokeStyle=color+(active?'ee':'85');ctx.lineWidth=active?1.8:1;ctx.stroke();
  }
  ctx.globalCompositeOperation='screen';
- ctx.globalAlpha=dimmed?.47:1;
+ ctx.globalAlpha=dimmed?.76:1;
  ctx.drawImage(image,cell%columns*w,Math.floor(cell/columns)*h,w,h,p.x-size*.5,p.y-size*.9,size,size);
  ctx.restore();
  if(type==='income'){
@@ -5954,7 +5954,7 @@ function renderMap(now){
   rect(ctx,0,0,view.width,view.height,illustratedCity?'#101a2b':'#071810');
   const origin=screenPoint({x:0,y:0});
   if(mapLayer==='alliance'){drawDistrictTerritory(now,wallTime);updateMapStatus();requestAnimationFrame(renderMap);return;}
-  const sites=[realmHome(mapLayer),...mapVisibleSites()];
+  const sites=[realmHome(mapLayer),...visibleNodes()];
   drawTerrain(origin,sites,now);
   ctx.save();
   if(illustratedCity)clipMeridianHq();
@@ -5979,7 +5979,6 @@ function renderMap(now){
   const labels=[],activeTargets=new Set(marches.map(m=>m.id));
   for(const site of sites){
    const scanning=Boolean(site.id&&save.autoScan?.current===site.id);
-   if(!scanning&&view.z<.11&&!site.base&&site.facility!=='alliance'&&site.facility!=='solar'&&!site.rally&&!knownToolCache(site))continue;
    const p=screenPoint(site);
    if(p.x< -75||p.x>view.width+75||p.y< -42||p.y>view.height+(site.base?structureSize(site):largeMapMarker(site)?110:42))continue;
    const kind=mapSiteKind(site);
@@ -7402,20 +7401,11 @@ function scan(){
  persist();sync();
 }
 const soloGatherVisible=n=>layerOf(n)!=='city'||!n.stock||save.soloSurvey?.includes(n.id);
-const visibleNodes=()=>nodes.filter(n=>soloGatherVisible(n)&&!gatherSiteDepleted(n)&&(!n.ally||Boolean(memberAtSite(n)))&&layerOf(n)===mapLayer&&!sectorLock(sectorIndex(n.x,n.y),mapLayer)&&(!(n.npc||n.scanOnly)||save.discovered.includes(n.id)));
-function mapVisibleSites(){
- const available=visibleNodes();
- if(mapLayer!=='city'||prestigeMapReady||view.z>=homeZoom()*1.65)return available;
- const limits={gather:2,attack:3,income:1,boss:1},counts=new Map();
- const important=new Set(save.marches.filter(m=>(m.layer||'city')==='city').map(m=>m.id));
- const prioritized=site=>site===selected||important.has(site.id)||save.autoScan?.current===site.id;
- const priority=site=>prioritized(site)?0:site.facility==='solo'&&holdStatus(site)?1:mapSiteKind(site)==='secured'?3:2;
- return available.sort((a,b)=>priority(a)-priority(b)).filter(site=>{
-  const type=meridianLandmark(site);
-  if(!type)return true;
-  const key=sectorIndex(site.x,site.y)+':'+type,count=counts.get(key)||0;
-  if(count>=limits[type]&&!prioritized(site))return false;
-  counts.set(key,count+1);
+function visibleNodes(){
+ return nodes.filter(node=>{
+  if(layerOf(node)!==mapLayer||sectorLock(sectorIndex(node.x,node.y),mapLayer))return false;
+  if(node.ally&&!memberAtSite(node)||!soloGatherVisible(node)||gatherSiteDepleted(node))return false;
+  if(node.npc||node.scanOnly)return save.discovered.includes(node.id)&&!soloPatrolCleared(node);
   return true;
  });
 }
@@ -7729,14 +7719,19 @@ const skinTrails={
  'jade-wing':['chevron',30],stormbyte:['bolt',31],'rift-wake':['prism',36],'solar-comet':['prism',43],'exchange-boreal':['hex',33],'exchange-phantom':['prism',35],'exchange-comet':['bolt',30],'exchange-spectral':['hex',36]
 };
 const escortRoute={color:'#a6ffad',shape:'hex',mode:'escort'};
+function drawEnergyPulse(g,x,y,angle,color,length,width,opacity=1){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(length,width);g.globalAlpha*=opacity;
+ const halo=g.createRadialGradient(.12,0,.03,0,0,1);
+ halo.addColorStop(0,'#f2f8ffdc');halo.addColorStop(.25,color+'b0');halo.addColorStop(1,color+'00');
+ g.fillStyle=halo;g.fillRect(-1,-1,2,2);g.restore();
+}
 function drawCyberverseTrail(g,points,color,offset,mode){
- const dash=mode==='gather'?6:10,gap=mode==='gather'?8:7;
+ const mining=mode==='gather',pulse=.5+.5*Math.sin(offset*.035);
  g.save();g.lineCap='round';g.lineJoin='round';
- path(g,points,'#080b1cdd',false,7);
- path(g,points,color+'45',false,4.6);
- path(g,points,'#36435e',false,2.4);
- g.setLineDash([dash,gap]);g.lineDashOffset=offset%(dash+gap);
- path(g,points,color+'e8',false,1.9);
+ path(g,points,color+'21',false,mining?6:8);
+ path(g,points,color+'37',false,3.1);
+ g.globalAlpha=.55+.24*pulse;
+ path(g,points,color+'82',false,1.25);
  g.restore();
 }
 function drawCyberverseLink(g,x,y,angle,size,style){
@@ -7772,10 +7767,9 @@ function drawFlowingRoute(march,now,style,reverse=false,skin=null){
    const t=(n*spacing+flow-start)/len,x=a.x+dx*t,y=a.y+dy*t;
    if(x< -12||x>view.width+12||y< -12||y>view.height+12)continue;
    const accent=skinTrail&&n%2===0;
-   const glyph=accent?{shape:skinTrail[0],color:glow}:style;
    const angle=Math.atan2(dy,dx)+(reverse?Math.PI:0);
-   ctx.save();ctx.shadowBlur=6;ctx.shadowColor=glyph.color;
-   drawCyberverseLink(ctx,x,y,angle,accent?6.1:5.6,glyph);ctx.restore();
+   const width=style.mode==='gather'?3.4:4.5;
+   drawEnergyPulse(ctx,x,y,angle,accent?glow:style.color,spacing*.43,width,accent?.88:.73);
   }
  }
 }
@@ -7956,7 +7950,7 @@ function drawVirusFrame(g,index,x,y,size,phase){
   for(let i=0;i<3;i++){
    const orbit=angle+i*Math.PI*2/3;
    const px=x+Math.cos(orbit)*size*.37,py=y+Math.sin(orbit)*size*.27;
-   drawCyberverseLink(g,px,py,orbit+Math.PI/2,Math.max(2,size*.048),{color:ink,shape:'diamond'});
+   drawEnergyPulse(g,px,py,orbit+Math.PI/2,ink,Math.max(3,size*.08),Math.max(1.5,size*.038),.69);
   }
  }
  g.restore();
@@ -7983,7 +7977,7 @@ function drawMarchSkin(g,p,angle,t,skin,animate=true,tint=skin.color,traveling=t
   const orbit=phase*1.8;
   for(let i=0;i<3;i++){
    const a=orbit+i*2*Math.PI/3;
-   drawCyberverseLink(g,Math.cos(a)*size*.41,Math.sin(a)*size*.23,a+Math.PI/2,3.1,{color:tint,shape:style});
+   drawEnergyPulse(g,Math.cos(a)*size*.41,Math.sin(a)*size*.23,a+Math.PI/2,tint,5.3,2.6,.81);
   }
  }
  g.restore();
@@ -9606,8 +9600,8 @@ function itinerary(node){
 const marchBoostPrice=4;
 function marchTravelTime(distance,reinforcing=false){
  const pace=marchSpeed();
- const unitsPerSecond=reinforcing?390:175;
- return Math.round(clamp(distance/unitsPerSecond/pace*1000,reinforcing?2900:5200,reinforcing?16000:46000));
+ const unitsPerSecond=reinforcing?225:92;
+ return Math.round(clamp(distance/unitsPerSecond/pace*1000,reinforcing?7500:13000,reinforcing?42000:110000));
 }
 function marchStage(m,now){
  if(now<m.arrive)return {id:'outbound',name:m.reinforce?'Reinforcing':'Outbound',start:m.start,end:m.arrive};
@@ -11859,7 +11853,7 @@ $('heroRallyDialog').addEventListener('click',e=>{
  }else if(joinMemberRally(id,dialog.dataset.squad,hero)){fieldReview=null;delete fieldSquads[id];}
  dialog.close();persist();render();
 });
-for(const [selector,index] of [['[data-screen=map]',15],['[data-nav-group=hq]',0],['[data-screen=alliance]',9],['[data-nav-group=command]',7],['[data-screen=operator]',6],['[data-screen=heroes]',5]]){
+for(const [selector,index] of [['[data-screen=map]',15],['[data-nav-group=hq]',0],['[data-screen=alliance]',9],['[data-nav-group=command]',7],['[data-screen=heroes]',5]]){
  const button=$('nav').querySelector(selector),img=document.createElement('img');
  img.className='nav-standalone';img.src=sectionImages[index];img.alt='';
  button.replaceChild(img,button.firstElementChild);
