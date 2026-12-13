@@ -5084,7 +5084,8 @@ function drawSectorBlock(col,row,origin){
  if(mapLayer==='alliance')return;
  const index=row*worldCols+col,gate=sectorLock(index);
  if(!gate)return;
- const x=origin.x+col*W*view.z,y=origin.y+row*H*view.z,w=W*view.z,h=H*view.z;
+ const scale=mapScale(),w=W*scale,h=H*scale;
+ const x=origin.x+col*w,y=origin.y+row*h;
  ctx.save();
  const city=mapLayer==='city'&&!prestigeMapReady;
  if(!city){
@@ -5268,7 +5269,7 @@ function drawMeridianBoundary(origin,scale,now,isLocked){
  ctx.restore();
 }
 function drawMeridianMap(origin,left,top,right,bottom,sites,now){
- const scale=view.z,roads=[],access=[],junctions=[];
+ const scale=mapScale(),roads=[],access=[],junctions=[];
  const seconds=reducedEffects.matches?0:now/1000;
  const locks=new Map();
  const isLocked=index=>{
@@ -5337,10 +5338,11 @@ function drawMeridianMap(origin,left,top,right,bottom,sites,now){
  ctx.restore();
 }
 function drawTerrain(origin,sites,now){
- const left=Math.max(0,Math.floor(-origin.x/(W*view.z)));
- const top=Math.max(0,Math.floor(-origin.y/(H*view.z)));
- const right=Math.min(worldCols-1,Math.floor((view.width-origin.x)/(W*view.z)));
- const bottom=Math.min(worldRows-1,Math.floor((view.height-origin.y)/(H*view.z)));
+ const scale=mapScale();
+ const left=Math.max(0,Math.floor(-origin.x/(W*scale)));
+ const top=Math.max(0,Math.floor(-origin.y/(H*scale)));
+ const right=Math.min(worldCols-1,Math.floor((view.width-origin.x)/(W*scale)));
+ const bottom=Math.min(worldRows-1,Math.floor((view.height-origin.y)/(H*scale)));
  if(mapLayer==='city'&&!prestigeMapReady)drawMeridianMap(origin,left,top,right,bottom,sites,now);
  else{
   const schematic=(right-left+1)*(bottom-top+1)>20;
@@ -5369,11 +5371,14 @@ function drawTerrain(origin,sites,now){
 const view={x:player.x,y:player.y,z:1,width:1,height:1};
 let homeFraming=false;
 function mapVerticalRatio(){return mapLayer==='alliance'?W/(2*H):1;}
-function homeZoom(){return (mapLayer==='city'&&!prestigeMapReady ? .99 : .875)*Math.min(view.width/W,view.height/(H*mapVerticalRatio()));}
+// Give Port Meridian more room around its landmarks while preserving world coordinates and sprite sizes.
+function mapSpacing(){return mapLayer==='city'&&!prestigeMapReady?1.42:1;}
+function mapScale(){return view.z*mapSpacing();}
+function homeZoom(){return (mapSpacing()>1 ? .92 : .875)*Math.min(view.width/W,view.height/(H*mapVerticalRatio()));}
 function alignMapHome(){
  const home=realmHome(mapLayer);
  view.z=homeZoom();
- view.x=home.x;view.y=home.y-view.height*.045/(view.z*mapVerticalRatio());
+ view.x=home.x;view.y=home.y-view.height*.045/(mapScale()*mapVerticalRatio());
  constrainView();
 }
 function frameMapHome(){
@@ -5385,7 +5390,7 @@ const pointers=new Map();
 let gesture=null;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function constrainView(){
- const x=view.width/2/view.z,y=view.height/2/(view.z*mapVerticalRatio());
+ const scale=mapScale(),x=view.width/2/scale,y=view.height/2/(scale*mapVerticalRatio());
  const minX=mapLayer==='pvp'?Math.max(0,centerCol-5)*W:0,maxX=mapLayer==='pvp'?Math.min(worldCols,centerCol+6)*W:worldW;
  const minY=mapLayer==='pvp'?Math.max(0,centerRow-5)*H:0,maxY=mapLayer==='pvp'?Math.min(worldRows,centerRow+6)*H:worldH;
  view.x=x>=(maxX-minX)/2?(maxX+minX)/2:clamp(view.x,minX+x,maxX-x);
@@ -5402,13 +5407,21 @@ function resize(){
  constrainView();
 }
 new ResizeObserver(resize).observe(canvas);
-const mapPoint=p=>({x:(p.x-view.width/2)/view.z+view.x,y:(p.y-view.height/2)/(view.z*mapVerticalRatio())+view.y});
-const screenPoint=p=>({x:(p.x-view.x)*view.z+view.width/2,y:(p.y-view.y)*view.z*mapVerticalRatio()+view.height/2});
+function mapPoint(p){
+ const scale=mapScale();
+ return {x:(p.x-view.width/2)/scale+view.x,y:(p.y-view.height/2)/(scale*mapVerticalRatio())+view.y};
+}
+function screenPoint(p){
+ const scale=mapScale();
+ return {x:(p.x-view.x)*scale+view.width/2,y:(p.y-view.y)*scale*mapVerticalRatio()+view.height/2};
+}
 function zoom(scale,p={x:view.width/2,y:view.height/2}){
  homeFraming=false;const anchor=mapPoint(p);
- view.z=clamp(view.z*scale,Math.min(.12,Math.min(view.width/worldW,view.height/(worldH*mapVerticalRatio()))*.93),Math.max(1.9,homeZoom()));
- view.x=anchor.x-(p.x-view.width/2)/view.z;
- view.y=anchor.y-(p.y-view.height/2)/(view.z*mapVerticalRatio());
+ const minimum=Math.min(.12,Math.min(view.width/worldW,view.height/(worldH*mapVerticalRatio()))*.93)/mapSpacing();
+ view.z=clamp(view.z*scale,minimum,Math.max(1.9,homeZoom()));
+ const point=mapPoint(p);
+ view.x+=anchor.x-point.x;
+ view.y+=anchor.y-point.y;
  constrainView();
 }
 $('zoomIn').onclick=()=>zoom(1.24);
@@ -5435,7 +5448,8 @@ canvas.onpointermove=e=>{
  if(gesture.drag){
   homeFraming=false;trackedMapMarch=null;follow=false;canvas.classList.add('drag');
   if(p.span&&last.span)zoom(p.span/last.span,last);
-  view.x-=(p.x-last.x)/view.z;view.y-=(p.y-last.y)/(view.z*mapVerticalRatio());constrainView();
+  const scale=mapScale();
+  view.x-=(p.x-last.x)/scale;view.y-=(p.y-last.y)/(scale*mapVerticalRatio());constrainView();
   gesture.p=p;
  }
 };
@@ -5469,7 +5483,7 @@ canvas.onkeydown=e=>{
  if(mapLayer==='alliance'&&e.key==='Enter'){e.preventDefault();openTerritoryDistrict(territoryDistrictAt(view.x,view.y));return;}
  const delta={ArrowLeft:[-70,0],ArrowRight:[70,0],ArrowUp:[0,-70],ArrowDown:[0,70]}[e.key];
  if(!delta)return;
- e.preventDefault();homeFraming=false;trackedMapMarch=null;follow=false;view.x+=delta[0]/view.z;view.y+=delta[1]/(view.z*mapVerticalRatio());constrainView();
+ e.preventDefault();homeFraming=false;trackedMapMarch=null;follow=false;const scale=mapScale();view.x+=delta[0]/scale;view.y+=delta[1]/(scale*mapVerticalRatio());constrainView();
 };
 const near=node=>Math.hypot(player.x-node.x,player.y-node.y)<28;
 const districtLayouts=new Map();
@@ -6083,7 +6097,7 @@ function renderMap(now){
    else{
     const center=screenPoint(scanPulse);
     ctx.strokeStyle='rgba(138,255,141,'+(1-t)+')';ctx.lineWidth=2;
-    ctx.beginPath();ctx.arc(center.x,center.y,scanPulse.range*view.z*t,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(center.x,center.y,scanPulse.range*mapScale()*t,0,Math.PI*2);ctx.stroke();
    }
   }
   if(!illustratedCity||route?.length){
