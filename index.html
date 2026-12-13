@@ -2233,14 +2233,14 @@ img.full-class,img.signature-pose{object-fit:contain;background:none!important}
 #deck .segmented button{letter-spacing:.015em}
 #deck #content .action-price{display:inline-block;font:600 9px/1.45 'IBM Plex Mono',monospace;color:#d1e1e3;background:#071722c9;border:1px solid #7fc4cf48;border-radius:4px;padding:2px 4px}
 #deck #content .action-name{font-size:11px;line-height:1.1;font-weight:600}
-#deck #content :is(button[data-build],button[data-tech],button[data-train],button[data-buy],button[data-buy-supplies],button[data-premium-buy],button[data-vip-buy]){display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;color:var(--action-ink,#eefaff);border-color:var(--action-line,#557990);background:linear-gradient(125deg,var(--action-bg,#234449),#102331);box-shadow:inset 0 1px 0 #fff2}
+#deck #content :is(button[data-build],button[data-tech],button[data-train],button[data-promote-virus],button[data-buy],button[data-buy-supplies],button[data-premium-buy],button[data-vip-buy]){display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;color:var(--action-ink,#eefaff);border-color:var(--action-line,#557990);background:linear-gradient(125deg,var(--action-bg,#234449),#102331);box-shadow:inset 0 1px 0 #fff2}
 #deck #content button[data-build]{--action-ink:#fff3cf;--action-line:#af8647;--action-bg:#514022;border-left:3px solid #e6b76c}
 #deck #content button[data-tech]{--action-ink:#f6d8ff;--action-line:#9065b7;--action-bg:#3b2458;border-bottom:2px solid #b889e7}
-#deck #content button[data-train]{--action-ink:#c2fff3;--action-line:#548f8d;--action-bg:#155254;border-radius:9px 3px 9px 3px}
+#deck #content :is(button[data-train],button[data-promote-virus]){--action-ink:#c2fff3;--action-line:#548f8d;--action-bg:#155254;border-radius:9px 3px 9px 3px}
 #deck #content :is(button[data-buy],button[data-buy-supplies],button[data-vip-buy]){--action-ink:#ffdfa4;--action-line:#9f804d;--action-bg:#49361e;border-radius:4px 9px 4px 9px}
 #deck #content :is(button[data-premium-buy],button[data-premium-claim]){--action-ink:#f2dcff;--action-line:#9465c0;--action-bg:#45265b;border-color:var(--action-line);background:linear-gradient(150deg,var(--action-bg),#192940);color:var(--action-ink)}
 #deck #content :is(button[data-open-hq],button[data-read],button[data-target],button[data-menu],button[data-shop-item],button[data-milestone-open],button[data-hq-story]){border-style:dashed;border-color:#52849a;color:#bbecfb;background:#142a38;border-radius:6px}
-#deck #content :is(button[data-build],button[data-tech],button[data-train],button[data-buy],button[data-buy-supplies],button[data-premium-buy],button[data-premium-claim],button[data-vip-buy]):disabled{opacity:.53;box-shadow:none}
+#deck #content :is(button[data-build],button[data-tech],button[data-train],button[data-promote-virus],button[data-buy],button[data-buy-supplies],button[data-premium-buy],button[data-premium-claim],button[data-vip-buy]):disabled{opacity:.53;box-shadow:none}
 #deck #content .operation-description{font-family:'Barlow',system-ui;color:#b6d5df;font-size:12px;font-weight:600;line-height:1.35}
 #deck #content .operation-badges{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 7px}
 #deck #content .operation-badges span{padding:3px 5px;border:1px solid #638394;border-radius:5px;background:#0a222c;color:#c0e3ea;font:600 9px 'IBM Plex Mono',monospace}
@@ -3399,7 +3399,7 @@ body:has(#world:not([hidden])) #toast{bottom:calc(var(--map-nav) + 14px + env(sa
 .virus-campus .virus-collect{position:absolute;top:1px;right:1px;min-height:30px;background:#bbf9ae;color:#152b29;border-color:#e0ffc9}
 .virus-lab-detail{padding:8px;border:1px solid var(--virus-ink);border-radius:10px;background:#142639}
 .virus-lab-detail p{margin:6px 0}
-.virus-lab-detail button[data-train]{display:grid;gap:2px;margin:6px 0}
+.virus-lab-detail button:is([data-train],[data-promote-virus]){display:grid;gap:2px;margin:6px 0}
 .virus-batch{display:flex;align-items:center;gap:8px}
 .virus-batch input{width:75px}
 .virus-enemy-garrison{display:grid;gap:3px;margin-top:6px;font-size:.74rem;color:#ffd0b8}
@@ -4810,21 +4810,20 @@ function renderBotCard(){
    (!virusUnlocked(virus)?'Locked · HQ '+virus.hq:ready?'Batch ready':job?'<time data-clock="'+job.end+'">'+queueClock(job)+'</time>':'Lab Lv. '+virusLabLevel(virus))+
    '</small></button>'+(ready?'<button class="virus-collect" data-collect-virus="'+virus.id+'" aria-label="Collect '+job.count+' '+virus.name+'">✓ '+job.count+'</button>':'')+'</article>';
  }).join('')+'</div>';
- const max=virusBatchLimit(b),count=clamp(virusBatchCounts[b.id]||1,1,Math.max(1,max));
+ const max=virusBatchLimit(b),promoteMax=virusPromotionLimit(b,tier),limit=Math.max(max,promoteMax);
+ const count=clamp(virusBatchCounts[b.id]||1,1,Math.max(1,limit));
  const upgrade=virusLabLevel(b)<virusLabCap()&&virusUnlocked(b);
- const duration=clockText(virusTrainingDuration(b,count,tier)),cost=virusTrainingCost(b,count,tier);
  const tierRail='<div class="virus-tier-rail" aria-label="Virus tiers">'+virusTiers[b.id].map((variant,i)=>{
   const choice=i+1,reason=virusTierGate(b,choice);
   return '<button data-virus-tier="'+choice+'" aria-pressed="'+(tier===choice)+'" data-locked="'+!!reason+'">'+
    '<img src="'+virusTierArt(b,choice)+'" alt=""><b>Tier '+virusTierMarks[i]+'</b><small>'+variant.name+'</small>'+
    (reason?'<small class="virus-tier-lock">HQ '+variant.hq+' · Lab '+variant.hq+'</small>':'<small>'+(num(readyVirusTiers(b)[i])+' ready')+'</small>')+'</button>';
  }).join('')+'</div>';
- const queue=q?'<section class="virus-current-job">'+queueLine(q.ready?'Ready to collect · '+q.count:'Compiling '+q.count+' · Tier '+virusTierMarks[(q.tier||1)-1],q.ready?null:q)+
+ const queue=q?'<section class="virus-current-job">'+queueLine(q.ready?'Ready to collect · '+q.count:(q.fromTier?'Promoting ':'Compiling ')+q.count+' · Tier '+virusTierMarks[(q.tier||1)-1],q.ready?null:q)+
   (q.ready?'<button data-collect-virus="'+b.id+'">Collect '+q.count+'</button>':'')+'</section>':'';
  const controls=lock?'<p class="virus-tier-denied"><b>Access denied</b> · '+lock+'</p>':q?'': 
-  '<label class="virus-batch">Batch size <input type="number" inputmode="numeric" min="1" max="'+Math.max(1,max)+'" value="'+count+'" data-virus-batch="'+b.id+'"> <button data-virus-max="'+b.id+'" '+(!max?'disabled':'')+'>Max '+max+'</button></label>'+
-  '<button class="primary" data-train="'+b.id+'" data-tier="'+tier+'" data-count="'+count+'" '+(!canTrain(b.id,count,tier)||!canPay(cost)?'disabled':'')+'>'+
-  '<b data-virus-batch-label>Train '+count+' · '+duration+'</b><small data-virus-batch-cost>'+costText(cost)+'</small></button>';
+  '<label class="virus-batch">Batch size <input type="number" inputmode="numeric" min="1" max="'+Math.max(1,limit)+'" value="'+count+'" data-virus-batch="'+b.id+'"> <button data-virus-max="'+b.id+'" '+(!limit?'disabled':'')+'>Max '+limit+'</button></label>'+
+  virusBatchButton(b,count,tier,false)+(promoteMax?virusBatchButton(b,count,tier,true):'');
  return '<div class="virus-training-room"><section class="virus-dossier" style="--virus-ink:'+b.color+'"><div class="virus-dossier-head"><div><small>'+b.building+'</small><h2>'+config.name+'</h2></div><b>Tier '+tierName+'</b></div>'+
   '<div class="bot-stage virus-tier-stage" data-model="'+unitIndex+'" data-tier="'+tier+'" data-locked="'+!!lock+'" style="--bot-glow:'+b.color+'60">'+stageActionArt(virusMotions[unitIndex].name)+
   '<div class="bot-portrait"><img src="'+virusTierArt(b,tier)+'" alt="'+config.name+'"></div><div class="stage-tools"><span></span>'+motionButton('bot')+'</div></div>'+tierRail+
@@ -4904,15 +4903,16 @@ $('content').onsubmit=e=>{
 $('content').oninput=e=>{
  const id=e.target.dataset.virusBatch;
  if(id){
-  const virus=bots.find(b=>b.id===id),count=e.target.valueAsNumber,button=document.querySelector('[data-train="'+id+'"]');
-  if(!virus||!button)return;
-  button.dataset.count=count;
-  const valid=Number.isInteger(count)&&count>=1&&count<=virusBatchLimit(virus);
-  if(valid)virusBatchCounts[id]=count;
-  const tier=Number(button.dataset.tier);
-  button.disabled=!valid||!canTrain(id,count,tier)||!canPay(virusTrainingCost(virus,count,tier));
-  button.querySelector('b').textContent=valid?'Train '+count+' · '+clockText(virusTrainingDuration(virus,count,tier)):'Enter a valid batch size';
-  button.querySelector('small').textContent=valid?costText(virusTrainingCost(virus,count,tier)):'';
+  const virus=bots.find(b=>b.id===id),count=e.target.valueAsNumber;
+  if(!virus)return;
+  if(Number.isInteger(count)&&count>=1&&count<=Number(e.target.max))virusBatchCounts[id]=count;
+  for(const button of $('content').querySelectorAll('[data-train],[data-promote-virus]')){
+   button.dataset.count=count;
+   const batch=virusBatchOffer(virus,count,Number(button.dataset.tier),Boolean(button.dataset.promoteVirus));
+   button.disabled=batch.disabled;
+   button.querySelector('b').textContent=batch.label;
+   button.querySelector('small').textContent=batch.detail;
+  }
   return;
  }
  if(updateFormationDraft(e.target))return;
@@ -4933,7 +4933,7 @@ $('content').onclick=e=>{
  if(d.stageMotion){playStageMove(button);return;}
  if(d.virusMax){
   const virus=bots.find(b=>b.id===d.virusMax),input=$('content').querySelector('[data-virus-batch]');
-  if(virus&&input){input.value=virusBatchLimit(virus);input.dispatchEvent(new Event('input',{bubbles:true}));}
+  if(virus&&input){input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}));}
   return;
  }
  if(d.cosmeticPreview){playCosmeticPreview(button);return;}
@@ -6413,16 +6413,35 @@ const trainingJobs=()=>Object.values(save.virusTraining||{});
 const virusLabLevel=virus=>save.virusLabs?.[virus.id]||(1+prestigeOffset());
 const virusLabCap=()=>Math.min(level('core'),level('yard'));
 const virusLabCost=virus=>withNullglass(campaignCost([55,40,3].map(n=>n*(virusLabLevel(virus)-prestigeOffset())*(1+Math.floor((virus.hq-prestigeOffset())/5)))),save.prestige?1+Math.floor((virusLabLevel(virus)-11)/3):0);
+const virusLabBatchSize=virus=>3+virusLabLevel(virus)*2+(premiumActive('training')?3:0);
 function virusBatchLimit(virus){
- return Math.max(0,Math.min(3+virusLabLevel(virus)*2+(premiumActive('training')?3:0),troopCap()-troopCount()));
+ return Math.max(0,Math.min(virusLabBatchSize(virus),troopCap()-troopCount()));
+}
+function virusPromotionLimit(virus,tier){
+ return tier>=2&&tier<=3?Math.min(virusLabBatchSize(virus),readyVirusTiers(virus)[tier-2]):0;
+}
+function virusBatchOffer(virus,count,tier,promote){
+ const limit=promote?virusPromotionLimit(virus,tier):virusBatchLimit(virus);
+ const valid=Number.isInteger(count)&&count>=1&&count<=limit;
+ const cost=valid?virusTrainingCost(virus,count,tier):[];
+ if(valid&&promote){
+  const previous=virusTrainingCost(virus,count,tier-1);
+  cost.forEach((value,i)=>{cost[i]=Math.max(0,value-previous[i]);});
+ }
+ const duration=valid?Math.round(virusTrainingDuration(virus,count,tier)*(promote?.5:1)):0;
+ const title=promote?'Promote '+(valid?count+' ':'')+'Tier '+virusTierMarks[tier-2]+' → '+virusTierMarks[tier-1]:'Train'+(valid?' '+count:'');
+ return {cost,duration,label:title+(valid?' · '+clockText(duration):''),
+  detail:valid?costText(cost):limit?'Choose 1–'+limit:promote?'No units available':'Storage full',
+  disabled:!valid||Boolean(virusTierGate(virus,tier))||level('yard')<1||Boolean(save.virusTraining?.[virus.id])||!canPay(cost)};
+}
+function virusBatchButton(virus,count,tier,promote){
+ const offer=virusBatchOffer(virus,count,tier,promote);
+ return '<button class="primary" '+(promote?'data-promote-virus':'data-train')+'="'+virus.id+'" data-tier="'+tier+'" data-count="'+count+'" '+(offer.disabled?'disabled':'')+'>'+
+  '<b>'+offer.label+'</b><small>'+offer.detail+'</small></button>';
 }
 function virusTrainingDuration(virus,n,tier=1){
  const speed=(1+.16*(virusLabLevel(virus)-prestigeOffset()-1))*(1+supplyEffects.cells.value());
  return Math.max(30000,Math.round((42+n*(23+virus.hq*2))*[1,1.31,1.68][tier-1]*1000*(1-perk('medic',.30))*(1-exchangeSkinBonus('training'))*(1+(level('core')-1)*.045)/(speed*(1+.07*level('synapse')))));
-}
-function canTrain(id,n,tier=1){
- const virus=bots.find(b=>b.id===id);
- return !!virus&&!virusTierGate(virus,tier)&&level('yard')>=1&&Number.isInteger(n)&&n>0&&n<=virusBatchLimit(virus)&&!save.virusTraining?.[id];
 }
 let facilitySelected=null,enteringFacility=false;
 function queueLine(label,queue){
@@ -7166,7 +7185,8 @@ function resolveQueues(now){
  }
  for(const job of trainingJobs()){
   if(job.ready||job.end>now)continue;
-  job.ready=true;recordDaily('training',job.count,job.end);recordCoreProgress('trained',job.count);
+  job.ready=true;
+  if(!job.fromTier){recordDaily('training',job.count,job.end);recordCoreProgress('trained',job.count);}
   done.push(job.count+' '+bots.find(b=>b.id===job.id).name+' ready to collect');
  }
  let gatherMapChanged=false;
@@ -7296,7 +7316,10 @@ function updateControls(){
   if(Date.now()>=Number(button.dataset.gridLaunch)){button.disabled=true;button.textContent='Rally launched';}
  });
  document.querySelectorAll('[data-timer]').forEach(el=>el.value=100*(Date.now()-Number(el.dataset.timer))/(Number(el.dataset.end)-Number(el.dataset.timer)));
- document.querySelectorAll('[data-train]').forEach(b=>{const model=bots.find(x=>x.id===b.dataset.train),n=+b.dataset.count,tier=Number(b.dataset.tier);b.disabled=!canTrain(model.id,n,tier)||!canPay(virusTrainingCost(model,n,tier));});
+ document.querySelectorAll('[data-train],[data-promote-virus]').forEach(button=>{
+  const id=button.dataset.train||button.dataset.promoteVirus,virus=bots.find(item=>item.id===id);
+  button.disabled=virusBatchOffer(virus,+button.dataset.count,+button.dataset.tier,Boolean(button.dataset.promoteVirus)).disabled;
+ });
  document.querySelectorAll('[data-tech]').forEach(button=>{button.disabled=Boolean(researchGate(researchById(button.dataset.tech)));});
  document.querySelectorAll('[data-mod]').forEach(b=>{const m=mods.find(x=>x.id===b.dataset.mod);b.disabled=save.loadout[save.classId]===m.id||(!save.modules.includes(m.id)&&(!techRank(m.tech)||!canPay(m.cost)));});
 }
@@ -7335,11 +7358,15 @@ function manageCommand(d){
   }
   return true;
  }
- if(d.train){
-  const b=bots.find(item=>item.id===d.train),n=Number(d.count),tier=Number(d.tier);
-  if(!b||!canTrain(b.id,n,tier))return true;
-  const cost=virusTrainingCost(b,n,tier);if(!canPay(cost))return true;
-  spend(cost);(save.virusTraining??={})[b.id]={id:b.id,count:n,tier,start:now,end:now+virusTrainingDuration(b,n,tier)};
+ if(d.train||d.promoteVirus){
+  const promote=Boolean(d.promoteVirus),id=d.promoteVirus||d.train;
+  const virus=bots.find(item=>item.id===id),count=Number(d.count),tier=Number(d.tier);
+  if(!virus)return true;
+  const offer=virusBatchOffer(virus,count,tier,promote);
+  if(offer.disabled)return true;
+  spend(offer.cost);
+  if(promote)changeReadyVirusTier(virus,tier-1,-count);
+  (save.virusTraining??={})[id]={id,count,tier,start:now,end:now+offer.duration,...(promote?{fromTier:tier-1}:{})};
  }else if(d.tech){
   const t=researchById(d.tech);
   if(researchGate(t))return true;
