@@ -205,3 +205,40 @@ body :is(#navSubmenu,#gameNavigation button) {
   border-color: #9d92e9;
   box-shadow: inset 0 1px 0 #99cfff44,0 0 12px #6e54c952;
 }
+
+/* The black matte in older sprites should let the panel behind it show through. */
+body img:is([src*="/hq-globes/"],[src*="/meridian-marches/"],[src*="/cyberverse-ui/"]:not([src$="/deck.webp"])) {
+  mix-blend-mode: screen;
+}
+body img[src$="/cyberverse.jpg"] { mix-blend-mode: screen; }
+#deck .data-unit-guide {
+  padding: clamp(12px,3vw,20px);
+  border: 1px solid #8c76cb;
+  border-radius: 13px;
+  background: var(--cyber-glass),var(--cyber-scene) right 45% / cover;
+}
+.data-unit-guide h2 { margin: 0 0 6px; font-size: clamp(17px,4.7vw,24px); }
+.data-unit-guide p { margin: 6px 0 0; color: #d5e0f7; line-height: 1.4; }
+.data-unit-guide dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin: 9px 0; }
+.data-unit-guide dl div { padding: 8px; border: 1px solid #8b75b56e; border-radius: 8px; background: #10192edc; }
+.data-unit-guide dt { color: #f9b0ea; font-weight: 700; }
+.data-unit-guide dl div + div dt { color: #90edff; }
+.data-unit-guide dd { margin: 3px 0 0; color: #d5e0f7; font-size: 12px; }
+#deck .packet-roster .packet-group { background: var(--cyber-plate); border-color: #8b75b585; }
+#deck .packet-group .hero-directory > button {
+  aspect-ratio: auto;
+  grid-template-rows: clamp(74px,24vw,145px) 1fr;
+  background: radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--hero-ink) 23%,#1b2140),#10182f 76%);
+}
+#deck .packet-group .hero-directory > button::before { background: none; }
+#deck .packet-group .hero-directory-label {
+  background: #10172de8;
+  min-height: 72px;
+  gap: 4px;
+}
+#deck .packet-group .hero-directory-label small { font-size: 10px; line-height: 1.2; }
+#deck .packet-group .hero-directory-rank { font-size: 9px; }
+#deck .packet-group .hero-directory .hero-art { height: clamp(74px,24vw,145px); }
+#deck .hero-dossier-banner {
+  background: linear-gradient(110deg,color-mix(in srgb,var(--hero-ink) 28%,#1b2040),#111830 75%),var(--cyber-scene) right center / cover;
+}

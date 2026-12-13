@@ -4560,7 +4560,7 @@ function render(){
  if(screen==='events'){panelTitle('Events','Circuit Series');content.innerHTML=renderEvents();return;}
  if(screen==='heroes'){
   const hero=heroById(inspectedHero);
-  panelTitle(inspectedHeroGear&&hero?heroItem(hero.id,inspectedHeroGear).name:hero?.name||'Heroes',hero?.role||'March specialists');
+  panelTitle(inspectedHeroGear&&hero?heroItem(hero.id,inspectedHeroGear).name:hero?.name||'Data Units',hero?.role||'March specialists');
   content.innerHTML=renderHeroes();return;
  }
  if(screen==='future'){panelTitle('Future','HQ development path');content.innerHTML=renderFuture();return;}
@@ -11635,11 +11635,11 @@ function renderHeroItem(hero,slot){
 }
 
 const heroes=[
- {id:'sable',name:'Red Override',role:'Attack packet',type:'attack',skill:'Voltage Spike',desc:'Amplifies virus squad attack.',color:'#ff9579',crest:'⟐',hq:1,power:18,step:4},
- {id:'jin',name:'Prism Breach',role:'Attack packet',type:'attack',skill:'Prism Overclock',desc:'Boosts attack and recovers more supplies on victory.',color:'#e1aeff',crest:'◈',hq:5,power:26,loot:12,step:4},
- {id:'atlas',name:'Blue Bastion',role:'Attack packet',type:'attack',skill:'Shielded Burst',desc:'Raises attack and protects viruses from losses.',color:'#8daaff',crest:'⛨',hq:8,power:34,defense:30,protect:1,step:5},
- {id:'mira',name:'Deep Block',role:'Mining packet',type:'mining',skill:'Expanded Buffer',desc:'Extracts more Crypto and hardware from mining networks.',color:'#ffd28a',crest:'⬢',hq:1,yield:25,step:5},
- {id:'nyla',name:'Cold Extract',role:'Mining packet',type:'mining',skill:'Cryogenic Transfer',desc:'Speeds up extraction and increases the haul.',color:'#8ff3ff',crest:'✦',hq:5,yield:30,loading:30,step:4}
+ {id:'sable',name:'Red Override',role:'Attack packet',type:'attack',skill:'Voltage Spike',desc:'Raises exploit power. Use it to make early infiltrations stronger.',color:'#ff9579',crest:'⟐',hq:1,power:18,step:4},
+ {id:'jin',name:'Prism Breach',role:'Attack packet',type:'attack',skill:'Prism Overclock',desc:'Raises exploit power and brings back a larger cache after a successful attack.',color:'#e1aeff',crest:'◈',hq:5,power:26,loot:12,step:4},
+ {id:'atlas',name:'Blue Bastion',role:'Attack packet',type:'attack',skill:'Shielded Burst',desc:'Raises exploit and reinforcement power, and protects some viruses from being lost.',color:'#8daaff',crest:'⛨',hq:8,power:34,defense:30,protect:1,step:5},
+ {id:'mira',name:'Deep Block',role:'Mining packet',type:'mining',skill:'Expanded Buffer',desc:'Increases mining yield so each extraction brings back more Crypto and hardware.',color:'#ffd28a',crest:'⬢',hq:1,yield:25,step:5},
+ {id:'nyla',name:'Cold Extract',role:'Mining packet',type:'mining',skill:'Cryogenic Transfer',desc:'Extracts blocks faster and brings back a larger haul. The extraction bonus applies at the site.',color:'#8ff3ff',crest:'✦',hq:5,yield:30,loading:30,step:4}
 ];
 function defaultDataUnit(type){
  return heroes.filter(unit=>unit.type===type&&usableHero(unit.id)).sort((a,b)=>b.hq-a.hq)[0]?.id||'';
@@ -11674,23 +11674,32 @@ function heroCost(hero){
  return campaignCost([75,55,4].map(n=>n*heroRank(hero.id)),save.prestige?.7:1);
 }
 function heroImage(hero,alt=''){
- return '<img class="hero-art" src="assets/data-units/'+hero.id+'.webp" alt="'+htmlText(alt)+'">';
+ return '<img class="hero-art" src="assets/cyberverse-units/'+hero.id+'.webp" alt="'+htmlText(alt)+'">';
 }
 function renderHeroRoster(){
  const groups=[['attack','Attack packets'],['mining','Mining packets']];
- return '<section class="hero-roster packet-roster"><header class="hero-directory-head"><div><h2>Data units</h2><small>Deploy a packet alongside your viruses</small></div></header>'+
+ return '<section class="hero-roster packet-roster"><section class="data-unit-guide" aria-labelledby="data-unit-guide-title">'+
+  '<h2 id="data-unit-guide-title">How to deploy a Data Unit</h2><p>Choose one packet in the operation brief before sending your viruses. It travels with the squad and is available again after it returns.</p>'+
+  '<dl><div><dt>Attack packets</dt><dd>Boost infiltration power. Some also protect viruses or bring back more loot.</dd></div>'+
+  '<div><dt>Mining packets</dt><dd>Improve yield or extraction speed. You can also mine with viruses only.</dd></div></dl>'+
+  '<p>Train units to strengthen their skills. Equip gear to add bonuses.</p></section>'+
   groups.map(([type,label])=>'<section class="packet-group"><h3>'+label+'</h3><div class="hero-directory">'+
    heroes.filter(unit=>unit.type===type).map(unit=>{
     const rank=heroRank(unit.id);
-    const state=rank?heroBusy(unit.id)?'Deployed':'Lv. '+rank:'Access denied · HQ '+unit.hq;
+    const state=rank?heroBusy(unit.id)?'Deployed':'Lv. '+rank:'Unlocks at HQ '+unit.hq;
     return '<button data-inspect-hero="'+unit.id+'" data-packet-locked="'+!rank+'" style="--hero-ink:'+unit.color+'">'+
-     heroImage(unit)+'<span class="hero-directory-label"><b>'+unit.name+'</b><span class="hero-directory-rank">'+state+'</span></span></button>';
+     heroImage(unit)+'<span class="hero-directory-label"><b>'+unit.name+'</b><span class="hero-directory-rank">'+state+'</span><small>'+
+     heroSkillLabels(unit,rank||1).join(' · ')+'</small></span></button>';
    }).join('')+'</div></section>').join('')+'</section>';
 }
 function renderHeroes(){
  const hero=heroById(inspectedHero);
  if(!hero)return renderHeroRoster();
- if(!heroRank(hero.id))return '<section class="card packet-lock"><h2>Access denied</h2><p>'+hero.name+' unlocks at HQ '+hero.hq+'.</p><button data-packet-roster>Back to data units</button></section>';
+ if(!heroRank(hero.id))return '<section class="hero-roster"><article class="hero-dossier packet-lock" style="--hero-ink:'+hero.color+'">'+
+  '<div class="hero-dossier-banner"><div><small>'+hero.role+'</small><h2>'+hero.name+'</h2></div></div>'+
+  '<div class="hero-showcase">'+heroImage(hero,hero.name)+'<span class="hero-readiness">Unlocks at HQ '+hero.hq+'</span></div>'+
+  '<div class="hero-skill"><small>Level 1 preview</small><h3>'+hero.skill+'</h3><p>'+hero.desc+'</p><ul>'+
+  heroSkillLabels(hero,1).map(text=>'<li>'+text+'</li>').join('')+'</ul><button data-packet-roster>Back to data units</button></div></article></section>';
  if(inspectedHeroGear)return renderHeroItem(hero,inspectedHeroGear);
  const rank=heroRank(hero.id),busy=heroBusy(hero.id);
  const cost=heroCost(hero);
@@ -11700,8 +11709,8 @@ function renderHeroes(){
  ].map(([id,name])=>option('hero-pane',id,name,heroPane)).join('')+'</div>';
  const stage=heroPane==='gear'?'<div class="hero-loadout-stage">'+heroImage(hero,hero.name)+Object.keys(heroSlotNames).map(slot=>heroSlotButton(hero,slot)).join('')+'</div>':
   '<div class="hero-showcase">'+heroImage(hero,hero.name)+'<span class="hero-readiness">'+(rank?busy?'Deployed':'Ready · Level '+rank:'Recruitable at HQ '+hero.hq)+'</span></div>';
- const details=heroPane==='skills'?'<div class="hero-skill"><small>Signature skill</small><h3>'+hero.skill+'</h3><p>'+hero.desc+'</p><ul>'+heroSkillLabels(hero,rank||1).map(text=>'<li>'+text+'</li>').join('')+'</ul>'+
-  (rank&&rank<heroRankMax?'<p class="hero-next"><b>Level '+(rank+1)+'</b> · '+heroSkillLabels(hero,rank+1).join(' · ')+'</p>':'')+control+'</div>':
+ const details=heroPane==='skills'?'<div class="hero-skill"><small>Current skill and gear bonuses</small><h3>'+hero.skill+'</h3><p>'+hero.desc+'</p><ul>'+heroSkillLabels(hero,rank,true).map(text=>'<li>'+text+'</li>').join('')+'</ul>'+
+  (rank&&rank<heroRankMax?'<p class="hero-next"><b>Level '+(rank+1)+'</b> · '+heroSkillLabels(hero,rank+1,true).join(' · ')+'</p>':'')+control+'</div>':
   !rank?'<div class="hero-skill">'+control+'</div>':'';
  return '<section class="hero-roster"><article class="hero-dossier" style="--hero-ink:'+hero.color+'"><div class="hero-dossier-banner"><span class="hero-crest">'+hero.crest+'</span><div><small>'+hero.role+'</small><h2>'+hero.name+'</h2></div></div>'+tabs+stage+details+'</article></section>';
 
